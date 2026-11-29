@@ -1,0 +1,99 @@
+"""Portable Muon and AdamW updates with explicit parameter groups.
+
+Adapted from Q Labs Slowrun; see THIRD_PARTY_NOTICES for attribution.
+"""
+
+from __future__ import annotations
+
+import torch
+
+
+POLAR_COEFFS = (
+    (8.156554524902461, -22.48329292557795, 15.878769915207462),
+    (4.042929935166739, -2.808917465908714, 0.5000178451051316),
+    (3.8916678022926607, -2.772484153217685, 0.5060648178503393),
+    (3.285753657755655, -2.3681294933425376, 0.46449024233003106),
+    (2.3465413258596377, -1.7097828382687081, 0.42323551169305323),
+)
+
+
+def muon_direction(grads, momentum_buffer, variance_buffer, momentum, row_equilibrate=False):
+    momentum_buffer.lerp_(grads, 1 - momentum)
+    g = grads.lerp(momentum_buffer, momentum)
+    if row_equilibrate:
+        g = g / g.float().norm(dim=-1, keepdim=True).clamp_min(1e-7).to(g.dtype)
+    native_bf16 = g.device.type == "cuda" and torch.cuda.is_bf16_supported()
+    x = g.to(torch.bfloat16 if native_bf16 else torch.float32)
+    x = x / (x.norm(dim=(-2, -1), keepdim=True) * 1.02 + 1e-6)
+    for a, b, c in POLAR_COEFFS:
+        if x.size(-2) > x.size(-1):
+            gram = x.mT @ x
+            x = a * x + x @ (b * gram + c * (gram @ gram))
+        else:
+            gram = x @ x.mT
+            x = a * x + (b * gram + c * (gram @ gram)) @ x
+    g = x.float()
+    dim = -1 if g.size(-2) >= g.size(-1) else -2
+    v = g.square().mean(dim=dim, keepdim=True)
+    count = g.size(dim)
+    old_norm = (v.sum((-2, -1), keepdim=True) * count).sqrt()
+    variance_buffer.lerp_(v, 0.05)
+    scale = variance_buffer.clamp_min(1e-10).rsqrt()
+    new_norm = (v * count * scale.square()).sum((-2, -1), keepdim=True).sqrt()
+    return g * scale * old_norm / new_norm.clamp_min(1e-10)
+
+
+class MuonAdamW(torch.optim.Optimizer):
+    """Single-device version; FP32 states, no mandatory NCCL or fused compilation."""
+
+    def __init__(self, groups, *, row_equilibrate=False):
+        groups = [dict(group, params=list(group["params"])) for group in groups]
+        for group in groups:
+            if group["kind"] not in ("adamw", "muon"):
+                raise ValueError("Optimizer group kind must be adamw or muon")
+            if group["kind"] == "muon" and any(p.ndim != 2 for p in group["params"]):
+                raise ValueError("Muon requires matrix parameters")
+            group.setdefault("row_equilibrate", row_equilibrate)
+        super().__init__(groups, {"row_equilibrate": row_equilibrate})
+
+    @torch.no_grad()
+    def step(self, closure=None):
+        loss = None
+        if closure is not None:
+            with torch.enable_grad():
+                loss = closure()
+        for group in self.param_groups:
+            active = [p for p in group["params"] if p.grad is not None]
+            if not active:
+                continue
+            lr, wd = group["lr"], group["weight_decay"]
+            if group["kind"] == "adamw":
+                beta1, beta2 = group["betas"]
+                for p in active:
+                    state = self.state[p]
+                    if not state:
+                        state.update(step=0, m=torch.zeros_like(p, dtype=torch.float32),
+                                     v=torch.zeros_like(p, dtype=torch.float32))
+                    state["step"] += 1
+                    grad = p.grad.float()
+                    state["m"].lerp_(grad, 1 - beta1)
+                    state["v"].lerp_(grad.square(), 1 - beta2)
+                    denom = (state["v"] / (1 - beta2 ** state["step"])).sqrt().add_(1e-10)
+                    p.mul_(1 - lr * wd)
+                    p.addcdiv_(state["m"], denom, value=-lr / (1 - beta1 ** state["step"]))
+            else:
+                # State belongs to each parameter, so unused parameters are never decayed.
+                for p in active:
+                    state = self.state[p]
+                    if not state:
+                        dim = -1 if p.size(-2) >= p.size(-1) else -2
+                        shape = list(p.shape)
+                        shape[dim] = 1
+                        state.update(momentum=torch.zeros_like(p, dtype=torch.float32),
+                                     variance=torch.zeros(shape, device=p.device))
+                    g = muon_direction(p.grad.float(), state["momentum"], state["variance"],
+                                       group["momentum"], group["row_equilibrate"])
+                    rate = lr * max(1, p.size(-2) / p.size(-1)) ** 0.5
+                    cautious = (g * p) >= 0
+                    p.sub_(rate * g + rate * wd * p * cautious)
+        return loss

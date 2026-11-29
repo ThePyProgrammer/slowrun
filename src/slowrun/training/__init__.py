@@ -1,0 +1,19 @@
+"""Reusable training algorithms, independent of a particular model architecture.
+
+optim updates explicit parameter groups; schedules controls training phases;
+averaging manages parameter snapshots and EMA; meta handles temporary adaptation;
+losses implements training objectives. Recipe packages assemble these components
+into training loops and choose model-specific parameter groups.
+"""
+
+from .averaging import (
+    ParameterEMA, average_checkpoints, load_parameters, parameter_snapshot,
+)
+from .losses import shared_mtp_loss
+from .meta import split_episode, temporary_adaptation
+from .optim import MuonAdamW
+
+__all__ = [
+    "MuonAdamW", "ParameterEMA", "average_checkpoints", "load_parameters",
+    "parameter_snapshot", "shared_mtp_loss", "split_episode", "temporary_adaptation",
+]
