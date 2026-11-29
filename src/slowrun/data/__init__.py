@@ -10,8 +10,10 @@ from .constants import BOS_ID, CANONICAL_VAL_TOKENS
 from .fineweb import prepare_data
 from .loaders import ChunkedDataLoader, PackedData
 from .tokenizer import token_byte_counts
+from .document_batches import DocumentBatches
 
 __all__ = [
     "BOS_ID", "CANONICAL_VAL_TOKENS", "ChunkedDataLoader", "PackedData",
     "prepare_data", "token_byte_counts",
+    "DocumentBatches",
 ]
