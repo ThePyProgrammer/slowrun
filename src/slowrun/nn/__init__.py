@@ -8,5 +8,9 @@ slowrun.training.losses.
 from .attention import flash_attn_func
 from .norm import rms_norm
 from .rotary import apply_rotary
+from .normalization import RMSNorm
+from .mlp import SquaredReLU, SwiGLU
+from .position import RotaryEmbedding
 
-__all__ = ["apply_rotary", "flash_attn_func", "rms_norm"]
+__all__ = ["apply_rotary", "flash_attn_func", "rms_norm", "RMSNorm",
+           "RotaryEmbedding", "SquaredReLU", "SwiGLU"]

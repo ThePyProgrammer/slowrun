@@ -1,0 +1,89 @@
+"""Composable attention and pre-normalized decoder blocks."""
+
+import torch
+from torch import nn
+
+from slowrun import specs as S
+from slowrun.models.parameters import RoleLinear
+from slowrun.models.validation import selected, window_size
+
+from .mlp import build_mlp
+from .modifiers import HeadGate, LearnableXSA, ValueResidual, shift_keys
+from .normalization import build_norm
+from .position import RotaryEmbedding
+
+
+class Attention(nn.Module):
+    parameter_scope = "attention"
+
+    def __init__(self, width, context_length, depth, index, spec, backend):
+        super().__init__()
+        self.heads = spec.heads
+        self.kv_heads = spec.heads if spec.kv_heads is None else spec.kv_heads
+        self.head_dim = width // self.heads
+        self.backend = backend
+        self.c_q = RoleLinear(width, width)
+        self.c_k = RoleLinear(width, self.kv_heads * self.head_dim)
+        self.c_v = RoleLinear(width, self.kv_heads * self.head_dim)
+        self.c_proj = RoleLinear(width, width, role="output_projection")
+        self.q_norm = build_norm(spec.qk_norm, self.head_dim)
+        self.k_norm = build_norm(spec.qk_norm, self.head_dim)
+        self.position = RotaryEmbedding(self.head_dim, context_length, spec.position) if spec.position else None
+        self.window, long = window_size(spec, index, depth, context_length)
+        self.key_shift = (int(self.head_dim * spec.key_shift.start_fraction)
+                          if spec.key_shift and selected(spec.key_shift.layers, index, depth, long=long) else None)
+        self.value_residual = (ValueResidual(width, self.kv_heads, self.head_dim, spec.value_residual)
+                               if spec.value_residual and selected(spec.value_residual.layers, index, depth, long=long) else None)
+        operations = []
+        for operation in spec.post_attention:
+            if isinstance(operation, S.HeadGate):
+                operations.append(HeadGate(self.heads, operation))
+            elif selected(operation.layers, index, depth, long=long):
+                operations.append(LearnableXSA(self.heads, operation))
+        self.post_attention = nn.ModuleList(operations)
+        self.dropout = nn.Dropout(spec.dropout)
+
+    def forward(self, x, anchor, positions, document_ids=None):
+        b, t, _ = x.shape
+        q = self.c_q(x).view(b, t, self.heads, self.head_dim)
+        k = self.c_k(x).view(b, t, self.kv_heads, self.head_dim)
+        v = self.c_v(x).view(b, t, self.kv_heads, self.head_dim)
+        if self.value_residual is not None:
+            v = self.value_residual(v, x, anchor)
+        if self.position is not None:
+            q, k = self.position(q, k, positions)
+        q, k = self.q_norm(q), self.k_norm(k)
+        if self.key_shift is not None and t > 1:
+            k = shift_keys(k, self.key_shift, document_ids)
+        window = (-1, -1) if self.window >= t else (self.window, 0)
+        y = self.backend(q, k, v, window_size=window, document_ids=document_ids)
+        for operation in self.post_attention:
+            y = operation(y, v, x)
+        return self.dropout(self.c_proj(y.reshape(b, t, -1)))
+
+
+class EmbeddingMix(nn.Module):
+    def __init__(self, spec):
+        super().__init__()
+        self.scale = nn.Parameter(torch.tensor(float(spec.residual)))
+        self.anchor_scale = nn.Parameter(torch.tensor(float(spec.anchor)))
+        self.parameter_roles = {"scale": "residual_scale", "anchor_scale": "anchor_scale"}
+
+    def forward(self, x, anchor):
+        return self.scale * x + self.anchor_scale * anchor
+
+
+class DecoderBlock(nn.Module):
+    def __init__(self, width, context_length, depth, index, spec, backend):
+        super().__init__()
+        self.residual = EmbeddingMix(spec.residual) if spec.residual else None
+        self.attention_norm = build_norm(spec.norm, width)
+        self.mlp_norm = build_norm(spec.norm, width)
+        self.attention = Attention(width, context_length, depth, index, spec.attention, backend)
+        self.mlp = build_mlp(spec.mlp, width)
+
+    def forward(self, x, anchor, positions, document_ids=None):
+        if self.residual is not None:
+            x = self.residual(x, anchor)
+        x = x + self.attention(self.attention_norm(x), anchor, positions, document_ids)
+        return x + self.mlp(self.mlp_norm(x))
