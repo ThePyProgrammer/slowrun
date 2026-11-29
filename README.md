@@ -78,7 +78,13 @@ Before comparing experiments, read the **[Tiny Track testing guide](docs/tiny_tr
 for source-fidelity gaps, batch and schedule accounting, evaluation protocols,
 GPU validation, and a checklist for recording reproducible runs.
 
-## Run an offline example
+## Run examples
+
+For a Jupyter/Colab workflow that installs and imports the public package, use
+the **[composable Tiny Track notebook](notebooks/tiny_track_composable.ipynb)**.
+It includes a synthetic smoke run, FineWeb study presets, a memory/time probe,
+evaluation of final averaged candidates, and saved experiment records. See the
+[notebook notes](notebooks/README.md) for installation and source tracing.
 
 ```sh
 python examples/build_gpt.py --recipe tiny_current --steps 4

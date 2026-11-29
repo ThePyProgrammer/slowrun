@@ -216,5 +216,9 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
+# Composable notebook study artifacts and token caches
+runs/
+fineweb_data_composable/
+
 # Streamlit
 .streamlit/secrets.toml
