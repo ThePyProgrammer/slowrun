@@ -2,6 +2,14 @@ Portions of this package are adapted from Q Labs Slowrun Tiny Track scripts
 and the existing portable study implementation. Source snapshots and commits
 are recorded in scripts/manifest.json and slowrun.qlabs.provenance.
 
+The composable model recipes additionally record source commits and CLI defaults
+in slowrun/recipes/catalog.json. Frozen mixture configurations soup_102.json and
+soup_105.json are from PR head commits 86b6909beb520456770c6c355b2ba8b74d5c4097
+and 381508113153a492a677606777107ddb508c816c respectively. The private optional
+backends/_tiny_fp8_kernels.py is an unmodified copy of tiny/cuda_kernels.py at
+upstream commit ee822184ef48d5dc7390f717fe61ae4df32f0526. The attribution below
+applies to these resources and adaptations as well as the portable reference.
+
 MIT License
 
 Copyright (c) 2025 Q Labs
