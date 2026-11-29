@@ -1,0 +1,570 @@
+{
+  "repository": "https://github.com/qlabs-eng/slowrun",
+  "leaderboard_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+  "leaderboard_url": "https://github.com/qlabs-eng/slowrun/blob/ee822184ef48d5dc7390f717fe61ae4df32f0526/README.md#tiny-track-15-minutes",
+  "records": [
+    {
+      "record": 1,
+      "directory": "01_baseline",
+      "val_loss": 3.428,
+      "description": "Baseline: 300M transformer, weight decay 0.8, dropout 0.1",
+      "date": "2026-03-02",
+      "time": "13.7 mins",
+      "contributors": "[@akshayvegesna](https://x.com/akshayvegesna)",
+      "commit": "22c1618d843a692384b0329f309ddfb4b5df9ff6",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/22c1618d843a692384b0329f309ddfb4b5df9ff6/tiny/train.py",
+      "files": [
+        {
+          "path": "01_baseline/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/22c1618d843a692384b0329f309ddfb4b5df9ff6/tiny/train.py",
+          "sha256": "0521ce57a5a99feec7502b10990cf50846a2121e768d78418c54b0fa33798a2e"
+        },
+        {
+          "path": "01_baseline/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/22c1618d843a692384b0329f309ddfb4b5df9ff6/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 2,
+      "directory": "02_swiglu",
+      "val_loss": 3.41,
+      "description": "Add swiglu activation",
+      "date": "2026-03-02",
+      "time": "14.4 mins",
+      "contributors": "[@ChinmayK0607](https://x.com/ChinmayKak)",
+      "commit": "efa7f2ed81ac0b2aa9d5954c9b56ee56786c1934",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/efa7f2ed81ac0b2aa9d5954c9b56ee56786c1934/tiny/train.py",
+      "files": [
+        {
+          "path": "02_swiglu/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/efa7f2ed81ac0b2aa9d5954c9b56ee56786c1934/tiny/train.py",
+          "sha256": "6ad7082ebb1122295b4df2a75728cca0221fc5d3ba6361841c71382f4f878059"
+        },
+        {
+          "path": "02_swiglu/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/efa7f2ed81ac0b2aa9d5954c9b56ee56786c1934/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 3,
+      "directory": "03_unet",
+      "val_loss": 3.395,
+      "description": "Add U-Net architecture",
+      "date": "2026-03-03",
+      "time": "14.5 mins",
+      "contributors": "[@em-see-squared](https://github.com/em-see-squared), [@akshayvegesna](https://x.com/akshayvegesna)",
+      "commit": "0e6280bb7f3673cf84e46a9b7cf7818b24511ed6",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/0e6280bb7f3673cf84e46a9b7cf7818b24511ed6/tiny/train.py",
+      "files": [
+        {
+          "path": "03_unet/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/0e6280bb7f3673cf84e46a9b7cf7818b24511ed6/tiny/train.py",
+          "sha256": "79997c1d33f49042e217455bf2b2b4687d761d3c9a7a13b5f74cc853b4f0d2ee"
+        },
+        {
+          "path": "03_unet/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/0e6280bb7f3673cf84e46a9b7cf7818b24511ed6/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 4,
+      "directory": "04_attention_gating",
+      "val_loss": 3.385,
+      "description": "Add gating per attention head",
+      "date": "2026-03-04",
+      "time": "14.6 mins",
+      "contributors": "[@ChinmayK0607](https://x.com/ChinmayKak)",
+      "commit": "781d005e8e99a8af0ee9ab356a4c543778730f6b",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/781d005e8e99a8af0ee9ab356a4c543778730f6b/tiny/train.py",
+      "files": [
+        {
+          "path": "04_attention_gating/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/781d005e8e99a8af0ee9ab356a4c543778730f6b/tiny/train.py",
+          "sha256": "9d5ab5de5139a5d9b38bd81526e142d5b43a492f09e36478039cd5ae5a84ba5a"
+        },
+        {
+          "path": "04_attention_gating/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/781d005e8e99a8af0ee9ab356a4c543778730f6b/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 5,
+      "directory": "05_warmdown",
+      "val_loss": 3.383,
+      "description": "Update warmdown ratio",
+      "date": "2026-03-06",
+      "time": "14.6 mins",
+      "contributors": "[@not-nonymous](https://github.com/not-nonymous)",
+      "commit": "56559aa8526708c107e1e28eb8fc4a1721bd9c67",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/56559aa8526708c107e1e28eb8fc4a1721bd9c67/tiny/train.py",
+      "files": [
+        {
+          "path": "05_warmdown/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/56559aa8526708c107e1e28eb8fc4a1721bd9c67/tiny/train.py",
+          "sha256": "59735a78ad58e7260443a94bb41b40d67af670e83bc2b66a22824c89c504fc48"
+        },
+        {
+          "path": "05_warmdown/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/56559aa8526708c107e1e28eb8fc4a1721bd9c67/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 6,
+      "directory": "06_partial_rope_key_offset",
+      "val_loss": 3.374,
+      "description": "Half truncated RoPE, partial key offset, residual lambdas to 1.1",
+      "date": "2026-03-06",
+      "time": "14.8 mins",
+      "contributors": "[@ChinmayK0607](https://x.com/ChinmayKak)",
+      "commit": "ed62160275273197c3a996c4469d735a05c5eedb",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/ed62160275273197c3a996c4469d735a05c5eedb/tiny/train.py",
+      "files": [
+        {
+          "path": "06_partial_rope_key_offset/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/ed62160275273197c3a996c4469d735a05c5eedb/tiny/train.py",
+          "sha256": "16155cb35b40561dbe7e9ed65a0ddf8291897a42b84655f5252ed900a36bc4c8"
+        },
+        {
+          "path": "06_partial_rope_key_offset/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/ed62160275273197c3a996c4469d735a05c5eedb/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 7,
+      "directory": "07_weight_decay_schedule",
+      "val_loss": 3.365,
+      "description": "Add weight decay schedule",
+      "date": "2026-03-15",
+      "time": "14.8 mins",
+      "contributors": "[@shmublu](https://x.com/ShmuelBerman)",
+      "commit": "42c39127d19bebbb806afd630fa852936da35562",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/42c39127d19bebbb806afd630fa852936da35562/tiny/train.py",
+      "files": [
+        {
+          "path": "07_weight_decay_schedule/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/42c39127d19bebbb806afd630fa852936da35562/tiny/train.py",
+          "sha256": "a46fde1f99bd2341b14ea158b610f1899451d55732100b11839b4590b3a25bb9"
+        },
+        {
+          "path": "07_weight_decay_schedule/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/42c39127d19bebbb806afd630fa852936da35562/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 8,
+      "directory": "08_ema",
+      "val_loss": 3.353,
+      "description": "Add EMA parameter averaging",
+      "date": "2026-03-18",
+      "time": "14.9 mins",
+      "contributors": "[@clarkkev](https://github.com/clarkkev)",
+      "commit": "0092945e4bf570fdb90fbdf2f1b311361288ea0b",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/0092945e4bf570fdb90fbdf2f1b311361288ea0b/tiny/train.py",
+      "files": [
+        {
+          "path": "08_ema/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/0092945e4bf570fdb90fbdf2f1b311361288ea0b/tiny/train.py",
+          "sha256": "1af8626792d33f3fd0d7ebb99395f292f6a0ad37cb22f769742820a85ea43e7a"
+        },
+        {
+          "path": "08_ema/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/0092945e4bf570fdb90fbdf2f1b311361288ea0b/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 9,
+      "directory": "09_swa",
+      "val_loss": 3.345,
+      "description": "Add [Stochastic Weight Averaging (SWA)](https://arxiv.org/pdf/1803.05407)",
+      "date": "2026-04-01",
+      "time": "14.6 mins",
+      "contributors": "[@shmublu](https://x.com/ShmuelBerman)",
+      "commit": "e094217e7a1abffae5b3ee06737b6d1747d76a48",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/e094217e7a1abffae5b3ee06737b6d1747d76a48/tiny/train.py",
+      "files": [
+        {
+          "path": "09_swa/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/e094217e7a1abffae5b3ee06737b6d1747d76a48/tiny/train.py",
+          "sha256": "15ab9f93e2fdc55cfe3ebafefba25b0a0d827570b8439291eff777a34ee8b76b"
+        },
+        {
+          "path": "09_swa/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/e094217e7a1abffae5b3ee06737b6d1747d76a48/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 10,
+      "directory": "10_document_shuffling",
+      "val_loss": 3.332,
+      "description": "Add document-level shuffling",
+      "date": "2026-04-24",
+      "time": "14.7 mins",
+      "contributors": "[@samacqua](https://x.com/Sam_Acqua)",
+      "commit": "a4732774888d535f681295de4ef1c66a57a3cc60",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/a4732774888d535f681295de4ef1c66a57a3cc60/tiny/train.py",
+      "files": [
+        {
+          "path": "10_document_shuffling/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/a4732774888d535f681295de4ef1c66a57a3cc60/tiny/train.py",
+          "sha256": "74f71e803235982aa9f6ad7b893d8dc10f46261d8f8153aa7e503d1a930a35f2"
+        },
+        {
+          "path": "10_document_shuffling/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/a4732774888d535f681295de4ef1c66a57a3cc60/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 11,
+      "directory": "11_learnable_xsa",
+      "val_loss": 3.329,
+      "description": "Add learnable XSA",
+      "date": "2026-06-07",
+      "time": "14.7 mins",
+      "contributors": "[@LucaCerovaz](https://x.com/LucaCerovaz)",
+      "commit": "bcf188f2912479ad76e17b6589d69bed882fe525",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/bcf188f2912479ad76e17b6589d69bed882fe525/tiny/train.py",
+      "files": [
+        {
+          "path": "11_learnable_xsa/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/bcf188f2912479ad76e17b6589d69bed882fe525/tiny/train.py",
+          "sha256": "1db178ec7927b91b54465f9b0cf0bcb09572e6634331001f84c6e65e5bf2251c"
+        },
+        {
+          "path": "11_learnable_xsa/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/bcf188f2912479ad76e17b6589d69bed882fe525/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 12,
+      "directory": "12_recurrence",
+      "val_loss": 3.324,
+      "description": "Add 2x recurrence",
+      "date": "2026-06-07",
+      "time": "14.9 mins",
+      "contributors": "[@neel04](https://x.com/awesome_ruler_)",
+      "commit": "a2c443e18f99d0f6e35c6013c752e636fe402213",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/a2c443e18f99d0f6e35c6013c752e636fe402213/tiny/train.py",
+      "files": [
+        {
+          "path": "12_recurrence/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/a2c443e18f99d0f6e35c6013c752e636fe402213/tiny/train.py",
+          "sha256": "f132732ce8a1bc5727999fe7a82ef7d306102fd51d2351308dffb856920ce45d"
+        },
+        {
+          "path": "12_recurrence/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/a2c443e18f99d0f6e35c6013c752e636fe402213/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ]
+    },
+    {
+      "record": 13,
+      "directory": "13_fp8_mtp_full_xsa",
+      "val_loss": 3.315,
+      "description": "Add fp8 MTP + full-layer XSA",
+      "date": "2026-06-08",
+      "time": "13.9 mins",
+      "contributors": "[@Mister-dev-oss](https://github.com/Mister-dev-oss)",
+      "commit": "9732ac294aba594a1fbb3aff1bb93cfdf2ce6788",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/9732ac294aba594a1fbb3aff1bb93cfdf2ce6788/tiny/train.py",
+      "files": [
+        {
+          "path": "13_fp8_mtp_full_xsa/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/9732ac294aba594a1fbb3aff1bb93cfdf2ce6788/tiny/train.py",
+          "sha256": "3751c441cf8195c50566583a036f7d8560432471f7657efd6070c3c88b29cba2"
+        },
+        {
+          "path": "13_fp8_mtp_full_xsa/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/9732ac294aba594a1fbb3aff1bb93cfdf2ce6788/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        },
+        {
+          "path": "13_fp8_mtp_full_xsa/cuda_kernels.py",
+          "upstream_path": "tiny/cuda_kernels.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/9732ac294aba594a1fbb3aff1bb93cfdf2ce6788/tiny/cuda_kernels.py",
+          "sha256": "d4ce7e124280b8f3e1b2ed3b7caf7435c36a6b96c0e7b9bcdfcb3e3292a2e5f7"
+        }
+      ]
+    },
+    {
+      "record": 14,
+      "directory": "14_recurrence_merged",
+      "val_loss": 3.307,
+      "description": "Merge 2x recurrence with latest changes",
+      "date": "2026-06-14",
+      "time": "14.1 mins",
+      "contributors": "[@neel04](https://x.com/awesome_ruler_)",
+      "commit": "d1fbdb76386347f1097ed051f4bebaef2c17758d",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/d1fbdb76386347f1097ed051f4bebaef2c17758d/tiny/train.py",
+      "files": [
+        {
+          "path": "14_recurrence_merged/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/d1fbdb76386347f1097ed051f4bebaef2c17758d/tiny/train.py",
+          "sha256": "17a4e112df73eea5776930011082c1154cc9af0adf9b5c7e505aba29b8ac717b"
+        },
+        {
+          "path": "14_recurrence_merged/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/d1fbdb76386347f1097ed051f4bebaef2c17758d/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        },
+        {
+          "path": "14_recurrence_merged/cuda_kernels.py",
+          "upstream_path": "tiny/cuda_kernels.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/d1fbdb76386347f1097ed051f4bebaef2c17758d/tiny/cuda_kernels.py",
+          "sha256": "d4ce7e124280b8f3e1b2ed3b7caf7435c36a6b96c0e7b9bcdfcb3e3292a2e5f7"
+        }
+      ]
+    },
+    {
+      "record": 15,
+      "directory": "15_meta_gradient",
+      "val_loss": 3.295,
+      "description": "First-order meta-gradient every step on the MLP matrices",
+      "date": "2026-09-05",
+      "time": "14.2 mins",
+      "contributors": "[@xingyudang](https://x.com/xingyudang)",
+      "commit": "45bf3fdf229c2079f276142073838b924a333ba1",
+      "source_url": "https://github.com/qlabs-eng/slowrun/blob/45bf3fdf229c2079f276142073838b924a333ba1/tiny/train.py",
+      "files": [
+        {
+          "path": "15_meta_gradient/train.py",
+          "upstream_path": "tiny/train.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/45bf3fdf229c2079f276142073838b924a333ba1/tiny/train.py",
+          "sha256": "e29825be413384a6d9323e3353d8106f0bd62b9e1530e8c576a663c5c2b6165d"
+        },
+        {
+          "path": "15_meta_gradient/LICENSE",
+          "upstream_path": "LICENSE",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/45bf3fdf229c2079f276142073838b924a333ba1/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        },
+        {
+          "path": "15_meta_gradient/cuda_kernels.py",
+          "upstream_path": "tiny/cuda_kernels.py",
+          "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/45bf3fdf229c2079f276142073838b924a333ba1/tiny/cuda_kernels.py",
+          "sha256": "d4ce7e124280b8f3e1b2ed3b7caf7435c36a6b96c0e7b9bcdfcb3e3292a2e5f7"
+        }
+      ]
+    }
+  ],
+  "current": {
+    "directory": "current",
+    "commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+    "source_url": "https://github.com/qlabs-eng/slowrun/blob/ee822184ef48d5dc7390f717fe61ae4df32f0526/tiny/train.py",
+    "files": [
+      {
+        "path": "current/train.py",
+        "upstream_path": "tiny/train.py",
+        "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/ee822184ef48d5dc7390f717fe61ae4df32f0526/tiny/train.py",
+        "sha256": "c62b0dc1c0dff102ec2bce38f052720ac1331a8f83bb3ebaaf87b4f22123c586"
+      },
+      {
+        "path": "current/cuda_kernels.py",
+        "upstream_path": "tiny/cuda_kernels.py",
+        "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/ee822184ef48d5dc7390f717fe61ae4df32f0526/tiny/cuda_kernels.py",
+        "sha256": "d4ce7e124280b8f3e1b2ed3b7caf7435c36a6b96c0e7b9bcdfcb3e3292a2e5f7"
+      },
+      {
+        "path": "LICENSE",
+        "upstream_path": "LICENSE",
+        "source_url": "https://raw.githubusercontent.com/qlabs-eng/slowrun/ee822184ef48d5dc7390f717fe61ae4df32f0526/LICENSE",
+        "sha256": "f2bb27591b3f132493c6a684272910d544b9ba78283791356ea0f558170a6822"
+      }
+    ]
+  },
+  "pull_requests": [
+    {
+      "number": 105,
+      "directory": "pr_105_holdout_soup",
+      "title": "Tiny track: holdout-selected mixture of 19 J2-v trajectory averages, 3.272 val loss in 14.3m",
+      "state": "open",
+      "merged": false,
+      "author": "emaph83",
+      "source_url": "https://github.com/qlabs-eng/slowrun/pull/105",
+      "commit": "381508113153a492a677606777107ddb508c816c",
+      "head_repository": "emaph83/slowrun",
+      "base_commit": "5e300ae3d3ee6f0bbcf25b593a63c15aab7a3352",
+      "files": [
+        {
+          "upstream_path": "tiny/cuda_kernels.py",
+          "path": "pr_105_holdout_soup/cuda_kernels.py",
+          "git_blob_sha": "1ad44fc337648023ea550952b2993cad99950b84",
+          "source_url": "https://raw.githubusercontent.com/emaph83/slowrun/381508113153a492a677606777107ddb508c816c/tiny/cuda_kernels.py",
+          "sha256": "d4ce7e124280b8f3e1b2ed3b7caf7435c36a6b96c0e7b9bcdfcb3e3292a2e5f7"
+        },
+        {
+          "upstream_path": "tiny/soup.json",
+          "path": "pr_105_holdout_soup/soup.json",
+          "git_blob_sha": "2571ac511af848f284b37cce3be4181a3a293b31",
+          "source_url": "https://raw.githubusercontent.com/emaph83/slowrun/381508113153a492a677606777107ddb508c816c/tiny/soup.json",
+          "sha256": "2110b8af940a0ea22b744e2477967855f9cd9526c653fbf56c04f3f402fa972e"
+        },
+        {
+          "upstream_path": "tiny/train.py",
+          "path": "pr_105_holdout_soup/train.py",
+          "git_blob_sha": "665c3635501cb27181d931431f752b3dd006a547",
+          "source_url": "https://raw.githubusercontent.com/emaph83/slowrun/381508113153a492a677606777107ddb508c816c/tiny/train.py",
+          "sha256": "d74aee60b8896dcf8eab2daacb5f2e4e7c30a4a6232397c35f4485cb229fede8"
+        },
+        {
+          "upstream_path": "LICENSE",
+          "path": "pr_105_holdout_soup/LICENSE",
+          "source_url": "https://raw.githubusercontent.com/emaph83/slowrun/381508113153a492a677606777107ddb508c816c/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ],
+      "reported_results": {
+        "val_loss": 3.2723,
+        "evaluation": "probability mixture of 19 trajectory averages",
+        "training_minutes": 14.3,
+        "wall_clock_minutes": 20.3
+      },
+      "notes": "Training and CUDA sources are identical across PRs #102 and #105; soup.json defines the different mixtures. Reported training time excludes compilation and final mixture evaluation."
+    },
+    {
+      "number": 102,
+      "directory": "pr_102_posthoc_soup",
+      "title": "Tiny track: post-hoc soup of six trajectory averages, 3.284 val loss in 14.2m",
+      "state": "open",
+      "merged": false,
+      "author": "emaph83",
+      "source_url": "https://github.com/qlabs-eng/slowrun/pull/102",
+      "commit": "86b6909beb520456770c6c355b2ba8b74d5c4097",
+      "head_repository": "emaph83/slowrun",
+      "base_commit": "5e300ae3d3ee6f0bbcf25b593a63c15aab7a3352",
+      "files": [
+        {
+          "upstream_path": "tiny/cuda_kernels.py",
+          "path": "pr_102_posthoc_soup/cuda_kernels.py",
+          "git_blob_sha": "1ad44fc337648023ea550952b2993cad99950b84",
+          "source_url": "https://raw.githubusercontent.com/emaph83/slowrun/86b6909beb520456770c6c355b2ba8b74d5c4097/tiny/cuda_kernels.py",
+          "sha256": "d4ce7e124280b8f3e1b2ed3b7caf7435c36a6b96c0e7b9bcdfcb3e3292a2e5f7"
+        },
+        {
+          "upstream_path": "tiny/soup.json",
+          "path": "pr_102_posthoc_soup/soup.json",
+          "git_blob_sha": "ef5052db5fa24d57dd5211350a48962d25c85dcf",
+          "source_url": "https://raw.githubusercontent.com/emaph83/slowrun/86b6909beb520456770c6c355b2ba8b74d5c4097/tiny/soup.json",
+          "sha256": "9a3724cfc9a9b6dfccdcc6ec4830fbfed4d39857e196f170e9d2253ae54c9070"
+        },
+        {
+          "upstream_path": "tiny/train.py",
+          "path": "pr_102_posthoc_soup/train.py",
+          "git_blob_sha": "665c3635501cb27181d931431f752b3dd006a547",
+          "source_url": "https://raw.githubusercontent.com/emaph83/slowrun/86b6909beb520456770c6c355b2ba8b74d5c4097/tiny/train.py",
+          "sha256": "d74aee60b8896dcf8eab2daacb5f2e4e7c30a4a6232397c35f4485cb229fede8"
+        },
+        {
+          "upstream_path": "LICENSE",
+          "path": "pr_102_posthoc_soup/LICENSE",
+          "source_url": "https://raw.githubusercontent.com/emaph83/slowrun/86b6909beb520456770c6c355b2ba8b74d5c4097/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ],
+      "reported_results": {
+        "val_loss": 3.2843,
+        "evaluation": "uniform probability mixture of six trajectory averages",
+        "training_minutes": 14.2,
+        "wall_clock_minutes": 18.7
+      },
+      "notes": "Training and CUDA sources are identical across PRs #102 and #105; soup.json defines the different mixtures. Reported training time excludes compilation and final mixture evaluation."
+    },
+    {
+      "number": 67,
+      "directory": "pr_067_varlen_ttt",
+      "title": "tiny record: add varlen + ttt stuff",
+      "state": "open",
+      "merged": false,
+      "author": "samacqua",
+      "source_url": "https://github.com/qlabs-eng/slowrun/pull/67",
+      "commit": "1b79af2757f65afe3a9df20b9d265b7496a7538c",
+      "head_repository": "samacqua/slowrun",
+      "base_commit": "531e102ea63c2d6c7a6d8522d6c4e35c212018f2",
+      "files": [
+        {
+          "upstream_path": "tiny/eval.py",
+          "path": "pr_067_varlen_ttt/eval.py",
+          "git_blob_sha": "cb7786db6c15c496989df6722759f9842566b3e4",
+          "source_url": "https://raw.githubusercontent.com/samacqua/slowrun/1b79af2757f65afe3a9df20b9d265b7496a7538c/tiny/eval.py",
+          "sha256": "be257f097accd812c024c91ba64ad9d3205ce930a99e8876055127ae39e69dc5"
+        },
+        {
+          "upstream_path": "tiny/train.py",
+          "path": "pr_067_varlen_ttt/train.py",
+          "git_blob_sha": "ac57c5be3d8a2adbd0039c5651faa343fdf55b04",
+          "source_url": "https://raw.githubusercontent.com/samacqua/slowrun/1b79af2757f65afe3a9df20b9d265b7496a7538c/tiny/train.py",
+          "sha256": "89b632d84599818854b546397e0c210ff29c5ea6641d5ab8502976b442d0dd11"
+        },
+        {
+          "upstream_path": "prepare_varlen_data.py",
+          "path": "pr_067_varlen_ttt/prepare_varlen_data.py",
+          "source_url": "https://raw.githubusercontent.com/samacqua/slowrun/1b79af2757f65afe3a9df20b9d265b7496a7538c/prepare_varlen_data.py",
+          "sha256": "c200f56fbc4509467a9bfc08c633b6240be1cb36ecada88634c9a65047b2b0bf"
+        },
+        {
+          "upstream_path": "LICENSE",
+          "path": "pr_067_varlen_ttt/LICENSE",
+          "source_url": "https://raw.githubusercontent.com/samacqua/slowrun/1b79af2757f65afe3a9df20b9d265b7496a7538c/LICENSE",
+          "sha256": "a72a93e42f1dc55491da301cca7d254df3193128632e1b46843d1e172146ea8f"
+        }
+      ],
+      "reported_results": {
+        "standard_val_loss": 3.322792,
+        "strided_val_loss": 3.301744,
+        "ttt_val_loss": 3.272587,
+        "ttt_evaluation_seconds": 3453.9
+      },
+      "notes": "Changes evaluation and adds test-time training; TTT results are not directly comparable to standard leaderboard evaluation. Root-level prepare_varlen_data.py is collected beside the tiny scripts."
+    }
+  ]
+}
