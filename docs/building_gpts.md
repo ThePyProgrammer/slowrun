@@ -1,0 +1,263 @@
+# Build your own GPT
+
+`slowrun` separates a model's components from the experiment used to train it.
+The archived files in [`scripts/`](../scripts/README.md) are reference sources;
+the builder does not import a training script or depend on `qlabs.candidate`.
+
+## Start from a recipe
+
+```python
+from slowrun import build_gpt, recipes
+
+spec = recipes.tiny_current.model_spec(
+    width=64, depth=4, heads=4, context_length=32, vocab_size=128,
+)
+model = build_gpt(spec, backend="sdpa")
+print(model.describe())
+```
+
+Recipes use the source dimensions by default (usually 16 layers and width 1024).
+Use small overrides while exploring. Gate-bearing source recipes require width
+at least 32. `vocab_size=128` is for synthetic examples; use the actual tokenizer's
+vocabulary when training on text. Changing model size does not reproduce a
+reported leaderboard score.
+
+`recipes.list_recipes()` includes `tiny_record_01` through `tiny_record_15`,
+`tiny_current`, and `tiny_pr_67`, `tiny_pr_102`, `tiny_pr_105`. Convenience names
+include `tiny_baseline`, `tiny_swiglu`, `tiny_unet`, and `tiny_record_15`.
+`recipe.source` records its source URL and commit. `recipe.training_spec()`,
+`.data_spec()`, `.evaluation_spec()`, and `.runtime_spec()` expose the independent
+experiment choices. Portable Torch objectives and SDPA are the default even for
+recipes whose submitted runs used fused FP8 kernels.
+
+## Assemble components directly
+
+Blueprints in `slowrun.specs` are frozen dataclasses, not tensor modules. The
+builder validates dimensions and allocates independent modules for each layer.
+
+```python
+from slowrun import build_gpt, specs as S
+
+spec = S.GPT(
+    vocab_size=128, width=64, depth=4, context_length=32,
+    block=S.Block(
+        norm=S.RMSNorm(affine=False),
+        attention=S.Attention(
+            heads=4, kv_heads=2,
+            position=S.RoPE(rotary_fraction=0.5),
+            qk_norm=S.RMSNorm(),
+            value_residual=S.ValueResidual(layers="alternating"),
+            key_shift=S.KeyShift(layers="long"),
+            windows=S.WindowPattern("SSSL"),
+            post_attention=(S.LearnableXSA(), S.HeadGate(channels=12)),
+        ),
+        mlp=S.SwiGLU(hidden_ratio=8 / 3, round_to=256),
+        residual=S.EmbeddingMix(residual=1.1, anchor=0.1),
+    ),
+    topology=S.Recurrent(S.UNet(), passes=2, backprop_passes=1),
+)
+model = build_gpt(spec)
+```
+
+The basic `S.GPT()` specification uses squared-ReLU feed-forward modules,
+full RoPE, RMS pre-normalization, and a sequential stack. Source-baseline presets
+add their value projections, Q/K normalization, residual mixing, window pattern,
+and initialization. A source baseline is therefore more than an activation flag.
+
+| Choice | Components and behavior |
+| --- | --- |
+| Normalization | `RMSNorm(affine=False, eps=None)`, `LayerNorm`, or `None` for identity |
+| Feed-forward | `SquaredReLU(hidden_ratio=4)`, `SwiGLU(hidden_ratio=8/3, round_to=256)`, or a custom factory |
+| Position | `RoPE(rotary_fraction=1.0)` or partial rotation; `None` disables positional transforms |
+| Value injection | `ValueResidual` projects the original normalized embedding into KV space and applies a learned gate |
+| Key transform | `KeyShift(start_fraction=0.5)` shifts the last head coordinates by one token, resetting at document boundaries |
+| Attention output | An ordered tuple of `LearnableXSA` and `HeadGate` operations |
+| Windows | `WindowPattern` repeats S/L choices, with an optional full-context final layer |
+| Residual mixing | `EmbeddingMix` learns residual and original-embedding coefficients before each block |
+| Topology | `Sequential`, `UNet(pairs=...)`, or `Recurrent(body, passes=..., backprop_passes=...)` |
+| Readout | Explicit vocabulary padding, optional tied embeddings, and optional logit softcap |
+| Initialization | `Initialization(kind="tiny", zero_outputs=True)` or constructor defaults with `kind="pytorch"` |
+
+Attention runs in this order: Q/K/V projection; value injection; positional
+transforms; Q/K normalization; key shifting; attention; the configured output
+operations; output projection and residual dropout. The output-operation order
+is visible in `model.describe()`. Disabling a component omits its parameters.
+Zero-initialized head gates have initial sigmoid output 0.5, while zero XSA
+coefficients initially leave attention outputs unchanged.
+
+Layer selectors accept `"all"`, `"alternating"`, `"first6"`, `"long"`, or a tuple
+of zero-based layer indices. `"long"` follows the declared window pattern.
+`KeyShift` preserves the source's explicit coordinate slice; its source comment
+about stationary coordinates should not be confused with the actual split-half
+RoPE pairing.
+
+## Change a single component
+
+```python
+from dataclasses import replace
+
+variant = replace(spec, block=replace(spec.block, mlp=S.SquaredReLU()))
+other_model = build_gpt(variant)
+```
+
+For heterogeneous models, set `block` to a tuple with exactly `depth` block
+specifications. For custom MLPs and norms, pass a callable accepting the inferred
+width and returning a fresh `nn.Module`:
+
+```python
+from torch import nn
+
+def my_mlp(width):
+    return nn.Sequential(nn.Linear(width, 2 * width), nn.GELU(), nn.Linear(2 * width, width))
+
+custom = replace(spec, block=replace(spec.block, mlp=my_mlp))
+custom_model = build_gpt(custom)
+```
+
+Ordinary Linear/Embedding/LayerNorm parameters have fallback semantic roles.
+Custom bare parameters must declare their role in a module's `parameter_roles`
+mapping. Built-in roles include projection, output_projection, embedding,
+readout, norm, bias, head_gate, value_gate, value_projection, xsa,
+residual_scale, anchor_scale, skip, and adapter. Initialization and optimizer
+grouping use those roles, not names tied to one architecture. Shared embedding
+and readout weights are resolved as one `tied_embedding` parameter.
+
+## Separate model execution from the objective
+
+`model(tokens)` returns vocabulary logits. `model.forward_features(tokens)`
+returns normalized hidden states, and `model.head(hidden)` computes the readout.
+The model does not need targets or optimizer settings.
+
+```python
+import torch
+from slowrun.training import CrossEntropy, build_optimizer
+
+x = torch.randint(spec.vocab_size, (2, spec.context_length))
+y = torch.randint(spec.vocab_size, x.shape)
+optimizer = build_optimizer(model)
+optimizer.zero_grad(set_to_none=True)
+loss = CrossEntropy()(model, x, y)
+loss.backward()
+optimizer.step()
+```
+
+`SharedHeadMTP(weights, alignment="upstream_flat")` scores several shifted
+targets using one readout. The source alignment intentionally crosses flattened
+row boundaries and includes padded vocabulary entries in its normalizer.
+`alignment="document"` stays within each row and, if document IDs are supplied,
+within the same document. Missing tail predictions contribute zero. Ignored
+targets (`-1`) and explicit `loss_mask` values are excluded from reduction.
+
+Recurrence reuses the same block parameters. Its original embedding anchor is
+fixed for the forward call, and skip activations reset for every pass. During
+training, leading passes can run without gradients. Override active execution
+with `model(tokens, passes=1)` or `forward_features(..., backprop_passes=2)`.
+These controls do not clone blocks or change parameter counts.
+
+## Train with independent policies
+
+```python
+from slowrun.training import Trainer, TrainingSpec, ObjectiveSpec, MetaGradientSpec
+
+training = TrainingSpec(
+    epochs=2,
+    objective=ObjectiveSpec(kind="mtp", alignment="document"),
+    meta=MetaGradientSpec(every=1, distance=0.5, scope="mlp"),
+    ema_every=1,
+)
+trainer = Trainer(model, training)
+result = trainer.fit([(x, y), (x, y)])
+averages = trainer.parameter_averages()
+```
+
+The optional Trainer is single-device orchestration; the components can be used
+in your own distributed loop. It handles accumulation, objective annealing,
+recurrence scheduling, mixed precision/scaling, Muon momentum, LR/WD schedules,
+EMA, recency-weighted late checkpoints, and support/query meta-gradient updates.
+It does not claim to reproduce the distributed H100 runner's performance or its
+exact meta-gradient update ordering.
+
+Supply a list/reusable iterable, a callable `epoch -> batches`, an existing
+finite loader, or the legacy chunked loader. Unsized sources need an explicit
+`steps_per_epoch`. Batch dictionaries may contain `tokens`, `targets`,
+`document_ids`, `positions`, and `loss_mask`. Tuple batches use their first two
+items as inputs and targets. Use `Trainer.step([...])` for an individual
+accumulated update. `validation=` accepts a reusable batch source and requires
+the tokenizer's `byte_counts` lookup table.
+
+`RuntimeSpec` chooses device/precision and optional compilation. Pass its
+`attention_backend` to `build_gpt` when constructing the model; the Trainer
+does not silently replace an existing attention implementation.
+
+## Document-aware data and evaluation
+
+`build_batches(data, model_spec, DataSpec(...))` adapts tensor caches to the
+shared loaders. Set `document_attention=True` to preserve document IDs through
+packing, mask cross-document attention, reset key shifts, and ignore targets
+crossing a document boundary. This changes the data/evaluation protocol and
+must be recorded in experiment metadata.
+
+For FineWeb preparation, `prepare_data(recipe.data_spec(train_tokens=...,
+val_tokens=...), root=...)` accepts the data spec's token budgets. The cache
+reserves the canonical full validation prefix before collecting training tokens,
+even when retaining only a small validation prefix for a study run.
+
+Use `evaluate_model` for standard validation and `evaluate_documents` for
+strided or test-time-adapted document evaluation. TTT temporarily injects LoRA
+into projections and the readout, trains only on the known prefix before scoring
+the next chunk, and resets adapters for each document. It uses the normal model
+forward path. Model modules, base weights, and gradient flags are restored on
+exit, including errors. Report `evaluation_mode` alongside metrics; these
+policies are not interchangeable leaderboard evaluations.
+
+## Trajectory mixtures
+
+`recipes.tiny_pr_102.soup_spec()` and `tiny_pr_105.soup_spec()` expose the exact
+bundled six-member and nineteen-member configurations. `TrajectorySoup(spec,
+model)` accumulates their block sketches after optimizer updates.
+`evaluate_soup` combines member probabilities in log space and restores the
+live parameters afterward. It does not average predictions by merging weights.
+The fixed profiles require their complete 2850-step horizon. A scaled-down run
+needs a separately defined profile, not a truncated copy of these resources.
+The tracker also supports explicit initialized distributed shards.
+
+## Backends and persistence
+
+SDPA supports CPU/CUDA, local windows, GQA, and document masks. Select
+`backend="fa3"` explicitly for the optional Hopper implementation; the `kernels`
+package loads on first use. Unsupported device/dtype combinations raise instead
+of silently changing semantics. A custom attention backend may be a callable
+with `(q, k, v, *, window_size, document_ids) -> output`, using B,T,H,D tensors.
+
+`ObjectiveSpec(kind="mtp", backend="fp8")` explicitly enables the pinned source
+CUDA/Triton objective. It requires Hopper, optional Triton/CUDA tooling, a
+50304-entry padded softcapped readout, upstream-flat target alignment, and uniform
+loss reduction. The source implementation uses approximate FP8 arithmetic.
+Compilation is lazy and cached per device. GPU paths require hardware validation;
+CPU tests verify portable behavior and explicit unsupported-device errors.
+
+```python
+from slowrun.models.checkpoint import save_model, load_model
+
+save_model("my_gpt.pt", model, optimizer=trainer.optimizer, metadata={"experiment": "example"})
+restored = load_model("my_gpt.pt", backend="sdpa")
+```
+
+Built-in specifications round-trip via `spec.to_dict()` / `S.from_dict()`;
+checkpoints store the architecture, parameters, and optional optimizer state.
+Loading uses `weights_only=True`. Custom Python factories are deliberately not
+pickled: instantiate that custom architecture in Python and use ordinary
+`state_dict` loading. Temporary LoRA contexts cannot be saved as built-in specs.
+
+## Validation and extension points
+
+The tests compare eleven archived architectures with assembled models using the
+same weights and FP32 dtype, including output and gradient comparisons. Other
+checks cover ablations, layer independence, recurrent sharing, metadata and
+document isolation, role coverage, adapters, mixtures, and checkpoint round-trips.
+Archived scripts are never executed at module scope by those comparisons.
+
+New component implementations belong in `nn`, assembly/execution in `models`,
+objectives/update policies in `training`, data adapters in `data`, evaluation
+protocols in `evaluation`, and named source-traced combinations in `recipes`.
+Add a source comparison or an independent mathematical test with each technique.
