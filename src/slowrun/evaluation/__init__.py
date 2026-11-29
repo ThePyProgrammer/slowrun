@@ -9,5 +9,9 @@ from slowrun.data.tokenizer import token_byte_counts
 
 from .evaluator import evaluate, evaluate_batches
 from .metrics import LossMetrics
+from .composable import evaluate_model
+from .documents import evaluate_documents
+from .mixtures import evaluate_soup
 
-__all__ = ["LossMetrics", "evaluate", "evaluate_batches", "token_byte_counts"]
+__all__ = ["LossMetrics", "evaluate", "evaluate_batches", "token_byte_counts",
+           "evaluate_model", "evaluate_documents", "evaluate_soup"]
