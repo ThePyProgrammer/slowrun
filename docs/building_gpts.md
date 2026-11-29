@@ -4,6 +4,11 @@
 The archived files in [`scripts/`](../scripts/README.md) are reference sources;
 the builder does not import a training script or depend on `qlabs.candidate`.
 
+Before testing a new implementation, read the
+[Tiny Track testing guide](tiny_track_testing.md). It explains what the
+composable API preserves, where it differs from the original experiments, and
+what to verify before comparing scores or spending the full run budget.
+
 ## Start from a recipe
 
 ```python
@@ -174,8 +179,9 @@ The optional Trainer is single-device orchestration; the components can be used
 in your own distributed loop. It handles accumulation, objective annealing,
 recurrence scheduling, mixed precision/scaling, Muon momentum, LR/WD schedules,
 EMA, recency-weighted late checkpoints, and support/query meta-gradient updates.
-It does not claim to reproduce the distributed H100 runner's performance or its
-exact meta-gradient update ordering.
+The distributed H100 runner's performance and complete training behavior are
+not reproduced by this loop. See the testing guide for differences in
+accumulation, meta-gradient policies, numerical precision, and schedule horizons.
 
 Supply a list/reusable iterable, a callable `epoch -> batches`, an existing
 finite loader, or the legacy chunked loader. Unsized sources need an explicit

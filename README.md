@@ -74,6 +74,10 @@ Read the **[building guide](docs/building_gpts.md)** for component contracts,
 per-layer choices, custom factories, recurrence, objectives, data/evaluation
 policies, backends, checkpoints, and extension points.
 
+Before comparing experiments, read the **[Tiny Track testing guide](docs/tiny_track_testing.md)**
+for source-fidelity gaps, batch and schedule accounting, evaluation protocols,
+GPU validation, and a checklist for recording reproducible runs.
+
 ## Run an offline example
 
 ```sh
