@@ -12,8 +12,17 @@ from .averaging import (
 from .losses import shared_mtp_loss
 from .meta import split_episode, temporary_adaptation
 from .optim import MuonAdamW
+from .config import (
+    MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
+)
+from .objectives import CrossEntropy, SharedHeadMTP, build_objective
+from .parameter_groups import build_optimizer
+from .trainer import FitResult, Trainer
 
 __all__ = [
     "MuonAdamW", "ParameterEMA", "average_checkpoints", "load_parameters",
     "parameter_snapshot", "shared_mtp_loss", "split_episode", "temporary_adaptation",
+    "CrossEntropy", "SharedHeadMTP", "build_objective", "build_optimizer",
+    "FitResult", "MetaGradientSpec", "ObjectiveSpec", "OptimizerSpec",
+    "ScheduleSpec", "Trainer", "TrainingSpec",
 ]

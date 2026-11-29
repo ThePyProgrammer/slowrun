@@ -1,0 +1,213 @@
+"""Optional single-device training orchestration for composable GPT models.
+
+Every component is separately usable in a handwritten loop. The Trainer owns
+optimizer/scaler/averaging state; no architecture or data path is hard-coded.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from itertools import islice
+import math
+from types import SimpleNamespace
+
+import torch
+
+from slowrun.experiment import RuntimeSpec
+from slowrun.runtime import amp_context, resolve_device
+
+from .averaging import ParameterEMA, parameter_snapshot
+from .config import TrainingSpec
+from .meta import temporary_adaptation
+from .objectives import build_objective
+from .parameter_groups import build_optimizer
+from .schedules import learning_rate_multiplier, muon_momentum
+
+
+def normalise_batch(batch):
+    if isinstance(batch, dict):
+        if set(batch) - {"tokens", "targets", "document_ids", "positions", "loss_mask"}:
+            raise ValueError("Unknown batch metadata")
+        return dict(batch)
+    return dict(tokens=batch[0], targets=batch[1])
+
+
+def loss_tokens(batch):
+    valid = batch["targets"] != -1
+    if batch.get("loss_mask") is not None:
+        valid = valid & batch["loss_mask"].bool()
+    return int(valid.sum())
+
+
+def schedule_values(training, step, total_steps, steps_per_epoch):
+    schedule, optimizer = training.schedule, training.optimizer
+    lr = learning_rate_multiplier(step, total_steps, warmup_ratio=schedule.warmup_ratio,
+                                   warmdown_ratio=schedule.warmdown_ratio, final_fraction=schedule.final_fraction)
+    start = total_steps - min(schedule.swa_last_epochs, training.epochs) * steps_per_epoch
+    if schedule.swa_last_epochs and step >= start:
+        position = (step - start) % steps_per_epoch
+        lr = 0.05 + (max(lr, 0.05) - 0.05) * (1 + math.cos(math.pi * position / steps_per_epoch)) / 2
+    wd = optimizer.weight_decay
+    if schedule.weight_decay_schedule:
+        epoch = step / steps_per_epoch
+        if schedule.wd_phase2_epoch <= schedule.wd_phase1_epoch:
+            raise ValueError("Weight decay phase epochs must increase")
+        if epoch > schedule.wd_phase2_epoch:
+            fraction = min(1.0, (epoch - schedule.wd_phase2_epoch) / max(1e-9, training.epochs - schedule.wd_phase2_epoch))
+            wd = schedule.wd_mid + fraction * (schedule.wd_end - schedule.wd_mid)
+        elif epoch > schedule.wd_phase1_epoch:
+            fraction = (epoch - schedule.wd_phase1_epoch) / (schedule.wd_phase2_epoch - schedule.wd_phase1_epoch)
+            wd += fraction * (schedule.wd_mid - wd)
+    return lr, wd
+
+
+@dataclass
+class FitResult:
+    history: list[dict] = field(default_factory=list)
+    validation: list[dict] = field(default_factory=list)
+    steps: int = 0
+    tokens: int = 0
+
+
+class Trainer:
+    def __init__(self, model, training=None, runtime=None, *, optimizer=None, soup=None):
+        self.model = model
+        self.training = (training or TrainingSpec()).validate()
+        self.runtime = runtime or RuntimeSpec()
+        self.device, self.dtype = resolve_device(self.runtime)
+        self.model.to(self.device)
+        self.optimizer = optimizer or build_optimizer(model, self.training.optimizer)
+        for group in self.optimizer.param_groups:
+            group.setdefault("initial_lr", group["lr"])
+            group.setdefault("initial_wd", group.get("weight_decay", 0.0))
+        self.runner = torch.compile(model) if self.runtime.compile else model
+        self.scaler = torch.amp.GradScaler("cuda", enabled=self.device.type == "cuda" and self.dtype == torch.float16)
+        self.soup, self.ema, self.swa = soup, None, []
+
+    def step(self, batches, *, step=0, total_steps=1, steps_per_epoch=1):
+        batches = [normalise_batch(batch) for batch in batches]
+        batches = [{key: tensor.to(self.device) for key, tensor in batch.items() if tensor is not None} for batch in batches]
+        total_tokens = sum(loss_tokens(batch) for batch in batches)
+        if not total_tokens:
+            raise ValueError("An optimizer step needs valid targets")
+        lr, wd = schedule_values(self.training, step, total_steps, steps_per_epoch)
+        for group in self.optimizer.param_groups:
+            group["lr"] = group["initial_lr"] * lr
+            group["weight_decay"] = wd if group["initial_wd"] > 0 else 0.0
+            group["momentum"] = muon_momentum(step)
+        passes = self.model.execution.passes
+        if self.model.execution.recurrent and step / max(total_steps, 1) < 1 - self.training.recurrence_transition_fraction:
+            passes = 1
+        objective = build_objective(self.training.objective, step=step, total_steps=total_steps)
+        self.optimizer.zero_grad(set_to_none=True)
+        self.model.train()
+        loss_sum = 0.0
+
+        def backward(parts):
+            nonlocal loss_sum
+            for batch in parts:
+                count = loss_tokens(batch)
+                if not count:
+                    continue
+                kwargs = {key: value for key, value in batch.items() if key not in ("tokens", "targets")}
+                with amp_context(self.device, self.dtype):
+                    loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes, **kwargs)
+                fraction = count / total_tokens
+                self.scaler.scale(loss * fraction).backward()
+                loss_sum += float(loss.detach()) * fraction
+
+        meta = self.training.meta
+        sequence_count = sum(batch["tokens"].size(0) for batch in batches)
+        applied = False
+        if meta.every and step % meta.every == 0 and sequence_count >= 2:
+            cut, seen, support, query = sequence_count // 2, 0, [], []
+            for batch in batches:
+                n = max(0, min(batch["tokens"].size(0), cut - seen))
+                if n:
+                    support.append({key: value[:n] if value.ndim > 1 else value for key, value in batch.items()})
+                if n < batch["tokens"].size(0):
+                    query.append({key: value[n:] if value.ndim > 1 else value for key, value in batch.items()})
+                seen += batch["tokens"].size(0)
+            backward(support)
+            plastic = [info.parameter for info in self.model.parameter_info()
+                       if info.parameter.ndim == 2 and (meta.scope == "all" or info.scope == "mlp")
+                       and info.role in ("projection", "output_projection", "value_projection")]
+            with temporary_adaptation(plastic, meta.distance) as applied:
+                backward(query)
+        else:
+            backward(batches)
+        self.scaler.unscale_(self.optimizer)
+        if self.training.grad_clip is not None:
+            torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.training.grad_clip)
+        scale = self.scaler.get_scale()
+        self.scaler.step(self.optimizer)
+        self.scaler.update()
+        updated = self.scaler.get_scale() >= scale
+        if updated:
+            if self.ema is not None and (step + 1) % self.training.ema_every == 0:
+                self.ema.update(self.model)
+            if self.soup is not None:
+                self.soup.update(step + 1)
+        elif self.soup is not None:
+            raise RuntimeError("A skipped optimizer update invalidates the frozen soup trajectory")
+        return dict(step=step + 1, loss=loss_sum, tokens=total_tokens, passes=passes,
+                    lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated)
+
+    def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None):
+        if steps_per_epoch is None:
+            count = getattr(data, "num_batches", getattr(data, "num_steps", None))
+            count = len(data) if count is None and hasattr(data, "__len__") else count
+            if count is None:
+                raise ValueError("Supply steps_per_epoch for an unsized batch source")
+            steps_per_epoch = math.ceil(count / self.training.accumulation_steps)
+        if steps_per_epoch < 1 or (max_steps is not None and max_steps < 1):
+            raise ValueError("Step counts must be positive")
+        total = steps_per_epoch * self.training.epochs
+        target = min(total, max_steps) if max_steps is not None else total
+        if self.soup is not None and (target != self.soup.horizon or total != target):
+            raise ValueError("Frozen soup profiles require their exact complete training horizon")
+        if self.training.ema_every:
+            beta = self.training.ema_decay_per_epoch ** (self.training.ema_every / steps_per_epoch)
+            self.ema = ParameterEMA(self.model, beta, device="cpu")
+        if not hasattr(data, "batches") and not hasattr(data, "num_steps") and not callable(data) and iter(data) is data and self.training.epochs > 1:
+            raise ValueError("Multiple epochs require a reusable iterable or a callable(epoch)")
+        result = FitResult()
+        for epoch in range(1, self.training.epochs + 1):
+            if hasattr(data, "batches"):
+                iterator = iter(data.batches(epoch))
+            elif hasattr(data, "num_steps"):
+                iterator = islice(iter(data), data.num_steps)
+            else:
+                iterator = iter(data(epoch) if callable(data) else data)
+            for _ in range(steps_per_epoch):
+                group = list(islice(iterator, self.training.accumulation_steps))
+                if not group:
+                    raise ValueError("Batch source exhausted before the declared epoch length")
+                entry = self.step(group, step=result.steps, total_steps=total, steps_per_epoch=steps_per_epoch)
+                entry["epoch"] = epoch
+                result.history.append(entry)
+                result.steps += 1
+                result.tokens += entry["tokens"]
+                if result.steps >= target:
+                    break
+            if self.training.schedule.swa_last_epochs and epoch > self.training.epochs - self.training.schedule.swa_last_epochs:
+                self.swa.append(parameter_snapshot(self.model))
+            if validation is not None:
+                from slowrun.evaluation.composable import evaluate_model
+                batches = (validation.batches() if hasattr(validation, "batches") else
+                           validation() if callable(validation) else iter(validation))
+                metrics = evaluate_model(self.model, batches, byte_counts, device=self.device, dtype=self.dtype)
+                result.validation.append(dict(epoch=epoch, **metrics))
+            if result.steps >= target:
+                break
+        return result
+
+    def parameter_averages(self):
+        result = {}
+        if self.ema is not None and self.ema.updates:
+            result["ema"] = self.ema.corrected()
+        if self.swa:
+            total = sum(range(1, len(self.swa) + 1))
+            result["recency_average"] = {name: sum(snapshot[name] * ((index + 1) / total)
+                                                     for index, snapshot in enumerate(self.swa)) for name in self.swa[0]}
+        return result
