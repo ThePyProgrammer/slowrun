@@ -5,7 +5,7 @@ import math
 import torch
 from torch.nn import functional as F
 
-from .config import ObjectiveSpec
+from .config import MIRSpec, ObjectiveSpec
 
 
 class CrossEntropy:
@@ -85,6 +85,15 @@ def objective_weights(spec, step=0, total_steps=1):
 
 def build_objective(spec=None, *, step=0, total_steps=1):
     spec = spec or ObjectiveSpec()
+    if spec.mir is not None:
+        if not isinstance(spec.mir, MIRSpec):
+            raise ValueError("mir must be an MIRSpec or None")
+        spec.mir.validate()
+        if spec.kind != "ce" or spec.backend != "torch":
+            raise ValueError("MIR supports only Torch CE")
+        if spec.mir.weight > 0:
+            from .mir import MaskedInputRegularization
+            return MaskedInputRegularization(spec.mir)
     if spec.kind == "ce":
         return CrossEntropy()
     if spec.kind != "mtp":

@@ -147,6 +147,24 @@ inserted-control and padding presentations separately. The
 mixed-FIM50 CE protocols before any selected readiness run. No combined R2L/FIM
 policy is enabled implicitly, and ordinary forward evaluation remains unchanged.
 
+Optional `ObjectiveSpec.mir` records both clean and masked training branches.
+Original loader input presentations and valid targets are counted once; actual
+forward/recurrent/backprop visits include both passes. The MIR summary names
+clean and masked target predictions separately; the older
+`auxiliary_target_predictions` field continues to count MTP offset terms.
+Per-update MIR records include both raw losses, the unnormalized composed loss,
+sampled per-row rates, seeds, realized masking and synchronized forward+loss
+durations. These timers exclude backward; whole-step/fit timers include it.
+
+`StudyProtocol.create(curve_every_epochs=1, ...)` freezes an opt-in curve schedule.
+The runner saves initial and per-epoch live clean-training/calibration CE in
+`learning_curves.json` and the result, never repeatedly scoring report data.
+Calibration is required, all curve work is timed inside the wall budget, and
+per-epoch curve time is included in fit time. `Trainer.fit(epoch_observer=...)`
+provides the optional callback; observers must preserve model/loader state.
+Checkpoint selection remains the predeclared policy. Curves describe measured
+learning/overfitting trends, not a guarantee that overfitting or gains occur.
+
 | Artifact | Contents |
 | --- | --- |
 | `config.json` | Frozen protocol and hash |

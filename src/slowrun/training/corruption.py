@@ -45,7 +45,7 @@ class InputCorruption:
         allowed[list(spec.protected_ids)] = False
         self.replacement_ids = torch.arange(spec.vocab_size, device="cpu")[allowed]
 
-    def apply(self, batch, *, rank=0, epoch=1, step=0, stream=0):
+    def apply(self, batch, *, rank=0, epoch=1, step=0, stream=0, rates=None):
         seed = corruption_seed(self.spec.seed, rank=rank, epoch=epoch, step=step, stream=stream)
         tokens, targets = batch["tokens"], batch["targets"]
         if (tokens.ndim != 2 or tokens.dtype not in (torch.int32, torch.int64) or
@@ -65,14 +65,23 @@ class InputCorruption:
                 eligible = eligible & (metadata.bool() if name == "loss_mask" else metadata >= 0)
         eligible_cpu = eligible.cpu()
         count = int(eligible_cpu.sum())
-        if self.spec.rate == 0:
+        if rates is not None:
+            if (not isinstance(rates, torch.Tensor) or rates.dtype not in (torch.float32, torch.float64)
+                    or rates.shape not in ((tokens.size(0),), (tokens.size(0), 1))
+                    or not torch.isfinite(rates).all() or torch.any((rates < 0) | (rates > 1))):
+                raise ValueError("Rate override must be a finite floating per-row tensor in [0,1]")
+            effective_rate = rates.detach().to(device="cpu", dtype=torch.float32).reshape(-1, 1)
+            zero_rate = not bool(effective_rate.any())
+        else:
+            effective_rate, zero_rate = self.spec.rate, self.spec.rate == 0
+        if zero_rate:
             return CorruptionResult(batch, None, count, 0, None)
         output = dict(batch, tokens=tokens.clone())
         if not count:
             return CorruptionResult(output, None, 0, 0, None)
         generator = torch.Generator(device="cpu").manual_seed(seed)
         selected = (torch.rand(tokens.shape, generator=generator, device="cpu", dtype=torch.float32)
-                    < self.spec.rate) & eligible_cpu
+                    < effective_rate) & eligible_cpu
         if self.spec.kind == "replace":
             indices = torch.randint(len(self.replacement_ids), tokens.shape, generator=generator, device="cpu")
             replacements = self.replacement_ids[indices]

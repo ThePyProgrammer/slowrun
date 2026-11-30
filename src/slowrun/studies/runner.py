@@ -150,6 +150,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
     for transform in data.transform_specs:
         if torch.any(byte_counts[list(transform.reserved_ids)] != 0):
             raise ValueError("Document-transform marker/padding IDs must have zero tokenizer byte counts")
+    if training.objective.mir is not None and byte_counts[training.objective.mir.mask_token_id] != 0:
+        raise ValueError("MIR mask token must have zero tokenizer byte count")
     preflight_seconds = perf_counter() - wall_start
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
@@ -168,6 +170,10 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                   calibration_metrics={}, report_metrics=None, checkpoints={})
     trainer = None
     train_data = None
+    curve_interval = p["validation"].get("curve_every_epochs", 0)
+    if curve_interval:
+        report["learning_curves"] = []
+        report["timings"]["learning_curves_seconds"] = 0.0
     stage = "setup"
     try:
         budget.check()
@@ -204,9 +210,27 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
         synchronize(trainer.device)
         report["timings"]["initial_diagnostic_seconds"] = perf_counter() - start
         budget.check()
+        if curve_interval:
+            start = perf_counter()
+            report["learning_curves"].append(dict(epoch=0, updates=0, checkpoint="live",
+                clean_training=report["initial_training_ce"], calibration=evaluate("calibration")))
+            synchronize(trainer.device)
+            report["timings"]["learning_curves_seconds"] += perf_counter()-start
+
+        def record_curve(epoch, fit_result):
+            if epoch % curve_interval and epoch != training.epochs:
+                return
+            start = perf_counter()
+            report["learning_curves"].append(dict(epoch=epoch, updates=fit_result.steps, checkpoint="live",
+                clean_training=evaluate("train"), calibration=evaluate("calibration")))
+            synchronize(trainer.device)
+            report["timings"]["learning_curves_seconds"] += perf_counter()-start
+            budget.check()
+
         stage = "training"
         start = perf_counter()
-        fit = trainer.fit(train_data, max_steps=p["budget"]["max_updates"])
+        fit = trainer.fit(train_data, max_steps=p["budget"]["max_updates"],
+                          epoch_observer=record_curve if curve_interval else None)
         synchronize(trainer.device)
         report["timings"]["fit_seconds"] = perf_counter() - start
         applied = sum(row["optimizer_updated"] for row in trainer.rows)
@@ -246,6 +270,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                             metadata = dict(protocol_sha256=protocol.sha256, member=index)
                             if data.transform_specs:
                                 metadata["data"] = p["data"]
+                            if training.objective.mir is not None:
+                                metadata["training"] = p["training"]
                             save_model(path, model, metadata=metadata)
                             paths.append(dict(file=path.name, sha256=sha256_file(path)))
                         report["checkpoints"][kind] = dict(operation="probability_average", weights=soup.weights, members=paths)
@@ -255,6 +281,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                         metadata = dict(protocol_sha256=protocol.sha256, candidate=kind)
                         if data.transform_specs:
                             metadata["data"] = p["data"]
+                        if training.objective.mir is not None:
+                            metadata["training"] = p["training"]
                         save_model(path, model, metadata=metadata)
                         report["checkpoints"][kind] = dict(operation="live_weights" if kind == "live" else "parameter_average",
                                                          file=path.name, sha256=sha256_file(path))
@@ -293,6 +321,18 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                 eligible_tokens=sum(row.get("corruption_eligible_tokens", 0) for row in rows),
                 selected_tokens=sum(row.get("corruption_selected_tokens", 0) for row in rows),
                 changed_tokens=sum(row.get("corruption_changed_tokens", 0) for row in rows))
+        if training.objective.mir is not None:
+            mir_rows = [row["mir"] for row in rows if "mir" in row]
+            report["mir"] = dict(config=p["training"]["objective"]["mir"],
+                clean_forward_calls=(sum(row["clean_forward_calls"] for row in mir_rows)
+                                     if mir_rows else report["objective_calls"]),
+                clean_target_predictions=report["valid_training_targets"],
+                masked_target_predictions=sum(row["masked_target_predictions"] for row in mir_rows),
+                **{key: sum(row[key] for row in mir_rows) for key in ("masked_forward_calls", "eligible_tokens",
+                    "selected_tokens", "changed_tokens", "preparation_seconds", "clean_forward_loss_seconds", "masked_forward_loss_seconds")},
+                timing_scope="Synchronized preparation/forward+loss only, not per-branch backward; outer step/fit includes backward/update")
+            if not mir_rows:
+                report["mir"]["clean_forward_loss_seconds"] = None  # Plain-CE fallback has no branch timer.
         report["timings"].update(updates_including_lazy_compile_seconds=sum(row["seconds"] for row in rows),
                                   first_update_seconds=rows[0]["seconds"] if rows else None,
                                   wall_through_scoring_seconds=budget.elapsed)
@@ -303,6 +343,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
         report["accounting_scope"] = "Completed objective/update records; a failed in-flight attempt may have consumed additional uncounted work. Timings are empirical."
         start = perf_counter()
         _write_json(directory / "history.json", rows)
+        if curve_interval:
+            _write_json(directory / "learning_curves.json", report["learning_curves"])
         _write_json(directory / "result.json", report)
         hashes = {path.name: sha256_file(path) for path in sorted(directory.iterdir()) if path.is_file()}
         _write_json(directory / "artifacts.json", dict(protocol_sha256=protocol.sha256, sha256=hashes,

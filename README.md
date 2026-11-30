@@ -43,6 +43,9 @@ unchanged forward evaluation.
 Independent [Fill-in-the-Middle training](docs/building_gpts.md#optional-fill-in-the-middle-training)
 adds source-traced PSM/SPM transforms with document-local fragments and audited
 control-token overhead.
+Optional [masked-input regularization](docs/building_gpts.md#optional-masked-input-regularization)
+adds a separately accounted masked-context CE branch while retaining clean
+forward evaluation.
 
 ```python
 import torch
