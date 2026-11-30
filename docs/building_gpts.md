@@ -376,6 +376,63 @@ Use fresh paths. A benchmark claim needs matched packing/marker controls and
 paired-seed timing under #18; reverse-task loss is not forward evaluation.
 See the [frozen contract](validation/r2l_protocol.md).
 
+### Optional Fill-in-the-Middle training
+
+```python
+from slowrun.experiment import DataSpec, FIMSpec
+
+# Example: byte vocabulary 0..255 plus five registered special IDs, vocab_size=261.
+data = DataSpec(document_attention=True, fim=FIMSpec(
+    prefix_id=256, suffix_id=257, middle_id=258, forward_id=259, padding_id=260,
+    psm_rate=0.25, spm_rate=0.25, protected_ids=(10,), seed=42))
+```
+
+FIM splits content into prefix P, middle M and suffix S. This source-traced
+convention uses PSM `[fp,P,fs,S,fm,M]` or SPM `[fp,S,fs,P,fm,M]`; SPM still starts
+with fp. Two distinct uniform body indices in `[0,n)` choose the pivots, so
+automatic sampling allows empty P but keeps M/S nonempty. The manual
+`fim_permutation(tokens, spec, a=..., b=..., mode=...)` helper also defines equal
+and endpoint cuts for empty-segment tests; it returns tokens plus natural/control
+roles. `fim_choice` exposes deterministic route/pivot choices.
+
+Each enabled source document is first divided into fragments of at most
+`context_length-3` natural tokens, requiring context >=5. A complete transformed
+fragment stays in one row, so its middle can see both prefix and suffix.
+Protected boundary delimiters stay around the reordered body. Internal protected
+tokens or fewer than two body tokens trigger a forward fallback. Unselected and
+fallback rows use the separate forward marker. This is an explicit library
+adaptation to preserve source content and score even singleton fragments.
+
+Markers must be distinct real tokenizer/model IDs, absent from the natural cache;
+the library never registers tokens or resizes a trained checkpoint automatically.
+Padding is separate and controls have zero byte counts in recorded protocols.
+Rows are padded to context+1 before shifting; control/padding targets are ignored,
+original delimiters stay natural, and incomplete global row batches are dropped
+with audited content/control counts. Natural tokens are preserved once each
+before that declared tail drop. The ledger distinguishes raw source preservation,
+input presentations and causally valid targets (an initial natural delimiter can
+be input-only).
+
+`FIMSpec` is independent of R2L. Both rates zero and `None` use the original
+loader exactly; evaluation always stays unmarked and forward. Enabling FIM and
+R2L together fails explicitly. FIM reuses the document-policy/loader-accounting
+interfaces, not reversal's packing rules. The common training contract requires
+Torch and document-aligned MTP when used; corruption must protect every control
+and natural protected ID. Combined-method effectiveness is not established.
+Checkpoint data metadata retains the marker mapping; full loader/RNG resume is
+not implemented.
+
+```sh
+python examples/fim_study.py --output runs/fim_plan
+python examples/fim_study.py --output runs/fim_cpu --run fim50
+```
+
+Both commands freeze four standalone CE protocols (off, pure PSM, pure SPM,
+mixed FIM50) before any optional training. The second runs only FIM50 as a bounded
+CPU authored-text readiness diagnostic. Use fresh paths. Positive FIM changes
+packing, marker overhead and update counts; #18 needs matched controls before
+claiming a FineWeb/Tiny improvement. See the [frozen contract](validation/fim_protocol.md).
+
 ## Document-aware data and evaluation
 
 `build_batches(data, model_spec, DataSpec(...))` adapts tensor caches to the

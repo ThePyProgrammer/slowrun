@@ -139,6 +139,14 @@ and forward. The [R2L example](../examples/r2l_study.py) freezes baseline and
 enabled CE/document-MTP protocols before any opt-in readiness run; changed
 packing/markers/update horizons preclude a causal efficacy comparison by itself.
 
+Independent `DataSpec.fim` uses the same frozen policy, checkpoint mapping and
+loader-accounting interfaces. It packs complete document-local fragments so a
+middle prediction retains its prefix/suffix context. Roles count natural,
+inserted-control and padding presentations separately. The
+[standalone FIM example](../examples/fim_study.py) freezes off/pure-PSM/pure-SPM/
+mixed-FIM50 CE protocols before any selected readiness run. No combined R2L/FIM
+policy is enabled implicitly, and ordinary forward evaluation remains unchanged.
+
 | Artifact | Contents |
 | --- | --- |
 | `config.json` | Frozen protocol and hash |

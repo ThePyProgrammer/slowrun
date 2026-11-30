@@ -50,6 +50,7 @@ class R2LBatches:
     def __init__(self, data, model_spec, data_spec, *, rank=0, world_size=1):
         data_spec.validate(vocab_size=model_spec.vocab_size)
         self.spec = data_spec.r2l
+        self.transform_spec = self.spec
         if self.spec is None or self.spec.probability == 0:
             raise ValueError("Use build_batches for the unchanged zero/off loader")
         data = load_tensors(data) if isinstance(data, (str, Path)) else data
