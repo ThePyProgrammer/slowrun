@@ -1,6 +1,45 @@
 """Training choices are independent of model architecture and hardware."""
 
 from dataclasses import dataclass, field
+import math
+
+
+@dataclass(frozen=True)
+class CorruptionSpec:
+    """Single-pass input noise over an explicitly declared tokenizer vocabulary."""
+
+    vocab_size: int
+    protected_ids: tuple[int, ...]
+    rate: float = 0.05
+    kind: str = "replace"
+    mask_token_id: int | None = None
+    seed: int = 42
+
+    def __post_init__(self):
+        object.__setattr__(self, "protected_ids", tuple(self.protected_ids))
+
+    def validate(self, *, model_vocab_size=None):
+        if type(self.vocab_size) is not int or self.vocab_size < 1:
+            raise ValueError("Corruption vocab_size must be the positive real tokenizer vocabulary size")
+        if model_vocab_size is not None and self.vocab_size != model_vocab_size:
+            raise ValueError("Corruption vocabulary must equal the model's logical vocabulary, not its padded head")
+        if type(self.rate) not in (int, float) or not math.isfinite(self.rate) or not 0 <= self.rate <= 1:
+            raise ValueError("Corruption rate must be finite and in [0, 1]")
+        if self.kind not in ("replace", "mask"):
+            raise ValueError("Corruption kind must be replace or mask")
+        if (any(type(i) is not int or not 0 <= i < self.vocab_size for i in self.protected_ids)
+                or len(set(self.protected_ids)) != len(self.protected_ids)):
+            raise ValueError("Protected IDs must be unique real tokenizer IDs")
+        if type(self.seed) is not int or not 0 <= self.seed < 2**63:
+            raise ValueError("Corruption seed must be a nonnegative 63-bit integer")
+        if self.mask_token_id is not None and (type(self.mask_token_id) is not int or
+                self.mask_token_id not in self.protected_ids):
+            raise ValueError("Mask token must be an existing declared protected tokenizer ID")
+        if self.kind == "mask" and self.mask_token_id is None:
+            raise ValueError("Mask corruption requires an existing mask_token_id")
+        if self.kind == "replace" and len(self.protected_ids) == self.vocab_size:
+            raise ValueError("Random replacement needs at least one non-special tokenizer ID")
+        return self
 
 
 @dataclass(frozen=True)
@@ -58,8 +97,15 @@ class TrainingSpec:
     ema_decay_per_epoch: float = 0.15
     recurrence_transition_fraction: float = 0.3
     grad_clip: float | None = None
+    corruption: CorruptionSpec | None = None
 
     def validate(self):
+        if self.corruption is not None:
+            if not isinstance(self.corruption, CorruptionSpec):
+                raise ValueError("corruption must be a CorruptionSpec or None")
+            self.corruption.validate()
+            if self.objective.backend != "torch":
+                raise ValueError("Input corruption supports only the Torch objective backend; no FP8 fallback")
         if self.epochs < 1 or self.accumulation_steps < 1 or self.ema_every < 0:
             raise ValueError("Epochs/accumulation must be positive and EMA frequency nonnegative")
         if not 0 < self.ema_decay_per_epoch < 1 or not 0 <= self.recurrence_transition_fraction <= 1:

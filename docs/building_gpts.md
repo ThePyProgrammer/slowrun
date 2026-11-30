@@ -266,6 +266,60 @@ the tokenizer's `byte_counts` lookup table.
 `attention_backend` to `build_gpt` when constructing the model; the Trainer
 does not silently replace an existing attention implementation.
 
+### Optional training-input corruption
+
+```python
+from dataclasses import replace
+from slowrun.training import CorruptionSpec
+
+# GPT-2 example: declare the actual tokenizer vocabulary and every special ID.
+training = replace(training, corruption=CorruptionSpec(
+    vocab_size=50257, protected_ids=(50256,), rate=0.05, kind="replace", seed=42))
+```
+
+The declared contiguous tokenizer vocabulary must equal `model.spec.vocab_size`,
+which excludes padded readout entries. Supply all special, delimiter and padding
+IDs in `protected_ids`; this library cannot infer their meaning. Replacement
+samples only non-protected IDs. An alternative `kind="mask"` requires an existing
+`mask_token_id` also declared in `protected_ids`; it never invents a special token
+or assigns a padded vocabulary slot. Tokenizers with holes are not supported by
+this policy. The example declarations must be adjusted for other tokenizers.
+
+Only cloned **inputs** change. Targets, positions, document IDs and loss masks
+retain their original values. Protected IDs, ignored-target positions, false
+loss-mask positions and negative document-ID positions are excluded. Selected
+replacements can equal the original token, so logs distinguish eligible,
+selected and actually changed counts. The policy is default off; rate zero
+preserves baseline training and consumes no corruption RNG.
+
+`InputCorruption.apply(batch, rank=0, epoch=1, step=0, stream=0)` is also usable in
+a handwritten loop and returns a `CorruptionResult` containing the transformed
+batch, selected mask and counts. It uses isolated CPU generators seeded from
+the configured seed and those four counters, then transfers noise to the input
+device. Global model RNG and validation do not affect its masks. This costs CPU
+work/transfers; no throughput claim is made. Trainer prepares each original
+microbatch once before meta support/query splitting. A recurrent call reuses
+that corrupted input. `Trainer(corruption_rank=...)` supplies an explicit rank
+identity, not a distributed training implementation. `step(epoch=...)` can
+override its default `step // steps_per_epoch + 1` epoch identity.
+
+Evaluation remains clean; existing MTP weights, annealing and alignment remain
+unchanged. Corruption with a non-Torch objective backend fails explicitly before
+training. Model checkpoints alone do not restore training counters/loader state.
+See the [frozen contract](validation/input_corruption_protocol.md).
+
+```sh
+python examples/corruption_study.py --output runs/corruption_plan
+python examples/corruption_study.py --output runs/corruption_cpu --run ce_r05
+```
+
+The first command freezes all six rates 0/0.05/0.15 crossed with CE/MTP and a
+hash-bound manifest without training. The second freezes the entire matrix
+before running only CE/0.05 as a bounded authored-text CPU diagnostic. Use a
+fresh output path for each invocation. This is implementation readiness, not
+the paired Tiny campaign under issue #18 or a reproduction of the paper's
+offset-conditioned objective.
+
 ## Document-aware data and evaluation
 
 `build_batches(data, model_spec, DataSpec(...))` adapts tensor caches to the

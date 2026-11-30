@@ -34,6 +34,10 @@ can return ordinary PyTorch modules.
 
 ## Train it
 
+Training policies also include optional
+[input corruption](docs/building_gpts.md#optional-training-input-corruption),
+with protected tokenizer IDs, unchanged labels and independent random streams.
+
 ```python
 import torch
 from slowrun.training import Trainer

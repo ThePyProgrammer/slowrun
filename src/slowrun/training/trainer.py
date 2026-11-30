@@ -18,6 +18,7 @@ from slowrun.runtime import amp_context, resolve_device
 
 from .averaging import ParameterEMA, parameter_snapshot
 from .config import TrainingSpec
+from .corruption import InputCorruption
 from .meta import temporary_adaptation
 from .objectives import build_objective
 from .parameter_groups import build_optimizer
@@ -70,9 +71,15 @@ class FitResult:
 
 
 class Trainer:
-    def __init__(self, model, training=None, runtime=None, *, optimizer=None, soup=None, batch_observer=None):
+    def __init__(self, model, training=None, runtime=None, *, optimizer=None, soup=None, batch_observer=None,
+                 corruption_rank=0):
         self.model = model
         self.training = (training or TrainingSpec()).validate()
+        if type(corruption_rank) is not int or not 0 <= corruption_rank < 2**63:
+            raise ValueError("corruption_rank must be a nonnegative 63-bit integer")
+        self.corruption_rank = corruption_rank
+        self.corruption = (InputCorruption(self.training.corruption, model_vocab_size=model.spec.vocab_size)
+                           if self.training.corruption is not None else None)
         self.runtime = runtime or RuntimeSpec()
         self.device, self.dtype = resolve_device(self.runtime)
         self.model.to(self.device)
@@ -87,9 +94,20 @@ class Trainer:
         # including support/query parts. Observers must not mutate their inputs.
         self.batch_observer = batch_observer
 
-    def step(self, batches, *, step=0, total_steps=1, steps_per_epoch=1):
+    def step(self, batches, *, step=0, total_steps=1, steps_per_epoch=1, epoch=None):
         batches = [normalise_batch(batch) for batch in batches]
         batches = [{key: tensor.to(self.device) for key, tensor in batch.items() if tensor is not None} for batch in batches]
+        corruption_record = {}
+        if self.corruption is not None:
+            epoch = step // steps_per_epoch + 1 if epoch is None else epoch
+            prepared = [self.corruption.apply(batch, rank=self.corruption_rank, epoch=epoch, step=step, stream=i)
+                        for i, batch in enumerate(batches)]
+            batches = [result.batch for result in prepared]
+            corruption_record = dict(corruption_eligible_tokens=sum(r.eligible_tokens for r in prepared),
+                corruption_selected_tokens=sum(r.selected_tokens for r in prepared),
+                corruption_changed_tokens=sum(r.changed_tokens for r in prepared),
+                corruption_identity=dict(base_seed=self.training.corruption.seed, rank=self.corruption_rank,
+                    epoch=epoch, step=step, stream_seeds=[r.seed for r in prepared]))
         total_tokens = sum(loss_tokens(batch) for batch in batches)
         if not total_tokens:
             raise ValueError("An optimizer step needs valid targets")
@@ -156,7 +174,8 @@ class Trainer:
         elif self.soup is not None:
             raise RuntimeError("A skipped optimizer update invalidates the frozen soup trajectory")
         return dict(step=step + 1, loss=loss_sum, tokens=total_tokens, passes=passes,
-                    lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated)
+                    lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated,
+                    **corruption_record)
 
     def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None):
         if steps_per_epoch is None:
