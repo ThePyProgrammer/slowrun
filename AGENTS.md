@@ -105,3 +105,22 @@ explicitly require an improvement require a positive gain.
 After updating an issue, verify the saved notes, checklist, relationships, and
 final state. Report its link and remaining blockers. Commit repository
 documentation changes in small logical commits.
+
+## Pull request merge commits
+
+When merging a pull request, use a merge commit with this exact message format:
+
+```text
+<Title of PR> (#<number of PR>)
+
+- <First commit title in the PR>
+- <Second commit title in the PR>
+- <Continue for every commit in PR order>
+```
+
+Read the actual current PR title and all commit titles before merging. Preserve
+their wording and list the commits in PR order, oldest first. Use the title plus
+`(#<number>)` as the merge title and the Markdown bullet list as its description.
+Verify the saved merge commit message, then switch to `main` and fast-forward it
+to the merged remote revision. Closing a PR without merging creates no merge
+commit; do not fabricate one for an unmerged closure.
