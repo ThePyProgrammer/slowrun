@@ -178,6 +178,13 @@ class Trainer:
                     **corruption_record)
 
     def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None):
+        from slowrun.data.reversal import R2LBatches
+        if isinstance(data, R2LBatches):
+            objective = self.training.objective
+            if objective.backend != "torch" or (objective.kind == "mtp" and objective.alignment != "document"):
+                raise ValueError("R2L training requires Torch and document-aligned MTP")
+            if self.training.corruption is not None and not set((*data.spec.reserved_ids, *data.spec.protected_ids)) <= set(self.training.corruption.protected_ids):
+                raise ValueError("Corruption must protect direction/padding IDs in R2L training")
         if steps_per_epoch is None:
             count = getattr(data, "num_batches", getattr(data, "num_steps", None))
             count = len(data) if count is None and hasattr(data, "__len__") else count

@@ -106,6 +106,10 @@ class StudyProtocol:
                selection="fixed", fixed_candidate="live", soup=None,
                decision_rule="Report the fixed diagnostic; no benchmark gain claim.",
                tolerances=None):
+        data.validate(vocab_size=model.vocab_size)
+        if data.r2l is not None and (byte_counts.ndim != 1 or byte_counts.numel() != model.vocab_size
+                or torch.any(byte_counts[list(data.r2l.reserved_ids)] != 0)):
+            raise ValueError("Direction/padding IDs must have zero tokenizer byte counts")
         splits = {name: dataset.identity() for name, dataset in datasets.items()}
         payload = dict(schema_version=1, claim=claim, seed=seed,
             provenance=dict(package=code_identity(repository), source_commit=source_commit),
@@ -123,6 +127,8 @@ class StudyProtocol:
             rng_policy="seed_everything once before model construction; loader epoch seeds follow existing loaders" +
                 ("; input corruption v1 uses isolated CPU generators keyed by configured seed/rank/epoch/step/stream"
                  if training.corruption is not None else ""))
+        if data.r2l is not None:
+            payload["rng_policy"] += "; R2L v1 CPU SHA256(seed, epoch, original doc ID), shared across ranks; zero/eval bypass"
         return cls.from_dict(payload)
 
     @classmethod
@@ -154,6 +160,12 @@ class StudyProtocol:
         if training.corruption is not None:
             training.corruption.validate(model_vocab_size=model.vocab_size)
         data, runtime = DataSpec(**p["data"]), RuntimeSpec(**p["runtime"])
+        data.validate(vocab_size=model.vocab_size)
+        if data.r2l is not None and data.r2l.probability > 0:
+            if training.objective.backend != "torch" or (training.objective.kind == "mtp" and training.objective.alignment != "document"):
+                raise ValueError("Enabled R2L studies require Torch and document-aligned MTP")
+            if training.corruption is not None and not set((*data.r2l.reserved_ids, *data.r2l.protected_ids)) <= set(training.corruption.protected_ids):
+                raise ValueError("Combined corruption must protect all direction/padding IDs")
         if data.format != "documents" or data.batch_size < 1:
             raise ValueError("Recorded studies currently require document-format finite batches")
         if runtime.device == "auto" or runtime.precision == "auto":

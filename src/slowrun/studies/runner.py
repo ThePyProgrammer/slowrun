@@ -147,6 +147,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
             or byte_counts.dtype not in (torch.int32, torch.int64)
             or (byte_counts < 0).any() or not (byte_counts > 0).any()):
         raise ValueError("Supply a nonnegative byte count for every real vocabulary token")
+    if data.r2l is not None and torch.any(byte_counts[list(data.r2l.reserved_ids)] != 0):
+        raise ValueError("Direction/padding IDs must have zero tokenizer byte counts")
     preflight_seconds = perf_counter() - wall_start
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
@@ -164,6 +166,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                   initial_training_ce=None, final_training_ce=None, selected_candidate=None,
                   calibration_metrics={}, report_metrics=None, checkpoints={})
     trainer = None
+    train_data = None
     stage = "setup"
     try:
         budget.check()
@@ -239,13 +242,19 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                         for index in range(len(soup.weights)):
                             soup.load_member(index)
                             path = directory / f"mixture_member_{index:03d}.pt"
-                            save_model(path, model, metadata=dict(protocol_sha256=protocol.sha256, member=index))
+                            metadata = dict(protocol_sha256=protocol.sha256, member=index)
+                            if data.r2l is not None:
+                                metadata["data"] = p["data"]
+                            save_model(path, model, metadata=metadata)
                             paths.append(dict(file=path.name, sha256=sha256_file(path)))
                         report["checkpoints"][kind] = dict(operation="probability_average", weights=soup.weights, members=paths)
                     else:
                         install(kind)
                         path = directory / f"{kind}.pt"
-                        save_model(path, model, metadata=dict(protocol_sha256=protocol.sha256, candidate=kind))
+                        metadata = dict(protocol_sha256=protocol.sha256, candidate=kind)
+                        if data.r2l is not None:
+                            metadata["data"] = p["data"]
+                        save_model(path, model, metadata=metadata)
                         report["checkpoints"][kind] = dict(operation="live_weights" if kind == "live" else "parameter_average",
                                                          file=path.name, sha256=sha256_file(path))
                 if p["selection"]["kind"] == "calibration_min_ce":
@@ -275,6 +284,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                     "recurrent_forward_token_visits", "backprop_token_visits", "objective_calls", "auxiliary_target_predictions"):
             report[key] = sum(row[key] for row in rows)
         report["valid_training_targets"] = sum(row["tokens"] for row in rows)
+        if train_data is not None and hasattr(train_data, "accounting"):
+            report["training_data_accounting"] = train_data.accounting()
         if training.corruption is not None:
             report["corruption"] = dict(policy=p["training"]["corruption"], rank=0,
                 rng_policy="v1: isolated CPU SHA256(seed, rank, epoch, step, stream)",

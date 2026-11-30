@@ -37,6 +37,9 @@ can return ordinary PyTorch modules.
 Training policies also include optional
 [input corruption](docs/building_gpts.md#optional-training-input-corruption),
 with protected tokenizer IDs, unchanged labels and independent random streams.
+An opt-in [document-local R2L policy](docs/building_gpts.md#optional-document-local-right-to-left-training)
+provides direction-conditioned practice with explicit marker accounting and
+unchanged forward evaluation.
 
 ```python
 import torch
