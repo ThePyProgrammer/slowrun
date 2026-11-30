@@ -1,0 +1,2357 @@
+{
+  "schema_version": 1,
+  "format": "lossless_template_and_overrides",
+  "protocol_template": {
+    "budget": {
+      "max_updates": null,
+      "max_wall_seconds": 10
+    },
+    "byte_counts": {
+      "dtype": "torch.int64",
+      "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+      "shape": [
+        256
+      ]
+    },
+    "candidates": [
+      "live"
+    ],
+    "claim": "diagnostic",
+    "data": {
+      "batch_size": 2,
+      "document_attention": true,
+      "document_shuffle": true,
+      "fim": null,
+      "format": "documents",
+      "r2l": null,
+      "train_tokens": 438,
+      "val_tokens": 144
+    },
+    "evaluation": {
+      "adaptation_lr": 0.001,
+      "adaptation_steps": 1,
+      "lora_rank": 8,
+      "mode": "standard",
+      "stride": 512
+    },
+    "global_tokens_per_update": 64,
+    "hardware": {
+      "amp_dtype": "torch.float32",
+      "device": "cpu",
+      "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+      "parameter_dtype": "torch.float32",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+      "threads": 1,
+      "torch": "2.15.0+cpu",
+      "world_size": 1
+    },
+    "metrics": {
+      "primary": "next_token_ce_nats_per_token",
+      "secondary": "bits_per_byte"
+    },
+    "model": {
+      "block": {
+        "attention": {
+          "dropout": 0.0,
+          "head_mixing": null,
+          "heads": 4,
+          "key_shift": null,
+          "kv_heads": null,
+          "position": {
+            "base": 10000.0,
+            "cache_dtype": "float32",
+            "rotary_fraction": 1.0,
+            "type": "RoPE"
+          },
+          "post_attention": [],
+          "qk_norm": null,
+          "type": "Attention",
+          "value_residual": null,
+          "windows": null
+        },
+        "mlp": {
+          "bias": false,
+          "hidden_ratio": 4.0,
+          "round_to": 1,
+          "type": "SquaredReLU"
+        },
+        "norm": {
+          "affine": false,
+          "eps": null,
+          "type": "RMSNorm"
+        },
+        "residual": null,
+        "stochastic_depth": null,
+        "type": "Block"
+      },
+      "context_length": 16,
+      "depth": 2,
+      "final_norm": {
+        "affine": false,
+        "eps": null,
+        "type": "RMSNorm"
+      },
+      "initialization": {
+        "embedding_std": 1.0,
+        "kind": "tiny",
+        "readout_std": 0.001,
+        "type": "Initialization",
+        "zero_outputs": true
+      },
+      "input_norm": {
+        "affine": false,
+        "eps": null,
+        "type": "RMSNorm"
+      },
+      "pad_vocab_to": 64,
+      "softcap": 15.0,
+      "tie_embeddings": false,
+      "topology": {
+        "type": "Sequential"
+      },
+      "type": "GPT",
+      "vocab_size": 256,
+      "width": 16
+    },
+    "provenance": {
+      "package": {
+        "commit": "d721eb71cd30df79607d9b440deadcd9c964660a",
+        "dirty": false,
+        "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+      },
+      "source_commit": "d721eb71cd30df79607d9b440deadcd9c964660a"
+    },
+    "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders",
+    "runtime": {
+      "attention_backend": "sdpa",
+      "compile": false,
+      "device": "cpu",
+      "precision": "fp32"
+    },
+    "schema_version": 1,
+    "seed": 42,
+    "selection": {
+      "fixed_candidate": "live",
+      "kind": "fixed"
+    },
+    "soup": null,
+    "splits": {
+      "calibration": {
+        "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+        "corpus_id": "slowrun-authored-ascii-v1",
+        "dataset_revision": "authored-ascii-v1",
+        "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+        "file_sha256": null,
+        "start_token": 438,
+        "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+        "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+        "unique_tokens": 141
+      },
+      "report": {
+        "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+        "corpus_id": "slowrun-authored-ascii-v1",
+        "dataset_revision": "authored-ascii-v1",
+        "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+        "file_sha256": null,
+        "start_token": 579,
+        "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+        "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+        "unique_tokens": 144
+      },
+      "train": {
+        "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+        "corpus_id": "slowrun-authored-ascii-v1",
+        "dataset_revision": "authored-ascii-v1",
+        "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+        "file_sha256": null,
+        "start_token": 0,
+        "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+        "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+        "unique_tokens": 438
+      }
+    },
+    "training": {
+      "accumulation_steps": 2,
+      "corruption": null,
+      "ema_decay_per_epoch": 0.15,
+      "ema_every": 1,
+      "epochs": 2,
+      "grad_clip": null,
+      "meta": {
+        "distance": 0.5,
+        "every": 0,
+        "scope": "mlp"
+      },
+      "objective": {
+        "alignment": "upstream_flat",
+        "anneal_fraction": 0.66,
+        "backend": "torch",
+        "kind": "ce",
+        "mir": null,
+        "predict": 3,
+        "weights": [
+          1.0,
+          0.5,
+          0.25,
+          0.125
+        ]
+      },
+      "optimizer": {
+        "embedding_lr": 0.03,
+        "head_mix_lr": 0.02,
+        "lr_multiplier": 0.5,
+        "matrix_lr": 0.03,
+        "readout_lr": 0.02,
+        "row_equilibrate": false,
+        "scalar_lr": 0.01,
+        "weight_decay": 0.0
+      },
+      "recurrence_transition_fraction": 0.3,
+      "schedule": {
+        "final_fraction": 0.0,
+        "swa_last_epochs": 2,
+        "warmdown_ratio": 0.3,
+        "warmup_ratio": 0.0,
+        "wd_end": 0.93,
+        "wd_mid": 0.1,
+        "wd_phase1_epoch": 2.0,
+        "wd_phase2_epoch": 8.0,
+        "weight_decay_schedule": false
+      }
+    },
+    "validation": {
+      "compilation": "none",
+      "curve_every_epochs": 0,
+      "decision_rule": "Complete fixed live checkpoint; calibration-only allocation. No report-based choices or benchmark claim.",
+      "stop_rules": [
+        "wall budget exceeded",
+        "nonfinite loss",
+        "OOM or exception"
+      ],
+      "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+      "tolerances": {
+        "atol": 1e-06,
+        "rtol": 1e-05
+      }
+    },
+    "world_size": 1
+  },
+  "cells": [
+    {
+      "cell_id": "w16_e2_lr0.5_wd0_s42",
+      "protocol_sha256": "cf8faf80c3391c43027967a1c9331e0895d05aa3c0874902c7327b2bc2a2dcfd",
+      "overrides": []
+    },
+    {
+      "cell_id": "w16_e2_lr0.5_wd0_s43",
+      "protocol_sha256": "15feb3fc35079e1d2061cc4ae75f93474d00d3ecdc5c516c1a104bd76ea08c1f",
+      "overrides": [
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e2_lr0.5_wd0.1_s42",
+      "protocol_sha256": "92acfbea717b472bf7985f94c03546b76b93fd21e83587d83a383360b1262107",
+      "overrides": [
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e2_lr0.5_wd0.1_s43",
+      "protocol_sha256": "794395e8929e9f36dae26ce779df86fc765399b1dd14cbceaa95e8e77e6b5d12",
+      "overrides": [
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e2_lr1_wd0_s42",
+      "protocol_sha256": "1e40198ec6c5f082a9979ff6ead4ddcbd3dfc92b11928bec6d8302e4cb05c791",
+      "overrides": [
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e2_lr1_wd0_s43",
+      "protocol_sha256": "ced173799f26706d07fadb6132a79dc13350e3026e3aa6cbbd70a92cec2ae17b",
+      "overrides": [
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e2_lr1_wd0.1_s42",
+      "protocol_sha256": "6c9b2792e040572bfeacc829554000133dced67444f05b01cece7627934f523d",
+      "overrides": [
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e2_lr1_wd0.1_s43",
+      "protocol_sha256": "4c9f5d502242ab5ab9e2179b4176f43690d62ebe84f334903ee46ebbc5caee26",
+      "overrides": [
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e4_lr0.5_wd0_s42",
+      "protocol_sha256": "677f65607c14f2a5c13203d8ff8c8c808f3b4685c7966e678a099da72bb6e18a",
+      "overrides": [
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e4_lr0.5_wd0_s43",
+      "protocol_sha256": "e7bb73a2d0b6d653b1ae7ad1a25269ab8adb59be74747c0fe871b00224dc6e23",
+      "overrides": [
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e4_lr0.5_wd0.1_s42",
+      "protocol_sha256": "a97a0ae4e6994bbf4ac4c09ea3b0f00423d575f28bdbc065a8f17816abbe6e5a",
+      "overrides": [
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e4_lr0.5_wd0.1_s43",
+      "protocol_sha256": "bf40b12632bbf30d55db3e3e1a87ab7e08fa9dc54a4a48ae8b47016625ecfb95",
+      "overrides": [
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e4_lr1_wd0_s42",
+      "protocol_sha256": "bab5c460d7735c960368e83867df9f36690356a39e50dc1fdb9d7ffd14fe9c2e",
+      "overrides": [
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e4_lr1_wd0_s43",
+      "protocol_sha256": "d2e6fa3b6bcc548c81f5048b695fc1d9239ab8ea9a975e8a512b5e545dcdaf8c",
+      "overrides": [
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e4_lr1_wd0.1_s42",
+      "protocol_sha256": "92a814139654d9bd12692a0497220b1a8ded4e0dd9da60de40ba34482d8072fd",
+      "overrides": [
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w16_e4_lr1_wd0.1_s43",
+      "protocol_sha256": "a0a278b4969906e283a92c38219946bb74bf6e75bb6f4c389d706b4c930c3c1d",
+      "overrides": [
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e2_lr0.5_wd0_s42",
+      "protocol_sha256": "ebee83e2c4de8af367a1d88a13a25265df9b82e5fd3df87db9de1743f7ea0d8d",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e2_lr0.5_wd0_s43",
+      "protocol_sha256": "e4f3dd193338cfecbd535fad9cf3a1210ee0ec90977d2a140bfbdf18863781be",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e2_lr0.5_wd0.1_s42",
+      "protocol_sha256": "70e4d74f39bb733058a8b58fd60e88307726df744471d76889f43d341517e427",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e2_lr0.5_wd0.1_s43",
+      "protocol_sha256": "c01fd068be1ab232bbac6eae0ec7f9e3f94febd9e99265fe8a54288143cb8f9a",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e2_lr1_wd0_s42",
+      "protocol_sha256": "89c55618016201d442a713bffa3f46b5a89bae485785f3ecea24afe55f71697b",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e2_lr1_wd0_s43",
+      "protocol_sha256": "4655d1f78e8f7d3f114c3257bc3f9685baf746f2af4ba1889d22d6030a4694f2",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e2_lr1_wd0.1_s42",
+      "protocol_sha256": "9ad99138facb4c7e1ad1f8f295c8d58a74606f5662a3722a9fe7d936ac79473f",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e2_lr1_wd0.1_s43",
+      "protocol_sha256": "d6e643c3a122d23a0c3d917046934aa8c1b55e1f67572143f3e274cdf906df6e",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e4_lr0.5_wd0_s42",
+      "protocol_sha256": "bdb34f754f808577c97bfd38a36cab4acc2477b5847ca5b3097243e302d5635f",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e4_lr0.5_wd0_s43",
+      "protocol_sha256": "231250d66f9b1d10e854aecd116fde2ad8e34dcb017e9b2d95f755cac366553a",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e4_lr0.5_wd0.1_s42",
+      "protocol_sha256": "ababdc66e6a3e169a7c04d57f97c0d927510dfef31efcd1f41682ff3f08b5e96",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e4_lr0.5_wd0.1_s43",
+      "protocol_sha256": "68185996fb4d7b3b704e2cb9af82af91d8774ccb5fd5fccabbf085aede524551",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e4_lr1_wd0_s42",
+      "protocol_sha256": "a1a0455c2f0d01aeb564099374702b0049d5b086cd518a73ff0d2d306f30b7ca",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e4_lr1_wd0_s43",
+      "protocol_sha256": "73e3c4c7e875a3fc8eb8e8baad3e28c716d8f1624ac9f78740b44f01f7d4d36b",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e4_lr1_wd0.1_s42",
+      "protocol_sha256": "1aa5b866219d182fb7782bb73c53204e23592b0c828bc0160f3c18eb4580ab62",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w32_e4_lr1_wd0.1_s43",
+      "protocol_sha256": "748baa1408d2b8b7198fbd30d462980e121fb11d8c02a21d3c1af0918df9fbb0",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 32
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 4
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w24_e3_lr0.5_wd0_s42",
+      "protocol_sha256": "27875e060559a7154c34eafcb00d09392eeca04dfd0d7e0087e3f287404e227f",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 24
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 3
+        }
+      ]
+    },
+    {
+      "cell_id": "w24_e3_lr0.5_wd0_s43",
+      "protocol_sha256": "afe20fbc5a5d0232336dbb08787d7a2fcfef0d1ca2fdf1f3bb565faeaaa8e531",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 24
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 3
+        }
+      ]
+    },
+    {
+      "cell_id": "w24_e3_lr0.5_wd0.1_s42",
+      "protocol_sha256": "f4b1f4fb3c1b22d57e6995a508aea68a61843aa6fc8de84ca2791256d9499bc0",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 24
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 3
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w24_e3_lr0.5_wd0.1_s43",
+      "protocol_sha256": "2660f4136759b30ca8313c1f08f8b3d66e861da77229a7a77312ea3729442d40",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 24
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 3
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w24_e3_lr1_wd0_s42",
+      "protocol_sha256": "05c75bcb828a8e6a4cfa66ce6111c1b9f8b6a378b62cf1c2377b5cca65c826f9",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 24
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 3
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w24_e3_lr1_wd0_s43",
+      "protocol_sha256": "4dc6007496ba59a9710a979ad44f08da4ff5fbb1737ecd65484ea710c3741d7a",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 24
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 3
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "cell_id": "w24_e3_lr1_wd0.1_s42",
+      "protocol_sha256": "4baecca6f187a8d26b4dd8f8e77896c1b440615d02c3e75c078785127586d779",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 24
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 3
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "cell_id": "w24_e3_lr1_wd0.1_s43",
+      "protocol_sha256": "f1e0e2ee19124cfdc7fedc427641ebbe7905654ef0bcacd886fa6ca6e5d69fc0",
+      "overrides": [
+        {
+          "path": [
+            "model",
+            "width"
+          ],
+          "value": 24
+        },
+        {
+          "path": [
+            "seed"
+          ],
+          "value": 43
+        },
+        {
+          "path": [
+            "training",
+            "epochs"
+          ],
+          "value": 3
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "lr_multiplier"
+          ],
+          "value": 1.0
+        },
+        {
+          "path": [
+            "training",
+            "optimizer",
+            "weight_decay"
+          ],
+          "value": 0.1
+        }
+      ]
+    }
+  ],
+  "plan": {
+    "record": {
+      "code": {
+        "commit": "d721eb71cd30df79607d9b440deadcd9c964660a",
+        "dirty": false,
+        "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+      },
+      "conditional_rule": "Run sixteen fitting seed42 cells, four fitting winners at seed43, four heldout seed42 cells and prescribed heldout seed43; others remain pruned unless needed for frozen final materialization",
+      "decay_grid": [
+        0.0,
+        0.1
+      ],
+      "entries": [
+        {
+          "cell": {
+            "cell_id": "w16_e2_lr0.5_wd0_s42",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "cf8faf80c3391c43027967a1c9331e0895d05aa3c0874902c7327b2bc2a2dcfd",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e2",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 66060288,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.566060288
+          },
+          "protocol_file": "w16_e2_lr0.5_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e2_lr0.5_wd0_s43",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "15feb3fc35079e1d2061cc4ae75f93474d00d3ecdc5c516c1a104bd76ea08c1f",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e2",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 66060288,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.566060288
+          },
+          "protocol_file": "w16_e2_lr0.5_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e2_lr0.5_wd0.1_s42",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "92acfbea717b472bf7985f94c03546b76b93fd21e83587d83a383360b1262107",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e2",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 66060288,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.566060288
+          },
+          "protocol_file": "w16_e2_lr0.5_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e2_lr0.5_wd0.1_s43",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "794395e8929e9f36dae26ce779df86fc765399b1dd14cbceaa95e8e77e6b5d12",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e2",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 66060288,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.566060288
+          },
+          "protocol_file": "w16_e2_lr0.5_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e2_lr1_wd0_s42",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "1e40198ec6c5f082a9979ff6ead4ddcbd3dfc92b11928bec6d8302e4cb05c791",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e2",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 66060288,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.566060288
+          },
+          "protocol_file": "w16_e2_lr1_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e2_lr1_wd0_s43",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "ced173799f26706d07fadb6132a79dc13350e3026e3aa6cbbd70a92cec2ae17b",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e2",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 66060288,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.566060288
+          },
+          "protocol_file": "w16_e2_lr1_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e2_lr1_wd0.1_s42",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "6c9b2792e040572bfeacc829554000133dced67444f05b01cece7627934f523d",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e2",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 66060288,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.566060288
+          },
+          "protocol_file": "w16_e2_lr1_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e2_lr1_wd0.1_s43",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "4c9f5d502242ab5ab9e2179b4176f43690d62ebe84f334903ee46ebbc5caee26",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e2",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 66060288,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.566060288
+          },
+          "protocol_file": "w16_e2_lr1_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e4_lr0.5_wd0_s42",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "677f65607c14f2a5c13203d8ff8c8c808f3b4685c7966e678a099da72bb6e18a",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e4",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 132120576,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.6321205759999999
+          },
+          "protocol_file": "w16_e4_lr0.5_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e4_lr0.5_wd0_s43",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "e7bb73a2d0b6d653b1ae7ad1a25269ab8adb59be74747c0fe871b00224dc6e23",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e4",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 132120576,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.6321205759999999
+          },
+          "protocol_file": "w16_e4_lr0.5_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e4_lr0.5_wd0.1_s42",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "a97a0ae4e6994bbf4ac4c09ea3b0f00423d575f28bdbc065a8f17816abbe6e5a",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e4",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 132120576,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.6321205759999999
+          },
+          "protocol_file": "w16_e4_lr0.5_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e4_lr0.5_wd0.1_s43",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "bf40b12632bbf30d55db3e3e1a87ab7e08fa9dc54a4a48ae8b47016625ecfb95",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e4",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 132120576,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.6321205759999999
+          },
+          "protocol_file": "w16_e4_lr0.5_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e4_lr1_wd0_s42",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "bab5c460d7735c960368e83867df9f36690356a39e50dc1fdb9d7ffd14fe9c2e",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e4",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 132120576,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.6321205759999999
+          },
+          "protocol_file": "w16_e4_lr1_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e4_lr1_wd0_s43",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "d2e6fa3b6bcc548c81f5048b695fc1d9239ab8ea9a975e8a512b5e545dcdaf8c",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e4",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 132120576,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.6321205759999999
+          },
+          "protocol_file": "w16_e4_lr1_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e4_lr1_wd0.1_s42",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "92a814139654d9bd12692a0497220b1a8ded4e0dd9da60de40ba34482d8072fd",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e4",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 132120576,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.6321205759999999
+          },
+          "protocol_file": "w16_e4_lr1_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w16_e4_lr1_wd0.1_s43",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 14336,
+            "phase": "fitting",
+            "protocol_sha256": "a0a278b4969906e283a92c38219946bb74bf6e75bb6f4c389d706b4c930c3c1d",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w16_e4",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 132120576,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.6321205759999999
+          },
+          "protocol_file": "w16_e4_lr1_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e2_lr0.5_wd0_s42",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "ebee83e2c4de8af367a1d88a13a25265df9b82e5fd3df87db9de1743f7ea0d8d",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e2",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 188743680,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.68874368
+          },
+          "protocol_file": "w32_e2_lr0.5_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e2_lr0.5_wd0_s43",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "e4f3dd193338cfecbd535fad9cf3a1210ee0ec90977d2a140bfbdf18863781be",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e2",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 188743680,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.68874368
+          },
+          "protocol_file": "w32_e2_lr0.5_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e2_lr0.5_wd0.1_s42",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "70e4d74f39bb733058a8b58fd60e88307726df744471d76889f43d341517e427",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e2",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 188743680,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.68874368
+          },
+          "protocol_file": "w32_e2_lr0.5_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e2_lr0.5_wd0.1_s43",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "c01fd068be1ab232bbac6eae0ec7f9e3f94febd9e99265fe8a54288143cb8f9a",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e2",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 188743680,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.68874368
+          },
+          "protocol_file": "w32_e2_lr0.5_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e2_lr1_wd0_s42",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "89c55618016201d442a713bffa3f46b5a89bae485785f3ecea24afe55f71697b",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e2",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 188743680,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.68874368
+          },
+          "protocol_file": "w32_e2_lr1_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e2_lr1_wd0_s43",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "4655d1f78e8f7d3f114c3257bc3f9685baf746f2af4ba1889d22d6030a4694f2",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e2",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 188743680,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.68874368
+          },
+          "protocol_file": "w32_e2_lr1_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e2_lr1_wd0.1_s42",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "9ad99138facb4c7e1ad1f8f295c8d58a74606f5662a3722a9fe7d936ac79473f",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e2",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 188743680,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.68874368
+          },
+          "protocol_file": "w32_e2_lr1_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e2_lr1_wd0.1_s43",
+            "epochs": 2,
+            "input_presentations": 768,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "d6e643c3a122d23a0c3d917046934aa8c1b55e1f67572143f3e274cdf906df6e",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e2",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 188743680,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.68874368
+          },
+          "protocol_file": "w32_e2_lr1_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e4_lr0.5_wd0_s42",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "bdb34f754f808577c97bfd38a36cab4acc2477b5847ca5b3097243e302d5635f",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e4",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 377487360,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.8774873599999999
+          },
+          "protocol_file": "w32_e4_lr0.5_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e4_lr0.5_wd0_s43",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "231250d66f9b1d10e854aecd116fde2ad8e34dcb017e9b2d95f755cac366553a",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e4",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 377487360,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.8774873599999999
+          },
+          "protocol_file": "w32_e4_lr0.5_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e4_lr0.5_wd0.1_s42",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "ababdc66e6a3e169a7c04d57f97c0d927510dfef31efcd1f41682ff3f08b5e96",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e4",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 377487360,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.8774873599999999
+          },
+          "protocol_file": "w32_e4_lr0.5_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e4_lr0.5_wd0.1_s43",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "68185996fb4d7b3b704e2cb9af82af91d8774ccb5fd5fccabbf085aede524551",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e4",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 377487360,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.8774873599999999
+          },
+          "protocol_file": "w32_e4_lr0.5_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e4_lr1_wd0_s42",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "a1a0455c2f0d01aeb564099374702b0049d5b086cd518a73ff0d2d306f30b7ca",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e4",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 377487360,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.8774873599999999
+          },
+          "protocol_file": "w32_e4_lr1_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e4_lr1_wd0_s43",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "73e3c4c7e875a3fc8eb8e8baad3e28c716d8f1624ac9f78740b44f01f7d4d36b",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e4",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 377487360,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.8774873599999999
+          },
+          "protocol_file": "w32_e4_lr1_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e4_lr1_wd0.1_s42",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "1aa5b866219d182fb7782bb73c53204e23592b0c828bc0160f3c18eb4580ab62",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e4",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 377487360,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.8774873599999999
+          },
+          "protocol_file": "w32_e4_lr1_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w32_e4_lr1_wd0.1_s43",
+            "epochs": 4,
+            "input_presentations": 1536,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 40960,
+            "phase": "fitting",
+            "protocol_sha256": "748baa1408d2b8b7198fbd30d462980e121fb11d8c02a21d3c1af0918df9fbb0",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w32_e4",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 377487360,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.8774873599999999
+          },
+          "protocol_file": "w32_e4_lr1_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w24_e3_lr0.5_wd0_s42",
+            "epochs": 3,
+            "input_presentations": 1152,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 26112,
+            "phase": "heldout",
+            "protocol_sha256": "27875e060559a7154c34eafcb00d09392eeca04dfd0d7e0087e3f287404e227f",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w24_e3",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 180486144,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.680486144
+          },
+          "protocol_file": "w24_e3_lr0.5_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w24_e3_lr0.5_wd0_s43",
+            "epochs": 3,
+            "input_presentations": 1152,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 26112,
+            "phase": "heldout",
+            "protocol_sha256": "afe20fbc5a5d0232336dbb08787d7a2fcfef0d1ca2fdf1f3bb565faeaaa8e531",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w24_e3",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 180486144,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.680486144
+          },
+          "protocol_file": "w24_e3_lr0.5_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w24_e3_lr0.5_wd0.1_s42",
+            "epochs": 3,
+            "input_presentations": 1152,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 26112,
+            "phase": "heldout",
+            "protocol_sha256": "f4b1f4fb3c1b22d57e6995a508aea68a61843aa6fc8de84ca2791256d9499bc0",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w24_e3",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 180486144,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.680486144
+          },
+          "protocol_file": "w24_e3_lr0.5_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w24_e3_lr0.5_wd0.1_s43",
+            "epochs": 3,
+            "input_presentations": 1152,
+            "lr_multiplier": 0.5,
+            "parameter_unit": "parameters",
+            "parameters": 26112,
+            "phase": "heldout",
+            "protocol_sha256": "2660f4136759b30ca8313c1f08f8b3d66e861da77229a7a77312ea3729442d40",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w24_e3",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 180486144,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.680486144
+          },
+          "protocol_file": "w24_e3_lr0.5_wd0.1_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w24_e3_lr1_wd0_s42",
+            "epochs": 3,
+            "input_presentations": 1152,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 26112,
+            "phase": "heldout",
+            "protocol_sha256": "05c75bcb828a8e6a4cfa66ce6111c1b9f8b6a378b62cf1c2377b5cca65c826f9",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w24_e3",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 180486144,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.680486144
+          },
+          "protocol_file": "w24_e3_lr1_wd0_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w24_e3_lr1_wd0_s43",
+            "epochs": 3,
+            "input_presentations": 1152,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 26112,
+            "phase": "heldout",
+            "protocol_sha256": "4dc6007496ba59a9710a979ad44f08da4ff5fbb1737ecd65484ea710c3741d7a",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w24_e3",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.0,
+            "work_flops": 180486144,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.680486144
+          },
+          "protocol_file": "w24_e3_lr1_wd0_s43/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w24_e3_lr1_wd0.1_s42",
+            "epochs": 3,
+            "input_presentations": 1152,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 26112,
+            "phase": "heldout",
+            "protocol_sha256": "4baecca6f187a8d26b4dd8f8e77896c1b440615d02c3e75c078785127586d779",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w24_e3",
+            "seed": 42,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 180486144,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.680486144
+          },
+          "protocol_file": "w24_e3_lr1_wd0.1_s42/protocol.json",
+          "status": "planned"
+        },
+        {
+          "cell": {
+            "cell_id": "w24_e3_lr1_wd0.1_s43",
+            "epochs": 3,
+            "input_presentations": 1152,
+            "lr_multiplier": 1.0,
+            "parameter_unit": "parameters",
+            "parameters": 26112,
+            "phase": "heldout",
+            "protocol_sha256": "f1e0e2ee19124cfdc7fedc427641ebbe7905654ef0bcacd886fa6ca6e5d69fc0",
+            "recipe_sha256": "a6fada72a0c3e0056f3eeb0968eb3ca208da1bcd9f7e2a2f82e6dccf74c419e6",
+            "rung_id": "w24_e3",
+            "seed": 43,
+            "time_unit": "seconds",
+            "weight_decay": 0.1,
+            "work_flops": 180486144,
+            "work_unit": "approximate_dense_FLOPs"
+          },
+          "measured": null,
+          "predicted": {
+            "source": "Unmeasured planning proposal: 0.5 seconds + proxy FLOPs/1e9; not a fitted estimate or bound",
+            "training_seconds": 0.680486144
+          },
+          "protocol_file": "w24_e3_lr1_wd0.1_s43/protocol.json",
+          "status": "planned"
+        }
+      ],
+      "fallback": "w16_e2_lr1_wd0_s42",
+      "hardware": {
+        "amp_dtype": "torch.float32",
+        "device": "cpu",
+        "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+        "parameter_dtype": "torch.float32",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+        "threads": 1,
+        "torch": "2.15.0+cpu",
+        "world_size": 1
+      },
+      "kind": "allocation_diagnostic_plan",
+      "limits": "One authored-text CPU ladder, local fits only; no empirical scaling/GPU/equal-budget gain claim",
+      "lr_grid": [
+        0.5,
+        1.0
+      ],
+      "member_counts": [
+        1,
+        2
+      ],
+      "preparation_seconds": 6.318605900276452,
+      "production_seconds": 30,
+      "run_seconds": 10,
+      "schema_version": 1,
+      "study_seconds": 180,
+      "thresholds": {
+        "excess_ce": 0.05,
+        "loss_mae": 0.1,
+        "runtime_mare": 0.5
+      },
+      "timer": "Execution starts before first frozen-cell validation; preparation/final manifest serialization separate; boundary checks cannot preempt a Torch call",
+      "training_launched": false,
+      "units": {
+        "decay": "library_peak_weight_decay",
+        "epochs": "epochs",
+        "loss": "nats/token",
+        "lr": "library_lr_multiplier",
+        "parameters": "parameters",
+        "time": "seconds",
+        "work": "approximate_dense_FLOPs"
+      }
+    },
+    "sha256": "b041eb7ee1f64052a13a89460683fcead970e8360938af1171a2609a5775ad74"
+  }
+}
