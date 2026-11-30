@@ -120,6 +120,14 @@ The existing training loop is reused. An optional observational
 `Trainer(batch_observer=...)` hook runs before each actual objective invocation,
 including meta-gradient support/query parts. It does not change gradients or
 updates when unused; observers must not mutate supplied tensors.
+With input corruption enabled, the observer sees prepared noisy inputs and the
+original clean targets/metadata. Each original microbatch is transformed once
+before support/query slicing. The frozen training config records the policy and
+base seed; per-update rows record rank/epoch/step/stream seeds and counts of
+eligible, selected and actually changed inputs. `result.json` sums those counts.
+Selection can replace a token by itself, so selected and changed counts differ.
+Corruption's CPU generation and device transfers are included in update timing.
+Validation and initial/final/report next-token scoring remain clean.
 
 | Artifact | Contents |
 | --- | --- |

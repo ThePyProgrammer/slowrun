@@ -1,0 +1,247 @@
+{
+  "validated_revision": "00e6dd9277a440d0b283dc000dff98e21a318f6f",
+  "research_source": "https://arxiv.org/html/2606.16246v1",
+  "contract": "docs/validation/input_corruption_protocol.md",
+  "contract_version": 1,
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m unittest discover -s tests -v",
+    "passed": 95,
+    "seconds": 40.755,
+    "local_log": "runs/issue_planning/corruption_tests.log",
+    "log_sha256": "91c7e03ae47e34d470837267cbe241bca8b46ab7429272fa91740a0a7c4d0e0c"
+  },
+  "matrix": {
+    "manifest_sha256": "b025381e8903abaadb9adf6c2a1c7089f4b00d4bbc00cfc2b4bd929b40bddbce",
+    "cells_frozen_before_runs": 6,
+    "executed_readiness_cells": [
+      "ce_r05",
+      "mtp_r05"
+    ],
+    "unexecuted_cells": [
+      "ce_r00",
+      "ce_r15",
+      "mtp_r00",
+      "mtp_r15"
+    ],
+    "public_protocol_envelopes_sha256": "f79bb32d7fe42e916a261084bae8d415331ffd435561a59ca4e317c7e46fadb1"
+  },
+  "initial_metrics_equal": true,
+  "paired_noise_counts_equal": true,
+  "benchmark_gain_claim": false,
+  "sampling": {
+    "seed": 20261129,
+    "selection": "independent Bernoulli",
+    "replacement_pool_size": 10,
+    "tolerance": "6*sqrt(N*p*(1-p))+1 counts, separately for selection and actual changes",
+    "cases": [
+      {
+        "kind": "replace",
+        "rate": 0,
+        "eligible_tokens": 100000,
+        "selected_tokens": 0,
+        "changed_tokens": 0,
+        "expected_selected": 0,
+        "expected_changed": 0.0,
+        "selection_tolerance": 1.0,
+        "change_tolerance": 1.0,
+        "stream_seed": null
+      },
+      {
+        "kind": "replace",
+        "rate": 0.05,
+        "eligible_tokens": 100000,
+        "selected_tokens": 4932,
+        "changed_tokens": 4443,
+        "expected_selected": 5000.0,
+        "expected_changed": 4500.000000000001,
+        "selection_tolerance": 414.5214625627067,
+        "change_tolerance": 394.3319209014189,
+        "stream_seed": 7862633643999471343
+      },
+      {
+        "kind": "replace",
+        "rate": 0.15,
+        "eligible_tokens": 100000,
+        "selected_tokens": 14904,
+        "changed_tokens": 13410,
+        "expected_selected": 15000.0,
+        "expected_changed": 13500.0,
+        "selection_tolerance": 678.4953874381729,
+        "change_tolerance": 649.3748915558035,
+        "stream_seed": 7862633643999471343
+      },
+      {
+        "kind": "replace",
+        "rate": 1,
+        "eligible_tokens": 100000,
+        "selected_tokens": 100000,
+        "changed_tokens": 89942,
+        "expected_selected": 100000,
+        "expected_changed": 90000.0,
+        "selection_tolerance": 1.0,
+        "change_tolerance": 570.2099788303083,
+        "stream_seed": 7862633643999471343
+      },
+      {
+        "kind": "mask",
+        "rate": 0,
+        "eligible_tokens": 100000,
+        "selected_tokens": 0,
+        "changed_tokens": 0,
+        "expected_selected": 0,
+        "expected_changed": 0,
+        "selection_tolerance": 1.0,
+        "change_tolerance": 1.0,
+        "stream_seed": null
+      },
+      {
+        "kind": "mask",
+        "rate": 0.05,
+        "eligible_tokens": 100000,
+        "selected_tokens": 4932,
+        "changed_tokens": 4932,
+        "expected_selected": 5000.0,
+        "expected_changed": 5000.0,
+        "selection_tolerance": 414.5214625627067,
+        "change_tolerance": 414.5214625627067,
+        "stream_seed": 7862633643999471343
+      },
+      {
+        "kind": "mask",
+        "rate": 0.15,
+        "eligible_tokens": 100000,
+        "selected_tokens": 14904,
+        "changed_tokens": 14904,
+        "expected_selected": 15000.0,
+        "expected_changed": 15000.0,
+        "selection_tolerance": 678.4953874381729,
+        "change_tolerance": 678.4953874381729,
+        "stream_seed": 7862633643999471343
+      },
+      {
+        "kind": "mask",
+        "rate": 1,
+        "eligible_tokens": 100000,
+        "selected_tokens": 100000,
+        "changed_tokens": 100000,
+        "expected_selected": 100000,
+        "expected_changed": 100000,
+        "selection_tolerance": 1.0,
+        "change_tolerance": 1.0,
+        "stream_seed": 7862633643999471343
+      }
+    ]
+  },
+  "runs": {
+    "ce_r05": {
+      "local_directory": "runs/issue_006_00e6dd9/matrix/ce_r05/run",
+      "artifacts_sha256": "3083ee39423f8eaf56e4802e7edabe5bcda7e76f75df26ef7e893cb271d41a00",
+      "live_checkpoint_sha256": "cace18bd3a79bde4fa9372269321d27051dc92a97cc60c88af8708b73120f5d9",
+      "protocol_sha256": "f3cfbc6249f9950dd068f39200b8f0d223f8084000f917aa4634c4e69507f03f",
+      "status": "complete",
+      "initial_training_ce": {
+        "val_loss": 5.546032334407816,
+        "val_bpb": 8.00123334546,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "final_training_ce": {
+        "val_loss": 0.3622421210374289,
+        "val_bpb": 0.5226049116217985,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "report_metrics": {
+        "val_loss": 0.5973856313441827,
+        "val_bpb": 0.8618452878385748,
+        "evaluated_tokens": 123,
+        "evaluated_bytes": 123
+      },
+      "planned_updates": 36,
+      "applied_updates": 36,
+      "input_token_presentations": 2304,
+      "valid_training_targets": 2210,
+      "auxiliary_target_predictions": 0,
+      "corruption": {
+        "policy": {
+          "kind": "replace",
+          "mask_token_id": null,
+          "protected_ids": [],
+          "rate": 0.05,
+          "seed": 42,
+          "vocab_size": 256
+        },
+        "rank": 0,
+        "rng_policy": "v1: isolated CPU SHA256(seed, rank, epoch, step, stream)",
+        "eligible_tokens": 2210,
+        "selected_tokens": 110,
+        "changed_tokens": 110
+      },
+      "timings": {
+        "preflight_seconds": 0.38365510012954473,
+        "setup_seconds": 0.9578233999200165,
+        "initial_diagnostic_seconds": 0.01371009973809123,
+        "fit_seconds": 0.3698575999587774,
+        "selection_scoring_and_checkpoint_seconds": 0.030744400341063738,
+        "updates_including_lazy_compile_seconds": 0.3489176998846233,
+        "first_update_seconds": 0.07660510018467903,
+        "wall_through_scoring_seconds": 1.755859199911356
+      }
+    },
+    "mtp_r05": {
+      "local_directory": "runs/issue_006_00e6dd9/matrix/mtp_r05/run",
+      "artifacts_sha256": "4d7b7f3ebcddfb386f3de61ef80878ab4a16cffee5b1a466666bb654a2305f5a",
+      "live_checkpoint_sha256": "fade0ee9eb91a0892c1f52ca9d0026257cc1b9298ba8b2b40655e47bc6d9caf6",
+      "protocol_sha256": "fef859f29af1e86af48f3c2f761c0732f67beff4869a3f203e85b78b1ca664a7",
+      "status": "complete",
+      "initial_training_ce": {
+        "val_loss": 5.546032334407816,
+        "val_bpb": 8.00123334546,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "final_training_ce": {
+        "val_loss": 0.34398188500546506,
+        "val_bpb": 0.49626095965302214,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "report_metrics": {
+        "val_loss": 0.50738525390625,
+        "val_bpb": 0.7320021896307344,
+        "evaluated_tokens": 123,
+        "evaluated_bytes": 123
+      },
+      "planned_updates": 36,
+      "applied_updates": 36,
+      "input_token_presentations": 2304,
+      "valid_training_targets": 2210,
+      "auxiliary_target_predictions": 2023,
+      "corruption": {
+        "policy": {
+          "kind": "replace",
+          "mask_token_id": null,
+          "protected_ids": [],
+          "rate": 0.05,
+          "seed": 42,
+          "vocab_size": 256
+        },
+        "rank": 0,
+        "rng_policy": "v1: isolated CPU SHA256(seed, rank, epoch, step, stream)",
+        "eligible_tokens": 2210,
+        "selected_tokens": 110,
+        "changed_tokens": 110
+      },
+      "timings": {
+        "preflight_seconds": 0.4010257003828883,
+        "setup_seconds": 0.005758899729698896,
+        "initial_diagnostic_seconds": 0.010874300263822079,
+        "fit_seconds": 0.2999511999078095,
+        "selection_scoring_and_checkpoint_seconds": 0.02512249955907464,
+        "updates_including_lazy_compile_seconds": 0.27869540080428123,
+        "first_update_seconds": 0.007802700158208609,
+        "wall_through_scoring_seconds": 0.7427918002940714
+      }
+    }
+  }
+}

@@ -275,6 +275,12 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                     "recurrent_forward_token_visits", "backprop_token_visits", "objective_calls", "auxiliary_target_predictions"):
             report[key] = sum(row[key] for row in rows)
         report["valid_training_targets"] = sum(row["tokens"] for row in rows)
+        if training.corruption is not None:
+            report["corruption"] = dict(policy=p["training"]["corruption"], rank=0,
+                rng_policy="v1: isolated CPU SHA256(seed, rank, epoch, step, stream)",
+                eligible_tokens=sum(row.get("corruption_eligible_tokens", 0) for row in rows),
+                selected_tokens=sum(row.get("corruption_selected_tokens", 0) for row in rows),
+                changed_tokens=sum(row.get("corruption_changed_tokens", 0) for row in rows))
         report["timings"].update(updates_including_lazy_compile_seconds=sum(row["seconds"] for row in rows),
                                   first_update_seconds=rows[0]["seconds"] if rows else None,
                                   wall_through_scoring_seconds=budget.elapsed)

@@ -19,7 +19,7 @@ from slowrun import specs as S
 from slowrun.experiment import DataSpec, EvaluationSpec, RuntimeSpec
 from slowrun.runtime import resolve_device
 from slowrun.training.config import (
-    MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
+    CorruptionSpec, MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
 )
 from slowrun.training.objectives import build_objective
 
@@ -72,6 +72,8 @@ def hardware_identity(runtime):
 
 def training_from_dict(value):
     value = dict(value)
+    if value.get("corruption") is not None:
+        value["corruption"] = CorruptionSpec(**value["corruption"])
     for key, cls in (("optimizer", OptimizerSpec), ("objective", ObjectiveSpec),
                      ("schedule", ScheduleSpec), ("meta", MetaGradientSpec)):
         nested = dict(value[key])
@@ -118,7 +120,9 @@ class StudyProtocol:
                 stop_rules=["wall budget exceeded", "nonfinite loss", "OOM or exception"],
                 timer="wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
                 compilation="none" if not runtime.compile else "not isolated; included in first update and setup"),
-            rng_policy="seed_everything once before model construction; loader epoch seeds follow existing loaders")
+            rng_policy="seed_everything once before model construction; loader epoch seeds follow existing loaders" +
+                ("; input corruption v1 uses isolated CPU generators keyed by configured seed/rank/epoch/step/stream"
+                 if training.corruption is not None else ""))
         return cls.from_dict(payload)
 
     @classmethod
@@ -147,6 +151,8 @@ class StudyProtocol:
             raise ValueError("Seed must fit the NumPy/PyTorch seed contract")
         model = S.from_dict(p["model"]).validate()
         training = training_from_dict(p["training"])
+        if training.corruption is not None:
+            training.corruption.validate(model_vocab_size=model.vocab_size)
         data, runtime = DataSpec(**p["data"]), RuntimeSpec(**p["runtime"])
         if data.format != "documents" or data.batch_size < 1:
             raise ValueError("Recorded studies currently require document-format finite batches")
