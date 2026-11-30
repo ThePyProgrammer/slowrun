@@ -27,26 +27,26 @@ implicit. Better ordinary forward prediction is a hypothesis requiring controls.
 
 ## Code changes (TL;DR)
 
-- [`FIMSpec`, `DataSpec.fim`, `build_batches`](../../src/slowrun/experiment.py):
+- [`FIMSpec`, `DataSpec.fim`, `build_batches`](../../../../src/slowrun/experiment.py):
   immutable rates/marker mapping, nested JSON codec, default-off dispatch,
   validation against logical vocabulary and context, and rejection of enabled
   FIM+R2L. Caller registers IDs; no automatic trained-checkpoint resizing.
-- [`fim_permutation`, `fim_choice`, `FIMBatches`](../../src/slowrun/data/fim.py):
+- [`fim_permutation`, `fim_choice`, `FIMBatches`](../../../../src/slowrun/data/fim.py):
   manual permutation oracle, source-traced automatic pivots, isolated CPU route/
   split RNG, document-local context-bounded fragments, row labels and role ledger.
   Internal protected/short content falls back to a declared forward format.
 - The existing `transform_spec`/accounting interfaces are shared with
-  [R2L](../../src/slowrun/data/reversal.py). Common
-  [`validate_transform_training`](../../src/slowrun/experiment.py) is used by
-  [`Trainer.fit`](../../src/slowrun/training/trainer.py) and the
-  [study protocol](../../src/slowrun/studies/protocol.py): Torch only,
+  [R2L](../../../../src/slowrun/data/reversal.py). Common
+  [`validate_transform_training`](../../../../src/slowrun/experiment.py) is used by
+  [`Trainer.fit`](../../../../src/slowrun/training/trainer.py) and the
+  [study protocol](../../../../src/slowrun/studies/protocol.py): Torch only,
   document-aligned MTP when requested, all marker/protected IDs protected by
   combined corruption. Existing R2L output/guards retain regression coverage.
-- [Runner](../../src/slowrun/studies/runner.py): reuse data accounting and preserve
+- [Runner](../../../../src/slowrun/studies/runner.py): reuse data accounting and preserve
   marker mapping in ordinary/average/mixture checkpoint metadata. Evaluation
   remains unmarked forward CE/BPB. Model architecture/checkpoint format unchanged.
-- [Standalone example](../../examples/fim_study.py),
-  [independent tests](../../tests/test_fim.py) and [usage](../building_gpts.md).
+- [Standalone example](../../../../examples/fim_study.py),
+  [independent tests](../../../../tests/test_fim.py) and [usage](../../../building_gpts.md).
 
 Representative actual-code excerpt, abridged with context omitted:
 
@@ -74,7 +74,7 @@ trigger forward fallback. These choices and padding costs need controlled study.
 
 ## Validation and completion evidence
 
-The [version-1 contract](fim_protocol.md) and author-source review were posted on
+The [version-1 contract](protocol.md) and author-source review were posted on
 issue #8 before implementation. All **111 offline CPU tests passed in 55.124
 seconds**, including eight new methods. No acceptance thresholds changed.
 
@@ -103,7 +103,7 @@ of the known Windows temporary-directory ACL restriction.
 
 ## Frozen standalone study and actual learning evidence
 
-The [public matrix](fim_matrix.json) preserves the original manifest and all four
+The [public matrix](matrix.json) preserves the original manifest and all four
 complete protocol envelopes. Manifest SHA-256:
 `2cd5f687cba2b782588f643a0946e4d2ea397e41c3dc788c890d97b9e043de34`.
 Every protocol froze before the saved run and its file hash was unchanged afterward.
@@ -173,7 +173,7 @@ Reproduce at the validated revision with a fresh output directory:
 ```
 
 The command freezes all four configurations before running FIM50. Public
-[measured summary](fim_summary.json) includes every epoch ledger, stage duration,
+[measured summary](summary.json) includes every epoch ledger, stage duration,
 independent tensor-audit counts and protocol/checkpoint/artifact hashes. Every
 artifact-manifest entry was recomputed successfully; actual live checkpoint
 metadata matches the frozen FIM mapping and model vocabulary261. Histories,

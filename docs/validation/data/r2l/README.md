@@ -29,27 +29,27 @@ from reversal by this implementation check.
 
 ## Code changes (TL;DR)
 
-- [`R2LSpec`, `DataSpec.r2l`, `build_batches`](../../src/slowrun/experiment.py):
+- [`R2LSpec`, `DataSpec.r2l`, `build_batches`](../../../../src/slowrun/experiment.py):
   immutable default-off data policy, JSON-friendly nested codec, strict probability/
   ID/seed validation and enabled document-aware dispatch. Logical vocabulary IDs
   must already exist; padded head slots are invalid. No automatic model resizing.
-- [`reverse_document`, `reversal_choice`, `R2LBatches`](../../src/slowrun/data/reversal.py):
+- [`reverse_document`, `reversal_choice`, `R2LBatches`](../../../../src/slowrun/data/reversal.py):
   reverse maximal non-protected spans without moving protected delimiters; isolated
   CPU SHA-256 streams keyed by seed/epoch/original doc ID, identical across ranks.
   Prefix each document and each row so long-document continuations stay conditioned.
   Discard an incomplete global row batch and account for its original tokens.
-- [`Trainer.fit`](../../src/slowrun/training/trainer.py): require Torch and
+- [`Trainer.fit`](../../../../src/slowrun/training/trainer.py): require Torch and
   document-aligned MTP for this loader. Combined corruption must protect reserved
   direction/padding and natural protected IDs. Existing objectives elsewhere stay
   unchanged. No new trainable architectural state or reverse-attention backend.
-- [Study protocol](../../src/slowrun/studies/protocol.py) and
-  [runner](../../src/slowrun/studies/runner.py): freeze explicit RNG/data mapping,
+- [Study protocol](../../../../src/slowrun/studies/protocol.py) and
+  [runner](../../../../src/slowrun/studies/runner.py): freeze explicit RNG/data mapping,
   validate zero-byte control IDs, record loader accounting and save data metadata
   in ordinary/averaged/mixture-member checkpoints. Loading restores model shape/
   weights; metadata preserves the mapping, not exact loader/epoch resume.
-- [Four-cell example](../../examples/r2l_study.py),
-  [independent tests](../../tests/test_reversal.py) and
-  [usage guide](../building_gpts.md).
+- [Four-cell example](../../../../examples/r2l_study.py),
+  [independent tests](../../../../tests/test_reversal.py) and
+  [usage guide](../../../building_gpts.md).
 
 Representative actual-code excerpt, abridged with context omitted:
 
@@ -72,7 +72,7 @@ This is not the paper's exact per-sample routing/offset-conditioning experiment.
 
 ## Validation and completion evidence
 
-The [version-1 contract](r2l_protocol.md) and source review were posted on issue
+The [version-1 contract](protocol.md) and source review were posted on issue
 #7 before implementation. All **103 offline CPU tests passed in 52.202 seconds**,
 including eight new methods. No acceptance thresholds changed.
 
@@ -100,7 +100,7 @@ because of the known Windows temporary-directory ACL restriction.
 
 ## Frozen protocols and saved learning diagnostics
 
-The [public matrix](r2l_matrix.json) preserves the original hash-bound manifest
+The [public matrix](matrix.json) preserves the original hash-bound manifest
 and all four complete frozen protocol envelopes. Manifest SHA-256:
 `77985ebad9ca6723fcbf41b2f92f0c25a8846e7bc86e8d2d6bb43d5856ca79ee`.
 All four were frozen/validated before either saved run; their file hashes were
@@ -173,7 +173,7 @@ Reproduction commands at the validated revision, with fresh output paths:
 Each freezes all four protocols before running its selected cell. Original
 histories/checkpoints are local-only in `runs/issue_007_1f29a82/matrix/`; test logs
 are local-only in `runs/issue_planning/r2l_tests.log`. The public
-[measured summary](r2l_summary.json) records every epoch ledger, stage duration,
+[measured summary](summary.json) records every epoch ledger, stage duration,
 protocol/checkpoint/artifact hash and planned horizon. All saved artifact-manifest
 entries were recomputed successfully, and actual live checkpoint metadata was
 verified against each frozen data mapping. No public checkpoint URL is claimed.

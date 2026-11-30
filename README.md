@@ -32,6 +32,9 @@ optional lightweight IHA head mixing and stochastic depth, weighted U-Net skips,
 recurrence. Custom MLP/norm factories
 can return ordinary PyTorch modules.
 
+Measured implementation notes, frozen protocols and diagnostic results are
+grouped by topic in the [validation evidence index](docs/validation/README.md).
+
 ## Train it
 
 Training policies also include optional

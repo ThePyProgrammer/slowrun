@@ -25,24 +25,24 @@ improves a NanoGPT benchmark or combines beneficially with multi-token predictio
 
 ## Code changes (TL;DR)
 
-- [`CorruptionSpec`](../../src/slowrun/training/config.py) and optional
+- [`CorruptionSpec`](../../../../src/slowrun/training/config.py) and optional
   `TrainingSpec.corruption`: validate real contiguous vocabulary, rates, special
   IDs, mask availability, seed and Torch-only objective support before training.
-- [`InputCorruption`](../../src/slowrun/training/corruption.py): uniform random
+- [`InputCorruption`](../../../../src/slowrun/training/corruption.py): uniform random
   replacement from non-protected IDs or a declared existing mask token. CPU
   generators use a versioned SHA-256-derived 63-bit seed; global model RNG is
   untouched. Replacements may equal original tokens, so selection and actual
   changes are counted separately. No new mask token or padded head ID is used.
-- [`Trainer`](../../src/slowrun/training/trainer.py): transform each original
+- [`Trainer`](../../../../src/slowrun/training/trainer.py): transform each original
   microbatch before support/query splitting, expose explicit rank/epoch identity,
   preserve clean labels/metadata and record corruption counts/stream seeds.
-- [Protocol codec](../../src/slowrun/studies/protocol.py) and
-  [runner](../../src/slowrun/studies/runner.py): round-trip nested config, validate
+- [Protocol codec](../../../../src/slowrun/studies/protocol.py) and
+  [runner](../../../../src/slowrun/studies/runner.py): round-trip nested config, validate
   vocabulary agreement before allocation, preserve legacy missing-field configs,
   and aggregate noise counts. Model checkpoint format/architecture is unchanged.
-- [Example](../../examples/corruption_study.py) freezes six protocols and an
+- [Example](../../../../examples/corruption_study.py) freezes six protocols and an
   exclusive hash-bound manifest before optionally running one selected cell.
-  [Tests](../../tests/test_corruption.py) and [usage](../building_gpts.md) cover
+  [Tests](../../../../tests/test_corruption.py) and [usage](../../../building_gpts.md) cover
   independent reference and integration behavior.
 
 Representative actual-code excerpt, abridged with context omitted:
@@ -63,7 +63,7 @@ existing shared-head MTP; its reported gains are not evidence for this component
 
 ## Validation and completion evidence
 
-The [version-1 contract](input_corruption_protocol.md) and source review were
+The [version-1 contract](protocol.md) and source review were
 posted on issue #6 before implementation. No acceptance thresholds changed.
 All **95 offline CPU tests passed in 40.755 seconds**, including 7 new methods:
 
@@ -107,7 +107,7 @@ paired across rates/modes; these are not independent campaign replicates.
 
 ## Frozen matrix and saved readiness diagnostics
 
-The public [matrix and six full protocol envelopes](input_corruption_matrix.json)
+The public [matrix and six full protocol envelopes](matrix.json)
 preserve the original manifest and per-cell hashes. Original manifest SHA-256:
 `b025381e8903abaadb9adf6c2a1c7089f4b00d4bbc00cfc2b4bd929b40bddbce`.
 Every protocol existed and validated before either saved diagnostic began, and
@@ -162,7 +162,7 @@ Reproduce at the validated revision using fresh output directories:
 Each command freezes all six cells before running its selected cell. The original
 two saved runs share `runs/issue_006_00e6dd9/matrix/`. Full histories/checkpoints
 and test logs there and under `runs/issue_planning/` are **local-only**. The public
-[measured summary](input_corruption_summary.json) records all stage timings,
+[measured summary](summary.json) records all stage timings,
 counts and protocol/checkpoint/artifact hashes. Every saved artifact-manifest
 entry was recomputed successfully. No public checkpoint URL is claimed.
 

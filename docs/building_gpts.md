@@ -121,7 +121,7 @@ adapted to this library's embedding-mix module boundary. It computes updates
 before masking, so it does not save block computation. It does not recover from
 nonfinite updates. Checkpoint loading restores weights and policy, not the RNG
 stream or full training session. GPU/compiled behavior and Tiny gains remain
-unverified. [Frozen component/diagnostic contract](validation/stochastic_depth_protocol.md).
+unverified. [Frozen component/diagnostic contract](validation/regularization/stochastic_depth/protocol.md).
 
 ```sh
 python examples/stochastic_depth_study.py --output runs/depth_dry --max-rate 0.05
@@ -306,7 +306,7 @@ override its default `step // steps_per_epoch + 1` epoch identity.
 Evaluation remains clean; existing MTP weights, annealing and alignment remain
 unchanged. Corruption with a non-Torch objective backend fails explicitly before
 training. Model checkpoints alone do not restore training counters/loader state.
-See the [frozen contract](validation/input_corruption_protocol.md).
+See the [frozen contract](validation/data/input_corruption/protocol.md).
 
 ```sh
 python examples/corruption_study.py --output runs/corruption_plan
@@ -374,7 +374,7 @@ with a common extended vocabulary and a hash-bound manifest, without training.
 The second freezes all four before running one bounded CPU readiness diagnostic.
 Use fresh paths. A benchmark claim needs matched packing/marker controls and
 paired-seed timing under #18; reverse-task loss is not forward evaluation.
-See the [frozen contract](validation/r2l_protocol.md).
+See the [frozen contract](validation/data/r2l/protocol.md).
 
 ### Optional Fill-in-the-Middle training
 
@@ -431,7 +431,7 @@ Both commands freeze four standalone CE protocols (off, pure PSM, pure SPM,
 mixed FIM50) before any optional training. The second runs only FIM50 as a bounded
 CPU authored-text readiness diagnostic. Use fresh paths. Positive FIM changes
 packing, marker overhead and update counts; #18 needs matched controls before
-claiming a FineWeb/Tiny improvement. See the [frozen contract](validation/fim_protocol.md).
+claiming a FineWeb/Tiny improvement. See the [frozen contract](validation/data/fim/protocol.md).
 
 ### Optional masked-input regularization
 
@@ -488,7 +488,7 @@ initially and each epoch; final reporting data remains separate and selection
 is fixed live. The double-epoch control matches forward-call count, not elapsed
 time or identical optimizer work. A frozen equal-wall-time campaign design
 requires #3/#18 pilot timing before longer comparisons. The small CPU diagnostic
-does not establish a gain per minute. [Frozen contract](validation/mir_protocol.md).
+does not establish a gain per minute. [Frozen contract](validation/objectives/mir/protocol.md).
 
 ## Document-aware data and evaluation
 

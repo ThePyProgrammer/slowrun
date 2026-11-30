@@ -27,7 +27,7 @@ The implementation adapts `CausalSelfAttention._fuse_mix`, identity initializati
 and the small-matrix optimizer policy in the
 [accepted source](https://github.com/qlabs-eng/slowrun/blob/bd719090f61d88659bc21e9d7b2e69f781231e75/train.py).
 The source commit and Q Labs MIT attribution are recorded in
-[`THIRD_PARTY_NOTICES`](../../src/slowrun/THIRD_PARTY_NOTICES).
+[`THIRD_PARTY_NOTICES`](../../../../src/slowrun/THIRD_PARTY_NOTICES).
 
 `S.HeadMixing(mix_values=True)` on `Attention.head_mixing` enables query/key/value
 mixing. Query matrices are `H x H`; key/value matrices are `K x K` for `K` KV
@@ -105,7 +105,7 @@ These are two small learning diagnostics, not evidence of a Tiny Track gain,
 statistically established improvement, or acceleration. Timing differences at
 this scale are not a throughput conclusion.
 
-The [measured summary](iha_summary.json) includes protocol, checkpoint and
+The [measured summary](summary.json) includes protocol, checkpoint and
 artifact-manifest hashes. Every manifest entry was independently rehashed after
 execution. Full configs, histories and checkpoints are **local-only** in
 `runs/issue_004_31103e2/baseline/run` and `runs/issue_004_31103e2/iha/run`.
