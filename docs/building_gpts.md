@@ -320,6 +320,62 @@ fresh output path for each invocation. This is implementation readiness, not
 the paired Tiny campaign under issue #18 or a reproduction of the paper's
 offset-conditioned objective.
 
+### Optional document-local right-to-left training
+
+```python
+from slowrun.experiment import DataSpec, R2LSpec
+
+# Register these IDs in your actual tokenizer/model vocabulary first.
+data = DataSpec(document_attention=True, r2l=R2LSpec(
+    forward_id=256, reverse_id=257, padding_id=258,
+    probability=0.5, protected_ids=(10,), seed=42))
+```
+
+This example uses ASCII tokens plus three declared special IDs in a 259-token
+logical vocabulary; it is not a GPT-2 ID mapping. The two direction IDs must be
+absent from natural cache tokens, distinct from each other and the padding ID,
+and inside `model.spec.vocab_size`, not padded head slots. Register the tokenizer
+mapping explicitly; the library never resizes a trained model/checkpoint for you.
+Zero byte counts identify the added IDs in recorded studies. Natural source
+token counts exclude all inserted direction markers.
+
+`build_batches(..., training=True)` chooses each document's direction once per
+epoch using an isolated CPU stream keyed by seed, epoch and original doc ID,
+shared across ranks. Selected documents reverse each maximal non-protected
+content span; protected delimiters stay in place. With delimiters only at the
+edges this reverses the complete content. No content crosses document boundaries.
+
+Enabled training prefixes every transformed document and every packed row with
+its current direction. Repeated row prefixes keep long-document continuations
+conditioned; a prefix can be redundant at a document-aligned row start. Rows
+reserve one header slot, use ordinary row positions, ignore direction/padding
+targets and document-crossing edges, pad a final partial row, and discard an
+incomplete global batch of rows. Packing therefore differs from the unmarked
+baseline. `R2LBatches.accounting()` records planned source/tail layout separately
+from yielded-batch natural/control/padding presentations and valid targets.
+It does not certify successful optimizer execution or exact training resume.
+
+`r2l=None` and probability zero use the original loaders exactly. Evaluation
+always uses the original **unmarked forward** path, including when training
+R2L is enabled. Recorded R2L runs require Torch objectives; MTP must use explicit
+`ObjectiveSpec(kind="mtp", alignment="document")`. Existing upstream-flat MTP
+elsewhere is unchanged. Combined input corruption must protect all direction,
+padding and declared natural protected IDs. GPU/FP8/compiled paths remain
+unvalidated. Saved study checkpoints include the data/mapping metadata; for a
+handwritten loop pass `metadata={"data": asdict(data)}` to `save_model` yourself.
+
+```sh
+python examples/r2l_study.py --output runs/r2l_plan
+python examples/r2l_study.py --output runs/r2l_cpu --run ce_r2l50
+```
+
+The first command freezes four unmarked/50%-reverse CE/document-MTP protocols
+with a common extended vocabulary and a hash-bound manifest, without training.
+The second freezes all four before running one bounded CPU readiness diagnostic.
+Use fresh paths. A benchmark claim needs matched packing/marker controls and
+paired-seed timing under #18; reverse-task loss is not forward evaluation.
+See the [frozen contract](validation/r2l_protocol.md).
+
 ## Document-aware data and evaluation
 
 `build_batches(data, model_spec, DataSpec(...))` adapts tensor caches to the

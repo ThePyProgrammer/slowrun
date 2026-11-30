@@ -129,6 +129,16 @@ Selection can replace a token by itself, so selected and changed counts differ.
 Corruption's CPU generation and device transfers are included in update timing.
 Validation and initial/final/report next-token scoring remain clean.
 
+With enabled `DataSpec.r2l`, the result also includes
+`training_data_accounting`: raw unique source tokens, per-epoch planned global
+packing/tail counts and actual per-rank yielded natural/control/padding inputs
+and valid natural targets. Yielded batches may include work from an unsuccessful
+update; this ledger does not certify optimizer completion. Study checkpoints
+retain the direction mapping/data spec in metadata. Evaluation stays unmarked
+and forward. The [R2L example](../examples/r2l_study.py) freezes baseline and
+enabled CE/document-MTP protocols before any opt-in readiness run; changed
+packing/markers/update horizons preclude a causal efficacy comparison by itself.
+
 | Artifact | Contents |
 | --- | --- |
 | `config.json` | Frozen protocol and hash |
