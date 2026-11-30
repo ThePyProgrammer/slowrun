@@ -15,6 +15,7 @@ claims; use each topic's limitations and linked GitHub issue for current status.
 | Data | `r2l` | [Document-local right-to-left training](data/r2l/README.md) |
 | Data | `fim` | [Fill-in-the-Middle training](data/fim/README.md) |
 | Objectives | `mir` | [Masked-input regularization](objectives/mir/README.md) |
+| Evaluation | `checkpoint_ensembles` | [Calibrated independent checkpoint ensembles](evaluation/checkpoint_ensembles/README.md) |
 
 Frozen JSON and image records were moved without changing their bytes. Embedded
 paths describe the original validated layout: for example, the historical
