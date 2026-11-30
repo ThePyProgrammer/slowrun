@@ -1,0 +1,1522 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "purpose": "authored-text implementation readiness, not the Tiny campaign",
+    "comparison_owner": "https://github.com/ThePyProgrammer/slowrun/issues/18",
+    "entries": [
+      {
+        "name": "ce_r00",
+        "objective": "ce",
+        "replacement_rate": 0.0,
+        "protocol_file": "ce_r00/protocol.json",
+        "protocol_sha256": "eeb590ac728c0868a537c868e94c71d0cbc70755193b0842a40ce3b0fe50c87d"
+      },
+      {
+        "name": "ce_r05",
+        "objective": "ce",
+        "replacement_rate": 0.05,
+        "protocol_file": "ce_r05/protocol.json",
+        "protocol_sha256": "f3cfbc6249f9950dd068f39200b8f0d223f8084000f917aa4634c4e69507f03f"
+      },
+      {
+        "name": "ce_r15",
+        "objective": "ce",
+        "replacement_rate": 0.15,
+        "protocol_file": "ce_r15/protocol.json",
+        "protocol_sha256": "861d5258f29e71b7a022345d33187b018c60588cb80fef6dcfcac79f4301b7b0"
+      },
+      {
+        "name": "mtp_r00",
+        "objective": "mtp",
+        "replacement_rate": 0.0,
+        "protocol_file": "mtp_r00/protocol.json",
+        "protocol_sha256": "460033bd67d7e531454576ba55b5e3fc5c6792146607b6c26193e6edd6f2fef2"
+      },
+      {
+        "name": "mtp_r05",
+        "objective": "mtp",
+        "replacement_rate": 0.05,
+        "protocol_file": "mtp_r05/protocol.json",
+        "protocol_sha256": "fef859f29af1e86af48f3c2f761c0732f67beff4869a3f203e85b78b1ca664a7"
+      },
+      {
+        "name": "mtp_r15",
+        "objective": "mtp",
+        "replacement_rate": 0.15,
+        "protocol_file": "mtp_r15/protocol.json",
+        "protocol_sha256": "15998b5d268238c76ffd543169b75795af425038a5dfaa23a58b2b8ef1461abf"
+      }
+    ],
+    "training_launched": false,
+    "selection": "fixed live checkpoint; no report-set selection",
+    "source": "https://arxiv.org/html/2606.16246v1",
+    "note": "MTP is existing shared-head MTP, not the paper offset-conditioning task; evaluation remains clean."
+  },
+  "manifest_sha256": "b025381e8903abaadb9adf6c2a1c7089f4b00d4bbc00cfc2b4bd929b40bddbce",
+  "protocols": {
+    "ce_r00": {
+      "protocol": {
+        "budget": {
+          "max_updates": null,
+          "max_wall_seconds": 60.0
+        },
+        "byte_counts": {
+          "dtype": "torch.int64",
+          "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+          "shape": [
+            256
+          ]
+        },
+        "candidates": [
+          "live",
+          "ema",
+          "recency_average"
+        ],
+        "claim": "diagnostic",
+        "data": {
+          "batch_size": 2,
+          "document_attention": true,
+          "document_shuffle": true,
+          "format": "documents",
+          "train_tokens": 438,
+          "val_tokens": 144
+        },
+        "evaluation": {
+          "adaptation_lr": 0.001,
+          "adaptation_steps": 1,
+          "lora_rank": 8,
+          "mode": "standard",
+          "stride": 512
+        },
+        "global_tokens_per_update": 64,
+        "hardware": {
+          "amp_dtype": "torch.float32",
+          "device": "cpu",
+          "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+          "parameter_dtype": "torch.float32",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+          "threads": 1,
+          "torch": "2.15.0+cpu",
+          "world_size": 1
+        },
+        "metrics": {
+          "primary": "next_token_ce_nats_per_token",
+          "secondary": "bits_per_byte"
+        },
+        "model": {
+          "block": {
+            "attention": {
+              "dropout": 0.0,
+              "head_mixing": null,
+              "heads": 4,
+              "key_shift": null,
+              "kv_heads": null,
+              "position": {
+                "base": 10000.0,
+                "cache_dtype": "float32",
+                "rotary_fraction": 1.0,
+                "type": "RoPE"
+              },
+              "post_attention": [],
+              "qk_norm": null,
+              "type": "Attention",
+              "value_residual": null,
+              "windows": null
+            },
+            "mlp": {
+              "bias": false,
+              "hidden_ratio": 4.0,
+              "round_to": 1,
+              "type": "SquaredReLU"
+            },
+            "norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "residual": null,
+            "stochastic_depth": null,
+            "type": "Block"
+          },
+          "context_length": 16,
+          "depth": 2,
+          "final_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "initialization": {
+            "embedding_std": 1.0,
+            "kind": "tiny",
+            "readout_std": 0.001,
+            "type": "Initialization",
+            "zero_outputs": true
+          },
+          "input_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "pad_vocab_to": 64,
+          "softcap": 15.0,
+          "tie_embeddings": false,
+          "topology": {
+            "type": "Sequential"
+          },
+          "type": "GPT",
+          "vocab_size": 256,
+          "width": 32
+        },
+        "provenance": {
+          "package": {
+            "commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f",
+            "dirty": false,
+            "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+          },
+          "source_commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f"
+        },
+        "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; input corruption v1 uses isolated CPU generators keyed by configured seed/rank/epoch/step/stream",
+        "runtime": {
+          "attention_backend": "sdpa",
+          "compile": false,
+          "device": "cpu",
+          "precision": "fp32"
+        },
+        "schema_version": 1,
+        "seed": 42,
+        "selection": {
+          "fixed_candidate": "live",
+          "kind": "fixed"
+        },
+        "soup": null,
+        "splits": {
+          "calibration": {
+            "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+            "file_sha256": null,
+            "start_token": 438,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+            "unique_tokens": 141
+          },
+          "report": {
+            "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+            "file_sha256": null,
+            "start_token": 579,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+            "unique_tokens": 144
+          },
+          "train": {
+            "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+            "file_sha256": null,
+            "start_token": 0,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+            "unique_tokens": 438
+          }
+        },
+        "training": {
+          "accumulation_steps": 2,
+          "corruption": {
+            "kind": "replace",
+            "mask_token_id": null,
+            "protected_ids": [],
+            "rate": 0.0,
+            "seed": 42,
+            "vocab_size": 256
+          },
+          "ema_decay_per_epoch": 0.15,
+          "ema_every": 1,
+          "epochs": 6,
+          "grad_clip": null,
+          "meta": {
+            "distance": 0.5,
+            "every": 0,
+            "scope": "mlp"
+          },
+          "objective": {
+            "alignment": "upstream_flat",
+            "anneal_fraction": 0.66,
+            "backend": "torch",
+            "kind": "ce",
+            "predict": 3,
+            "weights": [
+              1.0,
+              0.5,
+              0.25,
+              0.125
+            ]
+          },
+          "optimizer": {
+            "embedding_lr": 0.03,
+            "head_mix_lr": 0.02,
+            "lr_multiplier": 1.0,
+            "matrix_lr": 0.03,
+            "readout_lr": 0.02,
+            "row_equilibrate": false,
+            "scalar_lr": 0.01,
+            "weight_decay": 0.0
+          },
+          "recurrence_transition_fraction": 0.3,
+          "schedule": {
+            "final_fraction": 0.0,
+            "swa_last_epochs": 2,
+            "warmdown_ratio": 0.3,
+            "warmup_ratio": 0.0,
+            "wd_end": 0.93,
+            "wd_mid": 0.1,
+            "wd_phase1_epoch": 2.0,
+            "wd_phase2_epoch": 8.0,
+            "weight_decay_schedule": false
+          }
+        },
+        "validation": {
+          "compilation": "none",
+          "decision_rule": "Diagnostic criterion: final training next-token CE must be lower than initial training CE. No FineWeb or Tiny claim.",
+          "stop_rules": [
+            "wall budget exceeded",
+            "nonfinite loss",
+            "OOM or exception"
+          ],
+          "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+          "tolerances": {
+            "atol": 1e-06,
+            "rtol": 1e-05
+          }
+        },
+        "world_size": 1
+      },
+      "protocol_sha256": "eeb590ac728c0868a537c868e94c71d0cbc70755193b0842a40ce3b0fe50c87d"
+    },
+    "ce_r05": {
+      "protocol": {
+        "budget": {
+          "max_updates": null,
+          "max_wall_seconds": 60.0
+        },
+        "byte_counts": {
+          "dtype": "torch.int64",
+          "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+          "shape": [
+            256
+          ]
+        },
+        "candidates": [
+          "live",
+          "ema",
+          "recency_average"
+        ],
+        "claim": "diagnostic",
+        "data": {
+          "batch_size": 2,
+          "document_attention": true,
+          "document_shuffle": true,
+          "format": "documents",
+          "train_tokens": 438,
+          "val_tokens": 144
+        },
+        "evaluation": {
+          "adaptation_lr": 0.001,
+          "adaptation_steps": 1,
+          "lora_rank": 8,
+          "mode": "standard",
+          "stride": 512
+        },
+        "global_tokens_per_update": 64,
+        "hardware": {
+          "amp_dtype": "torch.float32",
+          "device": "cpu",
+          "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+          "parameter_dtype": "torch.float32",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+          "threads": 1,
+          "torch": "2.15.0+cpu",
+          "world_size": 1
+        },
+        "metrics": {
+          "primary": "next_token_ce_nats_per_token",
+          "secondary": "bits_per_byte"
+        },
+        "model": {
+          "block": {
+            "attention": {
+              "dropout": 0.0,
+              "head_mixing": null,
+              "heads": 4,
+              "key_shift": null,
+              "kv_heads": null,
+              "position": {
+                "base": 10000.0,
+                "cache_dtype": "float32",
+                "rotary_fraction": 1.0,
+                "type": "RoPE"
+              },
+              "post_attention": [],
+              "qk_norm": null,
+              "type": "Attention",
+              "value_residual": null,
+              "windows": null
+            },
+            "mlp": {
+              "bias": false,
+              "hidden_ratio": 4.0,
+              "round_to": 1,
+              "type": "SquaredReLU"
+            },
+            "norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "residual": null,
+            "stochastic_depth": null,
+            "type": "Block"
+          },
+          "context_length": 16,
+          "depth": 2,
+          "final_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "initialization": {
+            "embedding_std": 1.0,
+            "kind": "tiny",
+            "readout_std": 0.001,
+            "type": "Initialization",
+            "zero_outputs": true
+          },
+          "input_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "pad_vocab_to": 64,
+          "softcap": 15.0,
+          "tie_embeddings": false,
+          "topology": {
+            "type": "Sequential"
+          },
+          "type": "GPT",
+          "vocab_size": 256,
+          "width": 32
+        },
+        "provenance": {
+          "package": {
+            "commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f",
+            "dirty": false,
+            "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+          },
+          "source_commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f"
+        },
+        "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; input corruption v1 uses isolated CPU generators keyed by configured seed/rank/epoch/step/stream",
+        "runtime": {
+          "attention_backend": "sdpa",
+          "compile": false,
+          "device": "cpu",
+          "precision": "fp32"
+        },
+        "schema_version": 1,
+        "seed": 42,
+        "selection": {
+          "fixed_candidate": "live",
+          "kind": "fixed"
+        },
+        "soup": null,
+        "splits": {
+          "calibration": {
+            "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+            "file_sha256": null,
+            "start_token": 438,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+            "unique_tokens": 141
+          },
+          "report": {
+            "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+            "file_sha256": null,
+            "start_token": 579,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+            "unique_tokens": 144
+          },
+          "train": {
+            "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+            "file_sha256": null,
+            "start_token": 0,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+            "unique_tokens": 438
+          }
+        },
+        "training": {
+          "accumulation_steps": 2,
+          "corruption": {
+            "kind": "replace",
+            "mask_token_id": null,
+            "protected_ids": [],
+            "rate": 0.05,
+            "seed": 42,
+            "vocab_size": 256
+          },
+          "ema_decay_per_epoch": 0.15,
+          "ema_every": 1,
+          "epochs": 6,
+          "grad_clip": null,
+          "meta": {
+            "distance": 0.5,
+            "every": 0,
+            "scope": "mlp"
+          },
+          "objective": {
+            "alignment": "upstream_flat",
+            "anneal_fraction": 0.66,
+            "backend": "torch",
+            "kind": "ce",
+            "predict": 3,
+            "weights": [
+              1.0,
+              0.5,
+              0.25,
+              0.125
+            ]
+          },
+          "optimizer": {
+            "embedding_lr": 0.03,
+            "head_mix_lr": 0.02,
+            "lr_multiplier": 1.0,
+            "matrix_lr": 0.03,
+            "readout_lr": 0.02,
+            "row_equilibrate": false,
+            "scalar_lr": 0.01,
+            "weight_decay": 0.0
+          },
+          "recurrence_transition_fraction": 0.3,
+          "schedule": {
+            "final_fraction": 0.0,
+            "swa_last_epochs": 2,
+            "warmdown_ratio": 0.3,
+            "warmup_ratio": 0.0,
+            "wd_end": 0.93,
+            "wd_mid": 0.1,
+            "wd_phase1_epoch": 2.0,
+            "wd_phase2_epoch": 8.0,
+            "weight_decay_schedule": false
+          }
+        },
+        "validation": {
+          "compilation": "none",
+          "decision_rule": "Diagnostic criterion: final training next-token CE must be lower than initial training CE. No FineWeb or Tiny claim.",
+          "stop_rules": [
+            "wall budget exceeded",
+            "nonfinite loss",
+            "OOM or exception"
+          ],
+          "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+          "tolerances": {
+            "atol": 1e-06,
+            "rtol": 1e-05
+          }
+        },
+        "world_size": 1
+      },
+      "protocol_sha256": "f3cfbc6249f9950dd068f39200b8f0d223f8084000f917aa4634c4e69507f03f"
+    },
+    "ce_r15": {
+      "protocol": {
+        "budget": {
+          "max_updates": null,
+          "max_wall_seconds": 60.0
+        },
+        "byte_counts": {
+          "dtype": "torch.int64",
+          "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+          "shape": [
+            256
+          ]
+        },
+        "candidates": [
+          "live",
+          "ema",
+          "recency_average"
+        ],
+        "claim": "diagnostic",
+        "data": {
+          "batch_size": 2,
+          "document_attention": true,
+          "document_shuffle": true,
+          "format": "documents",
+          "train_tokens": 438,
+          "val_tokens": 144
+        },
+        "evaluation": {
+          "adaptation_lr": 0.001,
+          "adaptation_steps": 1,
+          "lora_rank": 8,
+          "mode": "standard",
+          "stride": 512
+        },
+        "global_tokens_per_update": 64,
+        "hardware": {
+          "amp_dtype": "torch.float32",
+          "device": "cpu",
+          "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+          "parameter_dtype": "torch.float32",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+          "threads": 1,
+          "torch": "2.15.0+cpu",
+          "world_size": 1
+        },
+        "metrics": {
+          "primary": "next_token_ce_nats_per_token",
+          "secondary": "bits_per_byte"
+        },
+        "model": {
+          "block": {
+            "attention": {
+              "dropout": 0.0,
+              "head_mixing": null,
+              "heads": 4,
+              "key_shift": null,
+              "kv_heads": null,
+              "position": {
+                "base": 10000.0,
+                "cache_dtype": "float32",
+                "rotary_fraction": 1.0,
+                "type": "RoPE"
+              },
+              "post_attention": [],
+              "qk_norm": null,
+              "type": "Attention",
+              "value_residual": null,
+              "windows": null
+            },
+            "mlp": {
+              "bias": false,
+              "hidden_ratio": 4.0,
+              "round_to": 1,
+              "type": "SquaredReLU"
+            },
+            "norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "residual": null,
+            "stochastic_depth": null,
+            "type": "Block"
+          },
+          "context_length": 16,
+          "depth": 2,
+          "final_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "initialization": {
+            "embedding_std": 1.0,
+            "kind": "tiny",
+            "readout_std": 0.001,
+            "type": "Initialization",
+            "zero_outputs": true
+          },
+          "input_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "pad_vocab_to": 64,
+          "softcap": 15.0,
+          "tie_embeddings": false,
+          "topology": {
+            "type": "Sequential"
+          },
+          "type": "GPT",
+          "vocab_size": 256,
+          "width": 32
+        },
+        "provenance": {
+          "package": {
+            "commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f",
+            "dirty": false,
+            "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+          },
+          "source_commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f"
+        },
+        "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; input corruption v1 uses isolated CPU generators keyed by configured seed/rank/epoch/step/stream",
+        "runtime": {
+          "attention_backend": "sdpa",
+          "compile": false,
+          "device": "cpu",
+          "precision": "fp32"
+        },
+        "schema_version": 1,
+        "seed": 42,
+        "selection": {
+          "fixed_candidate": "live",
+          "kind": "fixed"
+        },
+        "soup": null,
+        "splits": {
+          "calibration": {
+            "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+            "file_sha256": null,
+            "start_token": 438,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+            "unique_tokens": 141
+          },
+          "report": {
+            "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+            "file_sha256": null,
+            "start_token": 579,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+            "unique_tokens": 144
+          },
+          "train": {
+            "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+            "file_sha256": null,
+            "start_token": 0,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+            "unique_tokens": 438
+          }
+        },
+        "training": {
+          "accumulation_steps": 2,
+          "corruption": {
+            "kind": "replace",
+            "mask_token_id": null,
+            "protected_ids": [],
+            "rate": 0.15,
+            "seed": 42,
+            "vocab_size": 256
+          },
+          "ema_decay_per_epoch": 0.15,
+          "ema_every": 1,
+          "epochs": 6,
+          "grad_clip": null,
+          "meta": {
+            "distance": 0.5,
+            "every": 0,
+            "scope": "mlp"
+          },
+          "objective": {
+            "alignment": "upstream_flat",
+            "anneal_fraction": 0.66,
+            "backend": "torch",
+            "kind": "ce",
+            "predict": 3,
+            "weights": [
+              1.0,
+              0.5,
+              0.25,
+              0.125
+            ]
+          },
+          "optimizer": {
+            "embedding_lr": 0.03,
+            "head_mix_lr": 0.02,
+            "lr_multiplier": 1.0,
+            "matrix_lr": 0.03,
+            "readout_lr": 0.02,
+            "row_equilibrate": false,
+            "scalar_lr": 0.01,
+            "weight_decay": 0.0
+          },
+          "recurrence_transition_fraction": 0.3,
+          "schedule": {
+            "final_fraction": 0.0,
+            "swa_last_epochs": 2,
+            "warmdown_ratio": 0.3,
+            "warmup_ratio": 0.0,
+            "wd_end": 0.93,
+            "wd_mid": 0.1,
+            "wd_phase1_epoch": 2.0,
+            "wd_phase2_epoch": 8.0,
+            "weight_decay_schedule": false
+          }
+        },
+        "validation": {
+          "compilation": "none",
+          "decision_rule": "Diagnostic criterion: final training next-token CE must be lower than initial training CE. No FineWeb or Tiny claim.",
+          "stop_rules": [
+            "wall budget exceeded",
+            "nonfinite loss",
+            "OOM or exception"
+          ],
+          "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+          "tolerances": {
+            "atol": 1e-06,
+            "rtol": 1e-05
+          }
+        },
+        "world_size": 1
+      },
+      "protocol_sha256": "861d5258f29e71b7a022345d33187b018c60588cb80fef6dcfcac79f4301b7b0"
+    },
+    "mtp_r00": {
+      "protocol": {
+        "budget": {
+          "max_updates": null,
+          "max_wall_seconds": 60.0
+        },
+        "byte_counts": {
+          "dtype": "torch.int64",
+          "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+          "shape": [
+            256
+          ]
+        },
+        "candidates": [
+          "live",
+          "ema",
+          "recency_average"
+        ],
+        "claim": "diagnostic",
+        "data": {
+          "batch_size": 2,
+          "document_attention": true,
+          "document_shuffle": true,
+          "format": "documents",
+          "train_tokens": 438,
+          "val_tokens": 144
+        },
+        "evaluation": {
+          "adaptation_lr": 0.001,
+          "adaptation_steps": 1,
+          "lora_rank": 8,
+          "mode": "standard",
+          "stride": 512
+        },
+        "global_tokens_per_update": 64,
+        "hardware": {
+          "amp_dtype": "torch.float32",
+          "device": "cpu",
+          "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+          "parameter_dtype": "torch.float32",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+          "threads": 1,
+          "torch": "2.15.0+cpu",
+          "world_size": 1
+        },
+        "metrics": {
+          "primary": "next_token_ce_nats_per_token",
+          "secondary": "bits_per_byte"
+        },
+        "model": {
+          "block": {
+            "attention": {
+              "dropout": 0.0,
+              "head_mixing": null,
+              "heads": 4,
+              "key_shift": null,
+              "kv_heads": null,
+              "position": {
+                "base": 10000.0,
+                "cache_dtype": "float32",
+                "rotary_fraction": 1.0,
+                "type": "RoPE"
+              },
+              "post_attention": [],
+              "qk_norm": null,
+              "type": "Attention",
+              "value_residual": null,
+              "windows": null
+            },
+            "mlp": {
+              "bias": false,
+              "hidden_ratio": 4.0,
+              "round_to": 1,
+              "type": "SquaredReLU"
+            },
+            "norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "residual": null,
+            "stochastic_depth": null,
+            "type": "Block"
+          },
+          "context_length": 16,
+          "depth": 2,
+          "final_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "initialization": {
+            "embedding_std": 1.0,
+            "kind": "tiny",
+            "readout_std": 0.001,
+            "type": "Initialization",
+            "zero_outputs": true
+          },
+          "input_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "pad_vocab_to": 64,
+          "softcap": 15.0,
+          "tie_embeddings": false,
+          "topology": {
+            "type": "Sequential"
+          },
+          "type": "GPT",
+          "vocab_size": 256,
+          "width": 32
+        },
+        "provenance": {
+          "package": {
+            "commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f",
+            "dirty": false,
+            "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+          },
+          "source_commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f"
+        },
+        "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; input corruption v1 uses isolated CPU generators keyed by configured seed/rank/epoch/step/stream",
+        "runtime": {
+          "attention_backend": "sdpa",
+          "compile": false,
+          "device": "cpu",
+          "precision": "fp32"
+        },
+        "schema_version": 1,
+        "seed": 42,
+        "selection": {
+          "fixed_candidate": "live",
+          "kind": "fixed"
+        },
+        "soup": null,
+        "splits": {
+          "calibration": {
+            "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+            "file_sha256": null,
+            "start_token": 438,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+            "unique_tokens": 141
+          },
+          "report": {
+            "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+            "file_sha256": null,
+            "start_token": 579,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+            "unique_tokens": 144
+          },
+          "train": {
+            "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+            "file_sha256": null,
+            "start_token": 0,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+            "unique_tokens": 438
+          }
+        },
+        "training": {
+          "accumulation_steps": 2,
+          "corruption": {
+            "kind": "replace",
+            "mask_token_id": null,
+            "protected_ids": [],
+            "rate": 0.0,
+            "seed": 42,
+            "vocab_size": 256
+          },
+          "ema_decay_per_epoch": 0.15,
+          "ema_every": 1,
+          "epochs": 6,
+          "grad_clip": null,
+          "meta": {
+            "distance": 0.5,
+            "every": 0,
+            "scope": "mlp"
+          },
+          "objective": {
+            "alignment": "upstream_flat",
+            "anneal_fraction": 0.66,
+            "backend": "torch",
+            "kind": "mtp",
+            "predict": 3,
+            "weights": [
+              1.0,
+              0.5,
+              0.25,
+              0.125
+            ]
+          },
+          "optimizer": {
+            "embedding_lr": 0.03,
+            "head_mix_lr": 0.02,
+            "lr_multiplier": 1.0,
+            "matrix_lr": 0.03,
+            "readout_lr": 0.02,
+            "row_equilibrate": false,
+            "scalar_lr": 0.01,
+            "weight_decay": 0.0
+          },
+          "recurrence_transition_fraction": 0.3,
+          "schedule": {
+            "final_fraction": 0.0,
+            "swa_last_epochs": 2,
+            "warmdown_ratio": 0.3,
+            "warmup_ratio": 0.0,
+            "wd_end": 0.93,
+            "wd_mid": 0.1,
+            "wd_phase1_epoch": 2.0,
+            "wd_phase2_epoch": 8.0,
+            "weight_decay_schedule": false
+          }
+        },
+        "validation": {
+          "compilation": "none",
+          "decision_rule": "Diagnostic criterion: final training next-token CE must be lower than initial training CE. No FineWeb or Tiny claim.",
+          "stop_rules": [
+            "wall budget exceeded",
+            "nonfinite loss",
+            "OOM or exception"
+          ],
+          "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+          "tolerances": {
+            "atol": 1e-06,
+            "rtol": 1e-05
+          }
+        },
+        "world_size": 1
+      },
+      "protocol_sha256": "460033bd67d7e531454576ba55b5e3fc5c6792146607b6c26193e6edd6f2fef2"
+    },
+    "mtp_r05": {
+      "protocol": {
+        "budget": {
+          "max_updates": null,
+          "max_wall_seconds": 60.0
+        },
+        "byte_counts": {
+          "dtype": "torch.int64",
+          "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+          "shape": [
+            256
+          ]
+        },
+        "candidates": [
+          "live",
+          "ema",
+          "recency_average"
+        ],
+        "claim": "diagnostic",
+        "data": {
+          "batch_size": 2,
+          "document_attention": true,
+          "document_shuffle": true,
+          "format": "documents",
+          "train_tokens": 438,
+          "val_tokens": 144
+        },
+        "evaluation": {
+          "adaptation_lr": 0.001,
+          "adaptation_steps": 1,
+          "lora_rank": 8,
+          "mode": "standard",
+          "stride": 512
+        },
+        "global_tokens_per_update": 64,
+        "hardware": {
+          "amp_dtype": "torch.float32",
+          "device": "cpu",
+          "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+          "parameter_dtype": "torch.float32",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+          "threads": 1,
+          "torch": "2.15.0+cpu",
+          "world_size": 1
+        },
+        "metrics": {
+          "primary": "next_token_ce_nats_per_token",
+          "secondary": "bits_per_byte"
+        },
+        "model": {
+          "block": {
+            "attention": {
+              "dropout": 0.0,
+              "head_mixing": null,
+              "heads": 4,
+              "key_shift": null,
+              "kv_heads": null,
+              "position": {
+                "base": 10000.0,
+                "cache_dtype": "float32",
+                "rotary_fraction": 1.0,
+                "type": "RoPE"
+              },
+              "post_attention": [],
+              "qk_norm": null,
+              "type": "Attention",
+              "value_residual": null,
+              "windows": null
+            },
+            "mlp": {
+              "bias": false,
+              "hidden_ratio": 4.0,
+              "round_to": 1,
+              "type": "SquaredReLU"
+            },
+            "norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "residual": null,
+            "stochastic_depth": null,
+            "type": "Block"
+          },
+          "context_length": 16,
+          "depth": 2,
+          "final_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "initialization": {
+            "embedding_std": 1.0,
+            "kind": "tiny",
+            "readout_std": 0.001,
+            "type": "Initialization",
+            "zero_outputs": true
+          },
+          "input_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "pad_vocab_to": 64,
+          "softcap": 15.0,
+          "tie_embeddings": false,
+          "topology": {
+            "type": "Sequential"
+          },
+          "type": "GPT",
+          "vocab_size": 256,
+          "width": 32
+        },
+        "provenance": {
+          "package": {
+            "commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f",
+            "dirty": false,
+            "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+          },
+          "source_commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f"
+        },
+        "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; input corruption v1 uses isolated CPU generators keyed by configured seed/rank/epoch/step/stream",
+        "runtime": {
+          "attention_backend": "sdpa",
+          "compile": false,
+          "device": "cpu",
+          "precision": "fp32"
+        },
+        "schema_version": 1,
+        "seed": 42,
+        "selection": {
+          "fixed_candidate": "live",
+          "kind": "fixed"
+        },
+        "soup": null,
+        "splits": {
+          "calibration": {
+            "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+            "file_sha256": null,
+            "start_token": 438,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+            "unique_tokens": 141
+          },
+          "report": {
+            "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+            "file_sha256": null,
+            "start_token": 579,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+            "unique_tokens": 144
+          },
+          "train": {
+            "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+            "file_sha256": null,
+            "start_token": 0,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+            "unique_tokens": 438
+          }
+        },
+        "training": {
+          "accumulation_steps": 2,
+          "corruption": {
+            "kind": "replace",
+            "mask_token_id": null,
+            "protected_ids": [],
+            "rate": 0.05,
+            "seed": 42,
+            "vocab_size": 256
+          },
+          "ema_decay_per_epoch": 0.15,
+          "ema_every": 1,
+          "epochs": 6,
+          "grad_clip": null,
+          "meta": {
+            "distance": 0.5,
+            "every": 0,
+            "scope": "mlp"
+          },
+          "objective": {
+            "alignment": "upstream_flat",
+            "anneal_fraction": 0.66,
+            "backend": "torch",
+            "kind": "mtp",
+            "predict": 3,
+            "weights": [
+              1.0,
+              0.5,
+              0.25,
+              0.125
+            ]
+          },
+          "optimizer": {
+            "embedding_lr": 0.03,
+            "head_mix_lr": 0.02,
+            "lr_multiplier": 1.0,
+            "matrix_lr": 0.03,
+            "readout_lr": 0.02,
+            "row_equilibrate": false,
+            "scalar_lr": 0.01,
+            "weight_decay": 0.0
+          },
+          "recurrence_transition_fraction": 0.3,
+          "schedule": {
+            "final_fraction": 0.0,
+            "swa_last_epochs": 2,
+            "warmdown_ratio": 0.3,
+            "warmup_ratio": 0.0,
+            "wd_end": 0.93,
+            "wd_mid": 0.1,
+            "wd_phase1_epoch": 2.0,
+            "wd_phase2_epoch": 8.0,
+            "weight_decay_schedule": false
+          }
+        },
+        "validation": {
+          "compilation": "none",
+          "decision_rule": "Diagnostic criterion: final training next-token CE must be lower than initial training CE. No FineWeb or Tiny claim.",
+          "stop_rules": [
+            "wall budget exceeded",
+            "nonfinite loss",
+            "OOM or exception"
+          ],
+          "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+          "tolerances": {
+            "atol": 1e-06,
+            "rtol": 1e-05
+          }
+        },
+        "world_size": 1
+      },
+      "protocol_sha256": "fef859f29af1e86af48f3c2f761c0732f67beff4869a3f203e85b78b1ca664a7"
+    },
+    "mtp_r15": {
+      "protocol": {
+        "budget": {
+          "max_updates": null,
+          "max_wall_seconds": 60.0
+        },
+        "byte_counts": {
+          "dtype": "torch.int64",
+          "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+          "shape": [
+            256
+          ]
+        },
+        "candidates": [
+          "live",
+          "ema",
+          "recency_average"
+        ],
+        "claim": "diagnostic",
+        "data": {
+          "batch_size": 2,
+          "document_attention": true,
+          "document_shuffle": true,
+          "format": "documents",
+          "train_tokens": 438,
+          "val_tokens": 144
+        },
+        "evaluation": {
+          "adaptation_lr": 0.001,
+          "adaptation_steps": 1,
+          "lora_rank": 8,
+          "mode": "standard",
+          "stride": 512
+        },
+        "global_tokens_per_update": 64,
+        "hardware": {
+          "amp_dtype": "torch.float32",
+          "device": "cpu",
+          "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+          "parameter_dtype": "torch.float32",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+          "threads": 1,
+          "torch": "2.15.0+cpu",
+          "world_size": 1
+        },
+        "metrics": {
+          "primary": "next_token_ce_nats_per_token",
+          "secondary": "bits_per_byte"
+        },
+        "model": {
+          "block": {
+            "attention": {
+              "dropout": 0.0,
+              "head_mixing": null,
+              "heads": 4,
+              "key_shift": null,
+              "kv_heads": null,
+              "position": {
+                "base": 10000.0,
+                "cache_dtype": "float32",
+                "rotary_fraction": 1.0,
+                "type": "RoPE"
+              },
+              "post_attention": [],
+              "qk_norm": null,
+              "type": "Attention",
+              "value_residual": null,
+              "windows": null
+            },
+            "mlp": {
+              "bias": false,
+              "hidden_ratio": 4.0,
+              "round_to": 1,
+              "type": "SquaredReLU"
+            },
+            "norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "residual": null,
+            "stochastic_depth": null,
+            "type": "Block"
+          },
+          "context_length": 16,
+          "depth": 2,
+          "final_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "initialization": {
+            "embedding_std": 1.0,
+            "kind": "tiny",
+            "readout_std": 0.001,
+            "type": "Initialization",
+            "zero_outputs": true
+          },
+          "input_norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "pad_vocab_to": 64,
+          "softcap": 15.0,
+          "tie_embeddings": false,
+          "topology": {
+            "type": "Sequential"
+          },
+          "type": "GPT",
+          "vocab_size": 256,
+          "width": 32
+        },
+        "provenance": {
+          "package": {
+            "commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f",
+            "dirty": false,
+            "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+          },
+          "source_commit": "00e6dd9277a440d0b283dc000dff98e21a318f6f"
+        },
+        "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; input corruption v1 uses isolated CPU generators keyed by configured seed/rank/epoch/step/stream",
+        "runtime": {
+          "attention_backend": "sdpa",
+          "compile": false,
+          "device": "cpu",
+          "precision": "fp32"
+        },
+        "schema_version": 1,
+        "seed": 42,
+        "selection": {
+          "fixed_candidate": "live",
+          "kind": "fixed"
+        },
+        "soup": null,
+        "splits": {
+          "calibration": {
+            "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+            "file_sha256": null,
+            "start_token": 438,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+            "unique_tokens": 141
+          },
+          "report": {
+            "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+            "file_sha256": null,
+            "start_token": 579,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+            "unique_tokens": 144
+          },
+          "train": {
+            "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+            "corpus_id": "slowrun-authored-ascii-v1",
+            "dataset_revision": "authored-ascii-v1",
+            "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+            "file_sha256": null,
+            "start_token": 0,
+            "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+            "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+            "unique_tokens": 438
+          }
+        },
+        "training": {
+          "accumulation_steps": 2,
+          "corruption": {
+            "kind": "replace",
+            "mask_token_id": null,
+            "protected_ids": [],
+            "rate": 0.15,
+            "seed": 42,
+            "vocab_size": 256
+          },
+          "ema_decay_per_epoch": 0.15,
+          "ema_every": 1,
+          "epochs": 6,
+          "grad_clip": null,
+          "meta": {
+            "distance": 0.5,
+            "every": 0,
+            "scope": "mlp"
+          },
+          "objective": {
+            "alignment": "upstream_flat",
+            "anneal_fraction": 0.66,
+            "backend": "torch",
+            "kind": "mtp",
+            "predict": 3,
+            "weights": [
+              1.0,
+              0.5,
+              0.25,
+              0.125
+            ]
+          },
+          "optimizer": {
+            "embedding_lr": 0.03,
+            "head_mix_lr": 0.02,
+            "lr_multiplier": 1.0,
+            "matrix_lr": 0.03,
+            "readout_lr": 0.02,
+            "row_equilibrate": false,
+            "scalar_lr": 0.01,
+            "weight_decay": 0.0
+          },
+          "recurrence_transition_fraction": 0.3,
+          "schedule": {
+            "final_fraction": 0.0,
+            "swa_last_epochs": 2,
+            "warmdown_ratio": 0.3,
+            "warmup_ratio": 0.0,
+            "wd_end": 0.93,
+            "wd_mid": 0.1,
+            "wd_phase1_epoch": 2.0,
+            "wd_phase2_epoch": 8.0,
+            "weight_decay_schedule": false
+          }
+        },
+        "validation": {
+          "compilation": "none",
+          "decision_rule": "Diagnostic criterion: final training next-token CE must be lower than initial training CE. No FineWeb or Tiny claim.",
+          "stop_rules": [
+            "wall budget exceeded",
+            "nonfinite loss",
+            "OOM or exception"
+          ],
+          "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+          "tolerances": {
+            "atol": 1e-06,
+            "rtol": 1e-05
+          }
+        },
+        "world_size": 1
+      },
+      "protocol_sha256": "15998b5d268238c76ffd543169b75795af425038a5dfaa23a58b2b8ef1461abf"
+    }
+  }
+}
