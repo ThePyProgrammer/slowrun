@@ -1,0 +1,95 @@
+{
+  "validated_revision": "3346a666e47fa53da135f89d2ec2e6ce959dd5c5",
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m unittest discover -s tests -v",
+    "passed": 72,
+    "seconds": 34.957
+  },
+  "dry_run_no_training": true,
+  "numeric_replay_identical": true,
+  "runs": {
+    "baseline": {
+      "local_directory": "runs/issue_002_baseline_3346a66/run",
+      "protocol_sha256": "d0c5a67193d4ca0b05fe8eabf12119c5fef7adcd59a1e81760b9b782fc91f9eb",
+      "status": "complete",
+      "initial_training_ce": {
+        "val_loss": 5.546032334407816,
+        "val_bpb": 8.00123334546,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "final_training_ce": {
+        "val_loss": 0.30433508244956414,
+        "val_bpb": 0.43906271421852,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "report_metrics": {
+        "val_loss": 0.5017127758119164,
+        "val_bpb": 0.7238185336144881,
+        "evaluated_tokens": 123,
+        "evaluated_bytes": 123
+      },
+      "selected_candidate": "live",
+      "planned_updates": 36,
+      "applied_updates": 36,
+      "input_token_presentations": 2304,
+      "valid_training_targets": 2210,
+      "timings": {
+        "preflight_seconds": 0.5254043000750244,
+        "setup_seconds": 1.0384593000635505,
+        "initial_diagnostic_seconds": 0.020637300331145525,
+        "fit_seconds": 0.44432799983769655,
+        "selection_scoring_and_checkpoint_seconds": 0.03928899997845292,
+        "updates_including_lazy_compile_seconds": 0.4017941993661225,
+        "first_update_seconds": 0.013975599780678749,
+        "wall_through_scoring_seconds": 2.068173000123352
+      },
+      "artifacts_sha256": "76626a5b164dee887541ff6d8474b9a2d7e75f0bdcc8c535297cd078d7d22d05",
+      "live_checkpoint_sha256": "592c3be825022b1c0e2055f1afff3e046290ccaea4454c347457055bac03a22f",
+      "unique_training_tokens": 438
+    },
+    "replay": {
+      "local_directory": "runs/issue_002_replay_3346a66/run",
+      "protocol_sha256": "d0c5a67193d4ca0b05fe8eabf12119c5fef7adcd59a1e81760b9b782fc91f9eb",
+      "status": "complete",
+      "initial_training_ce": {
+        "val_loss": 5.546032334407816,
+        "val_bpb": 8.00123334546,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "final_training_ce": {
+        "val_loss": 0.30433508244956414,
+        "val_bpb": 0.43906271421852,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "report_metrics": {
+        "val_loss": 0.5017127758119164,
+        "val_bpb": 0.7238185336144881,
+        "evaluated_tokens": 123,
+        "evaluated_bytes": 123
+      },
+      "selected_candidate": "live",
+      "planned_updates": 36,
+      "applied_updates": 36,
+      "input_token_presentations": 2304,
+      "valid_training_targets": 2210,
+      "timings": {
+        "preflight_seconds": 0.527617400046438,
+        "setup_seconds": 0.9401656002737582,
+        "initial_diagnostic_seconds": 0.011368600185960531,
+        "fit_seconds": 0.32018750021234155,
+        "selection_scoring_and_checkpoint_seconds": 0.03366360021755099,
+        "updates_including_lazy_compile_seconds": 0.28533959947526455,
+        "first_update_seconds": 0.010024600196629763,
+        "wall_through_scoring_seconds": 1.8330471999943256
+      },
+      "artifacts_sha256": "deb07066b4930c3727dffe55763a22d0d4b4e8d240509a26fef02ad5d48fdda7",
+      "live_checkpoint_sha256": "592c3be825022b1c0e2055f1afff3e046290ccaea4454c347457055bac03a22f",
+      "unique_training_tokens": 438
+    }
+  },
+  "artifact_availability": "Checkpoints and full run records are local-only in the listed ignored runs directories; this summary is committed."
+}
