@@ -70,7 +70,7 @@ class FitResult:
 
 
 class Trainer:
-    def __init__(self, model, training=None, runtime=None, *, optimizer=None, soup=None):
+    def __init__(self, model, training=None, runtime=None, *, optimizer=None, soup=None, batch_observer=None):
         self.model = model
         self.training = (training or TrainingSpec()).validate()
         self.runtime = runtime or RuntimeSpec()
@@ -83,6 +83,9 @@ class Trainer:
         self.runner = torch.compile(model) if self.runtime.compile else model
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.device.type == "cuda" and self.dtype == torch.float16)
         self.soup, self.ema, self.swa = soup, None, []
+        # Optional accounting hook: called for each actual objective invocation,
+        # including support/query parts. Observers must not mutate their inputs.
+        self.batch_observer = batch_observer
 
     def step(self, batches, *, step=0, total_steps=1, steps_per_epoch=1):
         batches = [normalise_batch(batch) for batch in batches]
@@ -109,6 +112,8 @@ class Trainer:
                 count = loss_tokens(batch)
                 if not count:
                     continue
+                if self.batch_observer is not None:
+                    self.batch_observer(batch, objective, passes)
                 kwargs = {key: value for key, value in batch.items() if key not in ("tokens", "targets")}
                 with amp_context(self.device, self.dtype):
                     loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes, **kwargs)
