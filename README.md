@@ -80,6 +80,16 @@ GPU validation, and a checklist for recording reproducible runs.
 
 ## Run examples
 
+For frozen experiment plans and reusable recording, see the
+**[reproducible studies guide](docs/reproducible_studies.md)**. The offline CLI
+creates a versioned protocol without training; `--run` explicitly starts its
+short authored-text CPU diagnostic:
+
+```sh
+python -m slowrun.studies --output runs/baseline_plan
+python -m slowrun.studies --output runs/baseline_diagnostic --run
+```
+
 For a Jupyter/Colab workflow that installs and imports the public package, use
 the **[composable Tiny Track notebook](notebooks/tiny_track_composable.ipynb)**.
 It includes a synthetic smoke run, FineWeb study presets, a memory/time probe,
