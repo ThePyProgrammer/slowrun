@@ -105,12 +105,16 @@ class StudyProtocol:
                max_wall_seconds=60.0, max_updates=None, candidates=("live",),
                selection="fixed", fixed_candidate="live", soup=None,
                decision_rule="Report the fixed diagnostic; no benchmark gain claim.",
-               tolerances=None):
+               tolerances=None, curve_every_epochs=0):
         data.validate(vocab_size=model.vocab_size, context_length=model.context_length)
         for transform in data.transform_specs:
             if (byte_counts.ndim != 1 or byte_counts.numel() != model.vocab_size
                     or torch.any(byte_counts[list(transform.reserved_ids)] != 0)):
                 raise ValueError("Document-transform marker/padding IDs must have zero tokenizer byte counts")
+        if training.objective.mir is not None:
+            mir = training.objective.mir.validate(model_vocab_size=model.vocab_size)
+            if byte_counts.ndim != 1 or byte_counts.numel() != model.vocab_size or byte_counts[mir.mask_token_id] != 0:
+                raise ValueError("MIR mask token must have zero tokenizer byte count")
         splits = {name: dataset.identity() for name, dataset in datasets.items()}
         payload = dict(schema_version=1, claim=claim, seed=seed,
             provenance=dict(package=code_identity(repository), source_commit=source_commit),
@@ -122,6 +126,7 @@ class StudyProtocol:
             candidates=list(candidates), selection=dict(kind=selection, fixed_candidate=fixed_candidate), soup=soup,
             metrics=dict(primary="next_token_ce_nats_per_token", secondary="bits_per_byte"),
             validation=dict(tolerances=tolerances or dict(rtol=1e-5, atol=1e-6), decision_rule=decision_rule,
+                curve_every_epochs=curve_every_epochs,
                 stop_rules=["wall budget exceeded", "nonfinite loss", "OOM or exception"],
                 timer="wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
                 compilation="none" if not runtime.compile else "not isolated; included in first update and setup"),
@@ -132,6 +137,8 @@ class StudyProtocol:
             payload["rng_policy"] += "; R2L v1 CPU SHA256(seed, epoch, original doc ID), shared across ranks; zero/eval bypass"
         if data.fim is not None:
             payload["rng_policy"] += "; FIM v1 CPU SHA256(seed, epoch, original doc ID, fragment ID), shared across ranks; zero/eval bypass"
+        if training.objective.mir is not None:
+            payload["rng_policy"] += "; MIR v1 isolated CPU per-row rate/mask streams keyed by seed/rank/epoch/step/microbatch; lambda0 skips noise"
         return cls.from_dict(payload)
 
     @classmethod
@@ -166,6 +173,10 @@ class StudyProtocol:
         data.validate(vocab_size=model.vocab_size, context_length=model.context_length)
         if data.active_transform is not None:
             validate_transform_training(data.active_transform, training)
+        if training.objective.mir is not None:
+            training.objective.mir.validate(model_vocab_size=model.vocab_size)
+            if runtime.precision != "fp32":
+                raise ValueError("MIR studies require explicit FP32 precision")
         if data.format != "documents" or data.batch_size < 1:
             raise ValueError("Recorded studies currently require document-format finite batches")
         if runtime.device == "auto" or runtime.precision == "auto":
@@ -184,6 +195,11 @@ class StudyProtocol:
         if not {"train", "report"} <= p["splits"].keys() or set(p["splits"]) - {"train", "calibration", "report"}:
             raise ValueError("Declare train/report and optional independent calibration splits")
         splits = list(p["splits"].values())
+        interval = p["validation"].get("curve_every_epochs", 0)
+        if type(interval) is not int or interval < 0:
+            raise ValueError("curve_every_epochs must be a nonnegative integer")
+        if interval and "calibration" not in p["splits"]:
+            raise ValueError("Learning curves require independent calibration data, never report data")
         for split in splits:
             if not split["corpus_id"] or not split["dataset_revision"]:
                 raise ValueError("Split corpus identity and revision are required")

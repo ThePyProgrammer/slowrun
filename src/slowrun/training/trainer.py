@@ -20,6 +20,7 @@ from .averaging import ParameterEMA, parameter_snapshot
 from .config import TrainingSpec
 from .corruption import InputCorruption
 from .meta import temporary_adaptation
+from .mir import MaskedInputRegularization
 from .objectives import build_objective
 from .parameter_groups import build_optimizer
 from .schedules import learning_rate_multiplier, muon_momentum
@@ -82,6 +83,10 @@ class Trainer:
                            if self.training.corruption is not None else None)
         self.runtime = runtime or RuntimeSpec()
         self.device, self.dtype = resolve_device(self.runtime)
+        if self.training.objective.mir is not None:
+            self.training.objective.mir.validate(model_vocab_size=model.spec.vocab_size)
+            if self.dtype != torch.float32 or any(p.is_floating_point() and p.dtype != torch.float32 for p in model.parameters()):
+                raise ValueError("MIR's initial contract requires FP32 parameters and runtime precision")
         self.model.to(self.device)
         self.optimizer = optimizer or build_optimizer(model, self.training.optimizer)
         for group in self.optimizer.param_groups:
@@ -123,18 +128,27 @@ class Trainer:
         self.optimizer.zero_grad(set_to_none=True)
         self.model.train()
         loss_sum = 0.0
+        mir_calls = []
+        if isinstance(objective, MaskedInputRegularization):
+            epoch = step // steps_per_epoch+1 if epoch is None else epoch
 
         def backward(parts):
             nonlocal loss_sum
-            for batch in parts:
+            for stream, batch in enumerate(parts):
                 count = loss_tokens(batch)
                 if not count:
                     continue
-                if self.batch_observer is not None:
+                if self.batch_observer is not None and not isinstance(objective, MaskedInputRegularization):
                     self.batch_observer(batch, objective, passes)
                 kwargs = {key: value for key, value in batch.items() if key not in ("tokens", "targets")}
                 with amp_context(self.device, self.dtype):
-                    loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes, **kwargs)
+                    if isinstance(objective, MaskedInputRegularization):
+                        identity = dict(rank=self.corruption_rank, epoch=epoch, step=step, stream=stream)
+                        loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes,
+                                         identity=identity, branch_observer=self.batch_observer, **kwargs)
+                        mir_calls.append(dict(stream=stream, valid_targets=count, identity=identity, **objective.last_metrics))
+                    else:
+                        loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes, **kwargs)
                 fraction = count / total_tokens
                 self.scaler.scale(loss * fraction).backward()
                 loss_sum += float(loss.detach()) * fraction
@@ -173,11 +187,20 @@ class Trainer:
                 self.soup.update(step + 1)
         elif self.soup is not None:
             raise RuntimeError("A skipped optimizer update invalidates the frozen soup trajectory")
+        if mir_calls:
+            weighted = lambda key: sum(call[key]*call["valid_targets"]/total_tokens for call in mir_calls)
+            corruption_record["mir"] = dict(weight=self.training.objective.mir.weight,
+                clean_ce=weighted("clean_ce"), masked_ce=weighted("masked_ce"),
+                weighted_masked_ce=weighted("weighted_masked_ce"), total_loss=loss_sum,
+                clean_target_predictions=total_tokens, masked_target_predictions=total_tokens,
+                **{key: sum(call[key] for call in mir_calls) for key in ("eligible_tokens", "selected_tokens",
+                    "changed_tokens", "preparation_seconds", "clean_forward_loss_seconds", "masked_forward_loss_seconds",
+                    "clean_forward_calls", "masked_forward_calls")}, calls=mir_calls)
         return dict(step=step + 1, loss=loss_sum, tokens=total_tokens, passes=passes,
                     lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated,
                     **corruption_record)
 
-    def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None):
+    def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None, epoch_observer=None):
         from slowrun.experiment import validate_transform_training
         if getattr(data, "transform_spec", None) is not None:
             validate_transform_training(data.transform_spec, self.training)
@@ -225,6 +248,8 @@ class Trainer:
                            validation() if callable(validation) else iter(validation))
                 metrics = evaluate_model(self.model, batches, byte_counts, device=self.device, dtype=self.dtype)
                 result.validation.append(dict(epoch=epoch, **metrics))
+            if epoch_observer is not None:
+                epoch_observer(epoch, result)
             if result.steps >= target:
                 break
         return result

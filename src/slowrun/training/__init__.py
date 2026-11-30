@@ -13,10 +13,11 @@ from .losses import shared_mtp_loss
 from .meta import split_episode, temporary_adaptation
 from .optim import MuonAdamW
 from .config import (
-    CorruptionSpec, MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
+    CorruptionSpec, MIRSpec, MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
 )
 from .corruption import CorruptionResult, InputCorruption, corruption_seed
 from .objectives import CrossEntropy, SharedHeadMTP, build_objective
+from .mir import MaskedBatch, MaskedInputRegularization
 from .parameter_groups import build_optimizer
 from .trainer import FitResult, Trainer
 
@@ -27,4 +28,5 @@ __all__ = [
     "FitResult", "MetaGradientSpec", "ObjectiveSpec", "OptimizerSpec",
     "ScheduleSpec", "Trainer", "TrainingSpec",
     "CorruptionSpec", "CorruptionResult", "InputCorruption", "corruption_seed",
+    "MIRSpec", "MaskedBatch", "MaskedInputRegularization",
 ]

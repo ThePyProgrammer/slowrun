@@ -433,6 +433,63 @@ CPU authored-text readiness diagnostic. Use fresh paths. Positive FIM changes
 packing, marker overhead and update counts; #18 needs matched controls before
 claiming a FineWeb/Tiny improvement. See the [frozen contract](validation/fim_protocol.md).
 
+### Optional masked-input regularization
+
+```python
+from dataclasses import replace
+from slowrun.training import MIRSpec, ObjectiveSpec
+
+# Byte tokenizer example with an explicitly registered special mask ID256.
+# The model's logical vocabulary is257 and the mask has zero byte count.
+training = replace(training, objective=ObjectiveSpec(mir=MIRSpec(
+    vocab_size=257, mask_token_id=256, protected_ids=(256,),
+    weight=0.4, min_rate=0.0, max_rate=0.5, seed=42)))
+```
+
+Masked-input regularization (MIR) optimizes the **unnormalized sum**
+`clean_CE + weight * masked_CE`. Both causal forwards predict the original clean
+targets with identical positions, document masks and valid-target normalization;
+there is one optimizer update. This is distinct from single-pass input corruption
+and from multi-token prediction. `objective.mir=None` is the default. Weight zero
+delegates directly to ordinary CE with one forward and no rate/mask RNG.
+
+One CPU FP32 rate is sampled per input row from the configured uniform interval.
+Independent Bernoulli masks use the existing corruption policy, with its protected
+IDs, ignored-target, loss-mask and negative-document exclusions. Inputs clone;
+labels and metadata stay unchanged. Separate stateless rate/mask streams use
+seed/rank/epoch/step/microbatch identities, independent of model RNG and validation.
+Fixed bounds skip rate sampling. Two sequential forwards use normal independent
+dropout/stochastic-depth draws; no shared-dropout or RNG-reset policy is implied.
+
+`MaskedInputRegularization.mask_batch` exposes the prepared batch/rates for a
+handwritten loop; the objective accepts an explicit identity. Trainer supplies
+that identity and notifies its observer for each actual branch. Logs include
+raw branch CE, the weighted contribution/total, rates/seeds, realized masking,
+forward-call/target counts and branch forward+loss timing. Both forward graphs
+remain until backward, so memory and compute costs can increase. Whole-step
+timing also includes backward/update; branch timers do not.
+
+This first contract requires Torch CE, FP32 parameters/precision, an existing
+protected logical-vocabulary mask token, and no meta-gradient, separate one-pass
+corruption, FIM or R2L policy. MTP/FP8/autocast combinations fail explicitly.
+CUDA/compiled FP32 behavior is unverified. The library never silently registers
+tokens or resizes a trained checkpoint. Checkpoint metadata preserves the training
+config; weights alone do not resume epoch/step/RNG state. `InputCorruption.apply`
+also accepts a validated per-row rate tensor override used by MIR.
+
+```sh
+python examples/mir_study.py --output runs/mir_plan
+python examples/mir_study.py --output runs/mir_cpu --run mir
+```
+
+The example freezes CE, lambda-zero MIR, positive MIR and a double-epoch CE
+control before any selected run. Clean train/calibration curves are sampled
+initially and each epoch; final reporting data remains separate and selection
+is fixed live. The double-epoch control matches forward-call count, not elapsed
+time or identical optimizer work. A frozen equal-wall-time campaign design
+requires #3/#18 pilot timing before longer comparisons. The small CPU diagnostic
+does not establish a gain per minute. [Frozen contract](validation/mir_protocol.md).
+
 ## Document-aware data and evaluation
 
 `build_batches(data, model_spec, DataSpec(...))` adapts tensor caches to the

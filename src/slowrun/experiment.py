@@ -80,6 +80,8 @@ class FIMSpec:
 def validate_transform_training(spec, training):
     """Common explicit training contract for opt-in document-transform loaders."""
     objective = training.objective
+    if objective.mir is not None:
+        raise ValueError("MIR cannot combine with document transforms in the initial contract")
     if objective.backend != "torch" or (objective.kind == "mtp" and objective.alignment != "document"):
         raise ValueError("Document transforms require Torch and document-aligned MTP")
     if training.corruption is not None and not set((*spec.reserved_ids, *spec.protected_ids)) <= set(training.corruption.protected_ids):

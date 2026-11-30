@@ -43,6 +43,35 @@ class CorruptionSpec:
 
 
 @dataclass(frozen=True)
+class MIRSpec:
+    """Clean CE plus weight * masked-context CE; explicitly registered mask ID."""
+
+    vocab_size: int
+    mask_token_id: int
+    protected_ids: tuple[int, ...]
+    weight: float = 0.4
+    min_rate: float = 0.0
+    max_rate: float = 0.5
+    seed: int = 42
+
+    def __post_init__(self):
+        object.__setattr__(self, "protected_ids", tuple(self.protected_ids))
+
+    def masking_spec(self):
+        return CorruptionSpec(self.vocab_size, self.protected_ids, rate=1, kind="mask",
+                              mask_token_id=self.mask_token_id, seed=self.seed)
+
+    def validate(self, *, model_vocab_size=None):
+        self.masking_spec().validate(model_vocab_size=model_vocab_size)
+        if type(self.weight) not in (int, float) or not math.isfinite(self.weight) or self.weight < 0:
+            raise ValueError("MIR weight must be finite and nonnegative")
+        if (any(type(p) not in (int, float) or not math.isfinite(p) for p in (self.min_rate, self.max_rate))
+                or not 0 <= self.min_rate <= self.max_rate <= 1):
+            raise ValueError("MIR rates require finite 0 <= min_rate <= max_rate <= 1")
+        return self
+
+
+@dataclass(frozen=True)
 class OptimizerSpec:
     matrix_lr: float = 0.04
     embedding_lr: float = 0.15
@@ -63,6 +92,11 @@ class ObjectiveSpec:
     alignment: str = "upstream_flat"
     anneal_fraction: float = 0.66
     backend: str = "torch"
+    mir: MIRSpec | None = None
+
+    def __post_init__(self):
+        if isinstance(self.mir, dict):
+            object.__setattr__(self, "mir", MIRSpec(**self.mir))
 
 
 @dataclass(frozen=True)
@@ -100,6 +134,14 @@ class TrainingSpec:
     corruption: CorruptionSpec | None = None
 
     def validate(self):
+        if self.objective.mir is not None:
+            if not isinstance(self.objective.mir, MIRSpec):
+                raise ValueError("objective.mir must be an MIRSpec or None")
+            self.objective.mir.validate()
+            if self.objective.kind != "ce" or self.objective.backend != "torch":
+                raise ValueError("MIR supports only the Torch CE objective")
+            if self.corruption is not None or self.meta.every:
+                raise ValueError("MIR cannot combine with single-pass corruption or meta-gradient training")
         if self.corruption is not None:
             if not isinstance(self.corruption, CorruptionSpec):
                 raise ValueError("corruption must be a CorruptionSpec or None")
