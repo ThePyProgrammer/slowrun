@@ -18,6 +18,13 @@ https://github.com/qlabs-eng/slowrun/blob/bd719090f61d88659bc21e9d7b2e69f781231e
 The Q Labs MIT notice below covers these adaptations. This implementation does
 not implement the full pseudo-head expansion from the IHA paper.
 
+DecoderBlock's optional stochastic-depth update masking adapts Block in the same
+pinned train.py (bd719090f61d88659bc21e9d7b2e69f781231e75): linear depth rates,
+one scalar keep decision per invocation, compute-then-mask, no survival rescaling.
+Embedding/anchor mixing remains outside the masked delta, matching the source's
+external mixing boundary. Recurrence redraws on each invocation in this library.
+The Q Labs MIT notice below also covers this adaptation.
+
 MIT License
 
 Copyright (c) 2025 Q Labs

@@ -173,6 +173,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
         model = build_gpt(model_spec, backend=runtime.attention_backend)
         soup = TrajectorySoup(p["soup"], model) if p["soup"] is not None else None
         trainer = _RecordedTrainer(model, training, runtime, soup=soup, directory=directory, budget=budget)
+        report["resolved_model"] = model.describe()
         train_data = datasets["train"].batches(model_spec, data, training=True)
         per_epoch = math.ceil(train_data.num_batches / training.accumulation_steps)
         planned = per_epoch * training.epochs

@@ -114,11 +114,19 @@ class EmbeddingMix:
 
 
 @dataclass(frozen=True)
+class StochasticDepth:
+    """Scalar compute-then-mask block updates; no survival rescaling."""
+
+    max_rate: float = 0.05
+
+
+@dataclass(frozen=True)
 class Block:
     attention: Attention = field(default_factory=Attention)
     mlp: Any = field(default_factory=SquaredReLU)
     norm: Any = field(default_factory=RMSNorm)
     residual: EmbeddingMix | None = None
+    stochastic_depth: StochasticDepth | None = None
 
 
 @dataclass(frozen=True)
@@ -183,7 +191,8 @@ class GPT:
 
 _TYPES = {cls.__name__: cls for cls in (
     RMSNorm, LayerNorm, RoPE, SquaredReLU, SwiGLU, HeadGate, LearnableXSA,
-    ValueResidual, KeyShift, WindowPattern, HeadMixing, Attention, EmbeddingMix, Block,
+    ValueResidual, KeyShift, WindowPattern, HeadMixing, Attention, EmbeddingMix,
+    StochasticDepth, Block,
     Sequential, UNet, Recurrent, Initialization, GPT,
 )}
 
