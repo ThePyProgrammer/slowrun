@@ -1,0 +1,93 @@
+{
+  "validated_revision": "31103e2ff03271663380cfbf8530a124a99dbee1",
+  "source_commit": "bd719090f61d88659bc21e9d7b2e69f781231e75",
+  "tests": {
+    "passed": 82,
+    "seconds": 33.217
+  },
+  "identity_initial_training_metrics_equal": true,
+  "trained_first_query_mix_distance_from_identity": 0.6953335404396057,
+  "dry_run_no_training": true,
+  "benchmark_gain_claim": false,
+  "runs": {
+    "baseline": {
+      "local_directory": "runs/issue_004_31103e2/baseline/run",
+      "artifacts_sha256": "5b561714b51a6026a7a64efa81ec81ff7b165df43516c51e5f53f01ef1e17ea1",
+      "live_checkpoint_sha256": "7f3bf06ad8eee1f5f36d9043c43cb8862bb6d4cf48fc86270ddc4178ffde5539",
+      "protocol_sha256": "3f616276c0d5ccf86e63c9c564ecc814ea5d7bf7895112ba3c411ab15c131f1b",
+      "status": "complete",
+      "initial_training_ce": {
+        "val_loss": 5.546032334407816,
+        "val_bpb": 8.00123334546,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "final_training_ce": {
+        "val_loss": 0.30433508244956414,
+        "val_bpb": 0.43906271421852,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "report_metrics": {
+        "val_loss": 0.5017127758119164,
+        "val_bpb": 0.7238185336144881,
+        "evaluated_tokens": 123,
+        "evaluated_bytes": 123
+      },
+      "planned_updates": 36,
+      "applied_updates": 36,
+      "input_token_presentations": 2304,
+      "valid_training_targets": 2210,
+      "timings": {
+        "preflight_seconds": 0.5620728000067174,
+        "setup_seconds": 1.0002789995633066,
+        "initial_diagnostic_seconds": 0.011598099954426289,
+        "fit_seconds": 0.43646589992567897,
+        "selection_scoring_and_checkpoint_seconds": 0.04970660014078021,
+        "updates_including_lazy_compile_seconds": 0.39484520023688674,
+        "first_update_seconds": 0.008984799962490797,
+        "wall_through_scoring_seconds": 2.0601863996125758
+      }
+    },
+    "iha": {
+      "local_directory": "runs/issue_004_31103e2/iha/run",
+      "artifacts_sha256": "066fc4f666d692040d656e3512d889ebd1ee270a6c05ab80ef36c711d9b411cc",
+      "live_checkpoint_sha256": "9c4b9f8f03b40d386f655fe84df79a06b265cbc687277cfc58351798d06c2d34",
+      "protocol_sha256": "26db3ed0c869f903b39614421b7c81b738b50295206f9a04ae384dc742f255c5",
+      "status": "complete",
+      "initial_training_ce": {
+        "val_loss": 5.546032334407816,
+        "val_bpb": 8.00123334546,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "final_training_ce": {
+        "val_loss": 0.28601220629725677,
+        "val_bpb": 0.4126283916587635,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "report_metrics": {
+        "val_loss": 0.49224029323919033,
+        "val_bpb": 0.710152629981909,
+        "evaluated_tokens": 123,
+        "evaluated_bytes": 123
+      },
+      "planned_updates": 36,
+      "applied_updates": 36,
+      "input_token_presentations": 2304,
+      "valid_training_targets": 2210,
+      "timings": {
+        "preflight_seconds": 0.4865810996852815,
+        "setup_seconds": 0.9536977000534534,
+        "initial_diagnostic_seconds": 0.011963199824094772,
+        "fit_seconds": 0.3110640998929739,
+        "selection_scoring_and_checkpoint_seconds": 0.04198310011997819,
+        "updates_including_lazy_compile_seconds": 0.2755285003222525,
+        "first_update_seconds": 0.01120069995522499,
+        "wall_through_scoring_seconds": 1.8053370998241007
+      }
+    }
+  },
+  "artifact_availability": "Full configs, histories and checkpoints are local-only under the listed ignored runs directories."
+}

@@ -17,7 +17,7 @@ and exclusions. Dependencies gate acceptance and live validation; independent
 design and offline implementation can start earlier.
 
 <!-- issue-index-start -->
-Parent roadmap: [#1](https://github.com/ThePyProgrammer/slowrun/issues/1). All implementation and study issues are open.
+Parent roadmap: [#1](https://github.com/ThePyProgrammer/slowrun/issues/1). Use the linked GitHub records for current completion and merge status.
 
 | Issue | Stage | Acceptance dependencies |
 | --- | --- | --- |

@@ -77,13 +77,14 @@ and initialization. A source baseline is therefore more than an activation flag.
 | Value injection | `ValueResidual` projects the original normalized embedding into KV space and applies a learned gate |
 | Key transform | `KeyShift(start_fraction=0.5)` shifts the last head coordinates by one token, resetting at document boundaries |
 | Attention output | An ordered tuple of `LearnableXSA` and `HeadGate` operations |
+| Head mixing | Optional `HeadMixing(mix_values=True)` fuses learned Q/K/V head mixing into projection weights |
 | Windows | `WindowPattern` repeats S/L choices, with an optional full-context final layer |
 | Residual mixing | `EmbeddingMix` learns residual and original-embedding coefficients before each block |
 | Topology | `Sequential`, `UNet(pairs=...)`, or `Recurrent(body, passes=..., backprop_passes=...)` |
 | Readout | Explicit vocabulary padding, optional tied embeddings, and optional logit softcap |
 | Initialization | `Initialization(kind="tiny", zero_outputs=True)` or constructor defaults with `kind="pytorch"` |
 
-Attention runs in this order: Q/K/V projection; value injection; positional
+Attention runs in this order: Q/K/V projection (with optional head mixing); value injection; positional
 transforms; Q/K normalization; key shifting; attention; the configured output
 operations; output projection and residual dropout. The output-operation order
 is visible in `model.describe()`. Disabling a component omits its parameters.
@@ -95,6 +96,41 @@ of zero-based layer indices. `"long"` follows the declared window pattern.
 `KeyShift` preserves the source's explicit coordinate slice; its source comment
 about stationary coordinates should not be confused with the actual split-half
 RoPE pairing.
+
+### Lightweight IHA head mixing
+
+Enable the projection-mixing variant with an ordinary spec replacement:
+
+```python
+attention = replace(spec.block.attention, head_mixing=S.HeadMixing())
+variant = replace(spec, block=replace(spec.block, attention=attention))
+```
+
+This ports the small [Slowrun IHA implementation](https://github.com/qlabs-eng/slowrun/blob/bd719090f61d88659bc21e9d7b2e69f781231e75/train.py).
+It does not implement the paper's full pseudo-head expansion. Query heads use an
+`H x H` matrix; key/value heads use `K x K` matrices, where `K` is the KV-head
+count. Identity initialization preserves initial predictions. Set
+`HeadMixing(mix_values=False)` for Q/K mixing without a value-mixing parameter.
+The default `head_mixing=None` adds no parameters or state entries and preserves
+the original initialization RNG stream.
+
+Mixing happens before value residuals, RoPE, normalization and key shifts. Its
+dedicated `head_mix` role uses AdamW with betas `(0.8, 0.95)`, zero decay and
+`OptimizerSpec(head_mix_lr=0.02)`. As in the source, this LR is independent of
+`lr_multiplier`; the training LR schedule still applies. Frozen recipes remain
+unchanged, and `model.describe()` exposes the explicit choice.
+
+The initial fused path accepts ordinary bias-free linear projections. It rejects
+adapters, overridden projection forwards and projection hooks instead of silently
+bypassing their computation. MLP/readout adapters are separate choices. Only
+portable CPU numerical behavior is validated; GPU/backend timing and a Tiny
+Track improvement need their own experiments.
+
+`python examples/iha_study.py --output runs/iha_plan` freezes an isolated
+authored-text candidate using the [study workflow](reproducible_studies.md).
+Add `--run` to execute its short CPU learning diagnostic. It changes only the
+head-mixing spec; it is not a measured FineWeb improvement or the paired Tiny
+campaign owned by issue #18.
 
 ## Change a single component
 

@@ -11,6 +11,7 @@ from .rotary import apply_rotary
 from .normalization import RMSNorm
 from .mlp import SquaredReLU, SwiGLU
 from .position import RotaryEmbedding
+from .head_mixing import HeadMixing
 
 __all__ = ["apply_rotary", "flash_attn_func", "rms_norm", "RMSNorm",
-           "RotaryEmbedding", "SquaredReLU", "SwiGLU"]
+           "RotaryEmbedding", "SquaredReLU", "SwiGLU", "HeadMixing"]

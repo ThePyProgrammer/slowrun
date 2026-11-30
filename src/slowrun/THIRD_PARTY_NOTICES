@@ -10,6 +10,14 @@ backends/_tiny_fp8_kernels.py is an unmodified copy of tiny/cuda_kernels.py at
 upstream commit ee822184ef48d5dc7390f717fe61ae4df32f0526. The attribution below
 applies to these resources and adaptations as well as the portable reference.
 
+The optional nn/head_mixing.py component and its identity initialization and
+dedicated optimizer policy adapt the lightweight IHA projection-mixing variant
+in qlabs-eng/slowrun train.py at commit
+bd719090f61d88659bc21e9d7b2e69f781231e75:
+https://github.com/qlabs-eng/slowrun/blob/bd719090f61d88659bc21e9d7b2e69f781231e75/train.py
+The Q Labs MIT notice below covers these adaptations. This implementation does
+not implement the full pseudo-head expansion from the IHA paper.
+
 MIT License
 
 Copyright (c) 2025 Q Labs

@@ -8,6 +8,7 @@ from slowrun.models.parameters import RoleLinear
 from slowrun.models.validation import selected, window_size
 
 from .mlp import build_mlp
+from .head_mixing import HeadMixing
 from .modifiers import HeadGate, LearnableXSA, ValueResidual, shift_keys
 from .normalization import build_norm
 from .position import RotaryEmbedding
@@ -26,6 +27,8 @@ class Attention(nn.Module):
         self.c_k = RoleLinear(width, self.kv_heads * self.head_dim)
         self.c_v = RoleLinear(width, self.kv_heads * self.head_dim)
         self.c_proj = RoleLinear(width, width, role="output_projection")
+        self.head_mixing = (HeadMixing(self.heads, self.kv_heads, mix_values=spec.head_mixing.mix_values)
+                            if spec.head_mixing is not None else None)
         self.q_norm = build_norm(spec.qk_norm, self.head_dim)
         self.k_norm = build_norm(spec.qk_norm, self.head_dim)
         self.position = RotaryEmbedding(self.head_dim, context_length, spec.position) if spec.position else None
@@ -45,9 +48,13 @@ class Attention(nn.Module):
 
     def forward(self, x, anchor, positions, document_ids=None):
         b, t, _ = x.shape
-        q = self.c_q(x).view(b, t, self.heads, self.head_dim)
-        k = self.c_k(x).view(b, t, self.kv_heads, self.head_dim)
-        v = self.c_v(x).view(b, t, self.kv_heads, self.head_dim)
+        if self.head_mixing is None:
+            q, k, v = self.c_q(x), self.c_k(x), self.c_v(x)
+        else:
+            q, k, v = self.head_mixing(x, self.c_q, self.c_k, self.c_v)
+        q = q.view(b, t, self.heads, self.head_dim)
+        k = k.view(b, t, self.kv_heads, self.head_dim)
+        v = v.view(b, t, self.kv_heads, self.head_dim)
         if self.value_residual is not None:
             v = self.value_residual(v, x, anchor)
         if self.position is not None:
