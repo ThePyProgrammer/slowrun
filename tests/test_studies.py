@@ -54,6 +54,10 @@ def fixture(*, training=None, candidates=("live",), selection="fixed", soup=None
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_package_provenance_cannot_be_taken_from_another_checkout(self):
+        with tempfile.TemporaryDirectory() as temporary, self.assertRaisesRegex(ValueError, "running package must come from"):
+            code_identity(temporary)
+
     def test_round_trip_and_immutable_snapshot(self):
         protocol, _, _ = fixture()
         snapshot = protocol.to_dict()

@@ -41,6 +41,9 @@ def tensor_identity(tensor):
 def code_identity(repository):
     """Hash the tracked diff and nonignored untracked files, without saving secrets."""
     repository = Path(repository).resolve()
+    package = Path(__file__).resolve().parents[1]
+    if package != (repository / "src" / "slowrun").resolve():
+        raise ValueError("The running package must come from repository/src/slowrun; install that checkout in editable mode")
 
     def git(*args):
         return subprocess.check_output(["git", "-C", str(repository), *args], stderr=subprocess.DEVNULL)

@@ -8,7 +8,7 @@ recording scope of [issue #2](https://github.com/ThePyProgrammer/slowrun/issues/
 
 ## Run the offline example
 
-From a Git checkout with `slowrun` installed:
+From a Git checkout with `slowrun` installed in editable mode:
 
 ```sh
 python -m slowrun.studies --output runs/baseline_plan
@@ -97,6 +97,10 @@ The version 1 schema is validated by
 | Runtime | Explicit device/precision, attention backend, Python/PyTorch/platform, CPU thread count, parameter dtype and world size |
 | Evaluation | Standard clean next-token evaluator, tokenizer byte-table identity, candidate set and fixed/calibration selection |
 | Budget and decisions | Wall limit, optional update cap, stop rules, reference tolerances and a written decision rule |
+
+The imported package must resolve to this checkout's `src/slowrun` directory;
+recording the Git revision of an unrelated checkout is rejected. This runner
+therefore requires an editable checkout rather than a separately installed wheel.
 
 Canonical JSON yields the protocol SHA-256. Loading verifies the frozen envelope;
 execution additionally compares actual source, hardware, datasets and byte-table
