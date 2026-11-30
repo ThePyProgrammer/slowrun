@@ -147,8 +147,9 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
             or byte_counts.dtype not in (torch.int32, torch.int64)
             or (byte_counts < 0).any() or not (byte_counts > 0).any()):
         raise ValueError("Supply a nonnegative byte count for every real vocabulary token")
-    if data.r2l is not None and torch.any(byte_counts[list(data.r2l.reserved_ids)] != 0):
-        raise ValueError("Direction/padding IDs must have zero tokenizer byte counts")
+    for transform in data.transform_specs:
+        if torch.any(byte_counts[list(transform.reserved_ids)] != 0):
+            raise ValueError("Document-transform marker/padding IDs must have zero tokenizer byte counts")
     preflight_seconds = perf_counter() - wall_start
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
@@ -243,7 +244,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                             soup.load_member(index)
                             path = directory / f"mixture_member_{index:03d}.pt"
                             metadata = dict(protocol_sha256=protocol.sha256, member=index)
-                            if data.r2l is not None:
+                            if data.transform_specs:
                                 metadata["data"] = p["data"]
                             save_model(path, model, metadata=metadata)
                             paths.append(dict(file=path.name, sha256=sha256_file(path)))
@@ -252,7 +253,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                         install(kind)
                         path = directory / f"{kind}.pt"
                         metadata = dict(protocol_sha256=protocol.sha256, candidate=kind)
-                        if data.r2l is not None:
+                        if data.transform_specs:
                             metadata["data"] = p["data"]
                         save_model(path, model, metadata=metadata)
                         report["checkpoints"][kind] = dict(operation="live_weights" if kind == "live" else "parameter_average",

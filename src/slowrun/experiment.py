@@ -36,6 +36,57 @@ class R2LSpec:
 
 
 @dataclass(frozen=True)
+class FIMSpec:
+    """Independent fragment-local PSM/SPM with registered logical-vocabulary IDs."""
+
+    prefix_id: int
+    suffix_id: int
+    middle_id: int
+    forward_id: int
+    padding_id: int
+    psm_rate: float = 0.25
+    spm_rate: float = 0.25
+    protected_ids: tuple[int, ...] = ()
+    seed: int = 42
+
+    def __post_init__(self):
+        object.__setattr__(self, "protected_ids", tuple(self.protected_ids))
+
+    @property
+    def marker_ids(self):
+        return (self.prefix_id, self.suffix_id, self.middle_id, self.forward_id)
+
+    @property
+    def reserved_ids(self):
+        return (*self.marker_ids, self.padding_id)
+
+    @property
+    def probability(self):
+        return self.psm_rate+self.spm_rate
+
+    def validate(self, *, vocab_size=None):
+        if (any(type(p) not in (int, float) or not math.isfinite(p) or not 0 <= p <= 1
+                for p in (self.psm_rate, self.spm_rate)) or self.probability > 1):
+            raise ValueError("FIM rates must be finite, nonnegative and sum to at most one")
+        ids = (*self.reserved_ids, *self.protected_ids)
+        if (any(type(i) is not int or i < 0 or (vocab_size is not None and i >= vocab_size) for i in ids)
+                or len(set(self.reserved_ids)) != 5 or len(set(self.protected_ids)) != len(self.protected_ids)):
+            raise ValueError("FIM marker/padding IDs must be distinct real IDs; protected IDs must be unique")
+        if type(self.seed) is not int or not 0 <= self.seed < 2**63:
+            raise ValueError("FIM seed must be a nonnegative 63-bit integer")
+        return self
+
+
+def validate_transform_training(spec, training):
+    """Common explicit training contract for opt-in document-transform loaders."""
+    objective = training.objective
+    if objective.backend != "torch" or (objective.kind == "mtp" and objective.alignment != "document"):
+        raise ValueError("Document transforms require Torch and document-aligned MTP")
+    if training.corruption is not None and not set((*spec.reserved_ids, *spec.protected_ids)) <= set(training.corruption.protected_ids):
+        raise ValueError("Corruption must protect all document-transform marker/padding/protected IDs")
+
+
+@dataclass(frozen=True)
 class DataSpec:
     batch_size: int = 32
     format: str = "documents"
@@ -44,18 +95,34 @@ class DataSpec:
     train_tokens: int = 100_000_000
     val_tokens: int = 10_000_000
     r2l: R2LSpec | None = None
+    fim: FIMSpec | None = None
 
     def __post_init__(self):
         if isinstance(self.r2l, dict):
             object.__setattr__(self, "r2l", R2LSpec(**self.r2l))
+        if isinstance(self.fim, dict):
+            object.__setattr__(self, "fim", FIMSpec(**self.fim))
 
-    def validate(self, *, vocab_size=None):
-        if self.r2l is not None:
-            if not isinstance(self.r2l, R2LSpec):
-                raise ValueError("r2l must be an R2LSpec or None")
-            self.r2l.validate(vocab_size=vocab_size)
-            if self.r2l.probability > 0 and (self.format != "documents" or not self.document_attention):
-                raise ValueError("Enabled R2L requires document format and document-aware attention")
+    @property
+    def transform_specs(self):
+        return tuple(spec for spec in (self.r2l, self.fim) if spec is not None)
+
+    @property
+    def active_transform(self):
+        return next((spec for spec in self.transform_specs if spec.probability > 0), None)
+
+    def validate(self, *, vocab_size=None, context_length=None):
+        for value, cls in ((self.r2l, R2LSpec), (self.fim, FIMSpec)):
+            if value is not None:
+                if not isinstance(value, cls):
+                    raise ValueError(f"Document policy must be a {cls.__name__} or None")
+                value.validate(vocab_size=vocab_size)
+        if sum(spec.probability > 0 for spec in self.transform_specs) > 1:
+            raise ValueError("FIM and R2L cannot both be enabled; combined transforms need a separate protocol")
+        if self.active_transform is not None and (self.format != "documents" or not self.document_attention):
+            raise ValueError("Enabled document transforms require document format and document-aware attention")
+        if self.fim is not None and self.fim.probability > 0 and context_length is not None and context_length < 5:
+            raise ValueError("Enabled FIM requires context_length >= 5")
         return self
 
 
@@ -82,7 +149,10 @@ def build_batches(data, model_spec, data_spec=None, *, training=True, rank=0, wo
     from .data import ChunkedDataLoader, PackedData
 
     data_spec = data_spec or DataSpec()
-    data_spec.validate(vocab_size=model_spec.vocab_size)
+    data_spec.validate(vocab_size=model_spec.vocab_size, context_length=model_spec.context_length)
+    if training and data_spec.fim is not None and data_spec.fim.probability > 0:
+        from .data.fim import FIMBatches
+        return FIMBatches(data, model_spec, data_spec, rank=rank, world_size=world_size)
     if training and data_spec.r2l is not None and data_spec.r2l.probability > 0:
         from .data.reversal import R2LBatches
         return R2LBatches(data, model_spec, data_spec, rank=rank, world_size=world_size)

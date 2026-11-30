@@ -12,10 +12,12 @@ from .loaders import ChunkedDataLoader, PackedData
 from .tokenizer import token_byte_counts
 from .document_batches import DocumentBatches
 from .reversal import R2LBatches, reversal_choice, reverse_document
+from .fim import FIMBatches, FIMChoice, FIMResult, fim_choice, fim_permutation
 
 __all__ = [
     "BOS_ID", "CANONICAL_VAL_TOKENS", "ChunkedDataLoader", "PackedData",
     "prepare_data", "token_byte_counts",
     "DocumentBatches",
     "R2LBatches", "reversal_choice", "reverse_document",
+    "FIMBatches", "FIMChoice", "FIMResult", "fim_choice", "fim_permutation",
 ]

@@ -40,6 +40,9 @@ with protected tokenizer IDs, unchanged labels and independent random streams.
 An opt-in [document-local R2L policy](docs/building_gpts.md#optional-document-local-right-to-left-training)
 provides direction-conditioned practice with explicit marker accounting and
 unchanged forward evaluation.
+Independent [Fill-in-the-Middle training](docs/building_gpts.md#optional-fill-in-the-middle-training)
+adds source-traced PSM/SPM transforms with document-local fragments and audited
+control-token overhead.
 
 ```python
 import torch
