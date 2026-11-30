@@ -11,14 +11,33 @@ plan does not start training or establish a new validation-loss result.
 
 ## Deliverables and execution order
 
-The GitHub parent and implementation issues will be indexed below after their
-actual IDs are assigned. Each child contains its own beginner explanation,
+Each child contains its own beginner explanation,
 current code flow, ordered changes, dependencies, tests, acceptance criteria,
 and exclusions. Dependencies gate acceptance and live validation; independent
 design and offline implementation can start earlier.
 
 <!-- issue-index-start -->
-The prepared issue set has one parent roadmap and seventeen subissues.
+Parent roadmap: [#1](https://github.com/ThePyProgrammer/slowrun/issues/1). All implementation and study issues are open.
+
+| Issue | Stage | Acceptance dependencies |
+| --- | --- | --- |
+| [#2: Freeze reproducible Slowrun study protocols and experiment records](https://github.com/ThePyProgrammer/slowrun/issues/2) | 0 - foundation | None |
+| [#3: Implement and validate an opt-in distributed runner for composable Tiny Track models](https://github.com/ThePyProgrammer/slowrun/issues/3) | 0 - benchmark prerequisite | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#4: Add opt-in lightweight IHA head mixing with source-traced initialization and optimizer roles](https://github.com/ThePyProgrammer/slowrun/issues/4) | 1 - first Tiny candidates | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#5: Add source-compatible stochastic depth with explicit recurrence and U-Net semantics](https://github.com/ThePyProgrammer/slowrun/issues/5) | 1 - first Tiny candidates | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#6: Add deterministic training-input corruption and a corruption by MTP ablation](https://github.com/ThePyProgrammer/slowrun/issues/6) | 1 - first Tiny candidates | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#7: Add document-local right-to-left training augmentation with explicit direction conditioning](https://github.com/ThePyProgrammer/slowrun/issues/7) | 2 - sequence augmentation | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#8: Add document-local Fill-in-the-Middle training transforms with audited control-token accounting](https://github.com/ThePyProgrammer/slowrun/issues/8) | 2 - sequence augmentation | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#9: Implement two-pass masked-input regularization as an explicit objective composition](https://github.com/ThePyProgrammer/slowrun/issues/9) | 2 - longer-budget objectives | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#6](https://github.com/ThePyProgrammer/slowrun/issues/6) |
+| [#10: Add calibrated probability ensembles across independent checkpoints and trajectories](https://github.com/ThePyProgrammer/slowrun/issues/10) | 2 - ensemble infrastructure | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#11: Implement bounded hyperparameter transfer and model epoch ensemble budget allocation studies](https://github.com/ThePyProgrammer/slowrun/issues/11) | 3 - compute allocation | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#10](https://github.com/ThePyProgrammer/slowrun/issues/10) |
+| [#12: Add training-time attention-window schedules while preserving batch and evaluation contracts](https://github.com/ThePyProgrammer/slowrun/issues/12) | 2 - runtime and context | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#13: Implement same-corpus teacher student distillation with provenance and cost accounting](https://github.com/ThePyProgrammer/slowrun/issues/13) | 2 - teacher baseline | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#14: Add early perturbed-teacher distillation with matched clean-distillation controls](https://github.com/ThePyProgrammer/slowrun/issues/14) | 3 - November research extension | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#13](https://github.com/ThePyProgrammer/slowrun/issues/13) |
+| [#15: Implement cached entropy-guided input dropout with matched random-mask controls](https://github.com/ThePyProgrammer/slowrun/issues/15) | 3 - targeted regularization | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#6](https://github.com/ThePyProgrammer/slowrun/issues/6) |
+| [#16: Implement a reference-checked Functional-SAM training strategy distinct from meta-gradients](https://github.com/ThePyProgrammer/slowrun/issues/16) | 3 - optimization research | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#17: Add experimental fixed parameter sparsity with explicit Muon and weight-decay semantics](https://github.com/ThePyProgrammer/slowrun/issues/17) | 3 - separate architecture study | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#18: Run and publish the preregistered Tiny candidate ablations with full completion evidence](https://github.com/ThePyProgrammer/slowrun/issues/18) | 4 - live evidence | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#3](https://github.com/ThePyProgrammer/slowrun/issues/3), [#4](https://github.com/ThePyProgrammer/slowrun/issues/4), [#5](https://github.com/ThePyProgrammer/slowrun/issues/5), [#6](https://github.com/ThePyProgrammer/slowrun/issues/6) |
 <!-- issue-index-end -->
 
 ### Stage 0 Establish a reproducible baseline

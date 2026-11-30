@@ -2,6 +2,8 @@
 
 Reviewed on 29 November 2026 against local commit `93174577c98a1ca66611522c5e7334b8a2082400`.
 
+Implementation work is organized in the [execution plan](research_execution_plan.md) and [parent roadmap issue](https://github.com/ThePyProgrammer/slowrun/issues/1).
+
 There are useful gaps beyond the techniques already collected here. For Tiny Track, the strongest first experiments are the lightweight head mixing used by Slowrun's IHA submission, stochastic depth, and inexpensive input corruption. For a longer compute budget, masked-input regularization and joint tuning of model size, epochs, regularization, and ensemble size have the strongest direct relevance. Distillation on perturbed inputs is an interesting November result, but transferring it to a teacher trained exclusively on the permitted corpus remains an open experiment.
 
 This review prioritizes 2025–2026 papers, including October and November 2026 work, and compares their mechanisms against the library, archived scripts, and notebooks. “Missing locally” describes executable functionality in this checkout. It does not establish that an idea is globally novel or has never been attempted by another Slowrun participant. Priorities below are judgments about experimental value, not predicted leaderboard gains.
