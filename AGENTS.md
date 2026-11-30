@@ -106,6 +106,14 @@ After updating an issue, verify the saved notes, checklist, relationships, and
 final state. Report its link and remaining blockers. Commit repository
 documentation changes in small logical commits.
 
+## Validation evidence layout
+
+Keep new evidence under `docs/validation/<area>/<topic>/`, with `README.md` for
+measured notes, `protocol.md` for preregistration, `summary.json`/`matrix.json`
+when applicable, and adjacent plots. Update [the evidence index](docs/validation/README.md).
+Preserve frozen record bytes/hashes and historical paths; fix current Markdown
+navigation when moving documents rather than rewriting immutable evidence.
+
 ## Pull request merge commits
 
 When merging a pull request, use a merge commit with this exact message format:

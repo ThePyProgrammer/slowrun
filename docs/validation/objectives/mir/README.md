@@ -27,27 +27,27 @@ or noise RNG. Better validation loss per minute is not established here.
 
 ## Code changes (TL;DR)
 
-- [`MIRSpec`, `ObjectiveSpec.mir`, training validation](../../src/slowrun/training/config.py):
+- [`MIRSpec`, `ObjectiveSpec.mir`, training validation](../../../../src/slowrun/training/config.py):
   immutable mask/vocabulary/protected-ID mapping, weight/rate bounds and seed;
   default None, legacy-compatible JSON decoding. Explicitly reject unsupported
   objective/meta/single-pass-corruption combinations.
-- [`MaskedInputRegularization`](../../src/slowrun/training/mir.py): reusable
+- [`MaskedInputRegularization`](../../../../src/slowrun/training/mir.py): reusable
   two-forward composition, isolated per-row rate stream, existing #6 masking
   policy, detached branch observations and synchronized forward+loss timers.
   Both graphs remain until backward. No division by 1+weight or mask probability.
-- [`InputCorruption.apply`](../../src/slowrun/training/corruption.py) accepts a
+- [`InputCorruption.apply`](../../../../src/slowrun/training/corruption.py) accepts a
   validated per-row override; ordinary fixed-rate behavior remains covered by
   previous tests. Only masked inputs clone; labels/metadata retain original values.
-- [`build_objective`](../../src/slowrun/training/objectives.py) returns plain CE
-  for weight0; [`Trainer`](../../src/slowrun/training/trainer.py) supplies stream
+- [`build_objective`](../../../../src/slowrun/training/objectives.py) returns plain CE
+  for weight0; [`Trainer`](../../../../src/slowrun/training/trainer.py) supplies stream
   identity, observes each branch, normalizes partial accumulation by actual valid
   targets, records branch counts and exposes optional epoch observation.
-- [Protocol](../../src/slowrun/studies/protocol.py)/[runner](../../src/slowrun/studies/runner.py):
+- [Protocol](../../../../src/slowrun/studies/protocol.py)/[runner](../../../../src/slowrun/studies/runner.py):
   freeze curve interval, require independent calibration, keep report data out
   of curves, record both branches' costs/predictions and save training config in
   candidate checkpoint metadata. Evaluation/model checkpoint format unchanged.
-- [Standalone example](../../examples/mir_study.py),
-  [independent references](../../tests/test_mir.py) and [usage](../building_gpts.md).
+- [Standalone example](../../../../examples/mir_study.py),
+  [independent references](../../../../tests/test_mir.py) and [usage](../../../building_gpts.md).
 
 Representative actual-code excerpt, abridged with context omitted:
 
@@ -65,7 +65,7 @@ The diagnostic recipe is not the paper's strongly regularized training setup.
 
 ## Validation and completion evidence
 
-The [version-1 contract](mir_protocol.md) and source review were saved on issue
+The [version-1 contract](protocol.md) and source review were saved on issue
 #9 before implementation. All **119 offline CPU tests passed in 75.537 seconds**,
 including eight new methods. No acceptance tolerances changed.
 
@@ -92,7 +92,7 @@ test failures remain.
 
 ## Frozen controls and actual diagnostics
 
-The [public matrix](mir_matrix.json) preserves all four complete protocol
+The [public matrix](matrix.json) preserves all four complete protocol
 envelopes and the original manifest. Manifest SHA-256:
 `b581824135d278874920fbc94e59b9fac0a9b806225c41e7a41ae0b397deb689`.
 All four froze before either saved run; their file hashes were unchanged afterward.
@@ -142,7 +142,7 @@ here); MIR target counts are explicit in its own summary.
 
 ### Measured clean learning curves
 
-![Clean training and independent calibration CE for the two CPU diagnostics](mir_learning_curves.png)
+![Clean training and independent calibration CE for the two CPU diagnostics](learning_curves.png)
 
 Points are live-weight clean forward CE at updates0/6/12/18/24/30/36. Calibration
 is independent of the final report split, and the candidate was fixed live
@@ -177,7 +177,7 @@ Reproduce at the validated revision using fresh output directories:
 ```
 
 Each command freezes all four cells before the selected run. Public
-[measured summary](mir_summary.json) contains actual curves, all stage durations,
+[measured summary](summary.json) contains actual curves, all stage durations,
 branch accounting and protocol/checkpoint/artifact hashes. Every artifact-manifest
 entry was recomputed successfully; actual MIR checkpoint training metadata and
 vocabulary257 were verified. Full histories/checkpoints are local-only under

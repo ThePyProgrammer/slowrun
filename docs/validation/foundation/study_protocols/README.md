@@ -3,7 +3,7 @@
 Validated implementation revision:
 `4924319b1cdec9c85125acd42410c1248858d8da`.
 The working tree was clean for the saved diagnostic and replay. These notes and
-the [machine-readable summary](study_protocols_summary.json) are documentation
+the [machine-readable summary](summary.json) are documentation
 added after those measurements; they do not change the measured implementation.
 
 ## Explain it to me like I'm 10 before and after
@@ -41,7 +41,7 @@ future architecture change will improve language modeling.
   the original batch.
 - `python -m slowrun.studies` and `examples/study_baseline.py` expose the offline
   dry run and opt-in authored-text learning diagnostic. The
-  [usage guide](../reproducible_studies.md) describes the public contracts.
+  [usage guide](../../../reproducible_studies.md) describes the public contracts.
 
 ## Validation and completion evidence
 

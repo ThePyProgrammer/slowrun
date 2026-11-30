@@ -187,7 +187,7 @@ class StochasticDepthTests(unittest.TestCase):
         self.assertGreater(blocks[1].residual.anchor_scale.grad.abs().item(), 0)
 
     def test_depth_schedule_and_fixed_seed_mask_statistics(self):
-        # Sampling rule fixed in docs/validation/stochastic_depth_protocol.md.
+        # Sampling rule fixed in docs/validation/regularization/stochastic_depth/protocol.md.
         for maximum in (0.025, 0.05, 0.1):
             model = build_gpt(spec(maximum))
             for index, block in enumerate(model.blocks):

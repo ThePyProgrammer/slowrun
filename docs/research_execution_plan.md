@@ -9,6 +9,10 @@ Track candidates with a fixed protocol. Keep implementation correctness,
 completed measurement, and demonstrated improvement as separate states. This
 plan does not start training or establish a new validation-loss result.
 
+Completed component checks and frozen diagnostic artifacts are organized in
+the [validation evidence index](validation/README.md); linked issues remain the
+source for current review/merge and campaign status.
+
 ## Deliverables and execution order
 
 Each child contains its own beginner explanation,

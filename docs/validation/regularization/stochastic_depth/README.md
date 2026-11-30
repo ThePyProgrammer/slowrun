@@ -25,23 +25,23 @@ not an observed benchmark result. Computing then masking still pays for the bloc
 
 ## Code changes (TL;DR)
 
-- [`StochasticDepth` and `Block.stochastic_depth`](../../src/slowrun/specs.py):
+- [`StochasticDepth` and `Block.stochastic_depth`](../../../../src/slowrun/specs.py):
   immutable default-off policy, built-in JSON codec, no new parameters/buffers.
-- [`validate_spec`](../../src/slowrun/models/validation.py): reject invalid spec
+- [`validate_spec`](../../../../src/slowrun/models/validation.py): reject invalid spec
   types, bool/string/nonfinite rates, and rates outside [0, 1) before allocation.
-- [`DecoderBlock`](../../src/slowrun/nn/transformer.py):
+- [`DecoderBlock`](../../../../src/slowrun/nn/transformer.py):
   p(i) = max_rate * i / max(depth-1, 1). Sample one device-RNG scalar before
   attention/MLP only when training with p > 0. The identity follows embedding
   mixing, matching the source's external mixing boundary. Kept updates are not
   divided by survival probability. A one-block stack always has p=0.
-- [`GPT.describe`](../../src/slowrun/models/gpt.py) reports rates, scalar mask
+- [`GPT.describe`](../../../../src/slowrun/models/gpt.py) reports rates, scalar mask
   scope, no rescaling, and device RNG policy. The
-  [study runner](../../src/slowrun/studies/runner.py) saves this description in
+  [study runner](../../../../src/slowrun/studies/runner.py) saves this description in
   `result.json`; its frozen protocol already records the seed and full spec.
-- [Tests](../../tests/test_stochastic_depth.py),
-  [isolated study example](../../examples/stochastic_depth_study.py),
-  [usage](../building_gpts.md), and
-  [Q Labs attribution](../../src/slowrun/THIRD_PARTY_NOTICES).
+- [Tests](../../../../tests/test_stochastic_depth.py),
+  [isolated study example](../../../../examples/stochastic_depth_study.py),
+  [usage](../../../building_gpts.md), and
+  [Q Labs attribution](../../../../src/slowrun/THIRD_PARTY_NOTICES).
 
 Representative actual-code excerpt, abridged with context omitted (the identity
 is taken after embedding mixing):
@@ -61,7 +61,7 @@ block's maximum with the same global layer index.
 
 ## Validation and completion evidence
 
-The [version-1 contract](stochastic_depth_protocol.md) and source choices were
+The [version-1 contract](protocol.md) and source choices were
 saved on issue #5 before implementation. No tolerances were changed after testing.
 All **88 offline CPU tests passed in 38.823 seconds**, including 6 new test methods:
 
@@ -140,7 +140,7 @@ Reproduction commands at the validated code revision:
 
 Use fresh output paths when repeating; protocol/artifact directories are exclusive.
 All artifact-manifest hashes were recomputed successfully. Public
-[measured summary](stochastic_depth_summary.json) contains protocol/checkpoint/
+[measured summary](summary.json) contains protocol/checkpoint/
 manifest hashes, counts, resolved model descriptions, durations and every mask
 case. Full protocols, histories, checkpoints and test logs are local-only under
 `runs/issue_005_c7e9474/` and `runs/issue_planning/depth_tests.log`; there are no

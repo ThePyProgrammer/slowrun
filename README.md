@@ -32,6 +32,9 @@ optional lightweight IHA head mixing and stochastic depth, weighted U-Net skips,
 recurrence. Custom MLP/norm factories
 can return ordinary PyTorch modules.
 
+Measured implementation notes, frozen protocols and diagnostic results are
+grouped by topic in the [validation evidence index](docs/validation/README.md).
+
 ## Train it
 
 Training policies also include optional
@@ -64,6 +67,8 @@ schedules, CE or shared-head MTP, accumulation, mixed precision, meta-gradient
 adaptation, EMA, and late parameter averages. Each component can also be used in
 a handwritten loop. Document-aware batching, strided evaluation, temporary LoRA
 TTT, and fixed trajectory probability mixtures have separate explicit APIs.
+Independent [checkpoint ensembles](docs/checkpoint_ensembles.md) combine compatible
+models of different sizes, with weights fitted only on a separate calibration split.
 
 ## Package responsibilities
 
