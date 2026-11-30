@@ -1,16 +1,18 @@
 {
-  "validated_revision": "3346a666e47fa53da135f89d2ec2e6ce959dd5c5",
+  "validated_revision": "4924319b1cdec9c85125acd42410c1248858d8da",
   "tests": {
     "command": ".venv/Scripts/python.exe -m unittest discover -s tests -v",
-    "passed": 72,
-    "seconds": 34.957
+    "passed": 73,
+    "seconds": 29.76
   },
   "dry_run_no_training": true,
   "numeric_replay_identical": true,
   "runs": {
     "baseline": {
-      "local_directory": "runs/issue_002_baseline_3346a66/run",
-      "protocol_sha256": "d0c5a67193d4ca0b05fe8eabf12119c5fef7adcd59a1e81760b9b782fc91f9eb",
+      "local_directory": "runs/issue_002_baseline_4924319/run",
+      "artifacts_sha256": "028f72cf41cca5d765029b27f831a2f3d851df381f2cf209d74086923bbaa715",
+      "live_checkpoint_sha256": "4c71ac8948d6fccf7aeb0d8b9e3d6d1413f0bcff296cbd625fb33fe7ae629226",
+      "protocol_sha256": "a177f430c4e14be9df993d3498de8d8c87b53d95524a9919a1ae27cf76cbcd4f",
       "status": "complete",
       "initial_training_ce": {
         "val_loss": 5.546032334407816,
@@ -36,22 +38,22 @@
       "input_token_presentations": 2304,
       "valid_training_targets": 2210,
       "timings": {
-        "preflight_seconds": 0.5254043000750244,
-        "setup_seconds": 1.0384593000635505,
-        "initial_diagnostic_seconds": 0.020637300331145525,
-        "fit_seconds": 0.44432799983769655,
-        "selection_scoring_and_checkpoint_seconds": 0.03928899997845292,
-        "updates_including_lazy_compile_seconds": 0.4017941993661225,
-        "first_update_seconds": 0.013975599780678749,
-        "wall_through_scoring_seconds": 2.068173000123352
+        "preflight_seconds": 0.5363845000974834,
+        "setup_seconds": 1.3075310001149774,
+        "initial_diagnostic_seconds": 0.01667369995266199,
+        "fit_seconds": 0.5440271999686956,
+        "selection_scoring_and_checkpoint_seconds": 0.03538720030337572,
+        "updates_including_lazy_compile_seconds": 0.4968664003536105,
+        "first_update_seconds": 0.01634069997817278,
+        "wall_through_scoring_seconds": 2.44004729995504
       },
-      "artifacts_sha256": "76626a5b164dee887541ff6d8474b9a2d7e75f0bdcc8c535297cd078d7d22d05",
-      "live_checkpoint_sha256": "592c3be825022b1c0e2055f1afff3e046290ccaea4454c347457055bac03a22f",
       "unique_training_tokens": 438
     },
     "replay": {
-      "local_directory": "runs/issue_002_replay_3346a66/run",
-      "protocol_sha256": "d0c5a67193d4ca0b05fe8eabf12119c5fef7adcd59a1e81760b9b782fc91f9eb",
+      "local_directory": "runs/issue_002_replay_4924319/run",
+      "artifacts_sha256": "de4090fc7dafd1ae4864dc8eed38021a7b3962728fa1c8c83bce43d7c1bf6be5",
+      "live_checkpoint_sha256": "4c71ac8948d6fccf7aeb0d8b9e3d6d1413f0bcff296cbd625fb33fe7ae629226",
+      "protocol_sha256": "a177f430c4e14be9df993d3498de8d8c87b53d95524a9919a1ae27cf76cbcd4f",
       "status": "complete",
       "initial_training_ce": {
         "val_loss": 5.546032334407816,
@@ -77,17 +79,15 @@
       "input_token_presentations": 2304,
       "valid_training_targets": 2210,
       "timings": {
-        "preflight_seconds": 0.527617400046438,
-        "setup_seconds": 0.9401656002737582,
-        "initial_diagnostic_seconds": 0.011368600185960531,
-        "fit_seconds": 0.32018750021234155,
-        "selection_scoring_and_checkpoint_seconds": 0.03366360021755099,
-        "updates_including_lazy_compile_seconds": 0.28533959947526455,
-        "first_update_seconds": 0.010024600196629763,
-        "wall_through_scoring_seconds": 1.8330471999943256
+        "preflight_seconds": 0.5216572000645101,
+        "setup_seconds": 0.9457763000391424,
+        "initial_diagnostic_seconds": 0.012939400039613247,
+        "fit_seconds": 0.2951531996950507,
+        "selection_scoring_and_checkpoint_seconds": 0.03447380010038614,
+        "updates_including_lazy_compile_seconds": 0.262822100892663,
+        "first_update_seconds": 0.008733899798244238,
+        "wall_through_scoring_seconds": 1.81004019966349
       },
-      "artifacts_sha256": "deb07066b4930c3727dffe55763a22d0d4b4e8d240509a26fef02ad5d48fdda7",
-      "live_checkpoint_sha256": "592c3be825022b1c0e2055f1afff3e046290ccaea4454c347457055bac03a22f",
       "unique_training_tokens": 438
     }
   },

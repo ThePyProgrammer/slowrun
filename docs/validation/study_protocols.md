@@ -1,7 +1,7 @@
 # Study protocol implementation validation
 
 Validated implementation revision:
-`3346a666e47fa53da135f89d2ec2e6ce959dd5c5`.
+`4924319b1cdec9c85125acd42410c1248858d8da`.
 The working tree was clean for the saved diagnostic and replay. These notes and
 the [machine-readable summary](study_protocols_summary.json) are documentation
 added after those measurements; they do not change the measured implementation.
@@ -28,7 +28,7 @@ future architecture change will improve language modeling.
 
 - `src/slowrun/studies/protocol.py` implements the canonical version 1 schema,
   immutable snapshots, exclusive freeze files, overlap checks, code/data/runtime
-  identities, and candidate/budget/metric validation.
+  identities, imported-checkout provenance binding, and candidate/budget/metric validation.
 - `src/slowrun/studies/data.py` binds declared source ranges to actual document
   cache tensors and optional original cache-file hashes.
 - `src/slowrun/studies/runner.py` delegates learning to `Trainer.fit`, records
@@ -45,7 +45,7 @@ future architecture change will improve language modeling.
 
 ## Validation and completion evidence
 
-The complete offline suite passed **72 tests in 34.957 seconds**:
+The complete offline suite passed **73 tests in 29.760 seconds**:
 
 ```text
 .venv/Scripts/python.exe -m unittest discover -s tests -v
@@ -65,7 +65,7 @@ environment permissions.
 | Exact accounting across masking, repeated epochs and an accumulation tail | Independent three-row fixture: 15 cached positions, 24 input presentations, 20 valid targets, six microbatches and four updates over two epochs; recurrent forward/backprop visits are 48/24 |
 | Separate CE reporting from MTP and preserve candidate provenance | Five auxiliary target terms counted in the MTP fixture; report CE matches direct independent cross-entropy; calibration scores report data once; parameter-average and probability-mixture tests preserve distinct operations |
 | Demonstrate and save a text-learning diagnostic | Complete clean-revision baseline and numerical replay described below; configs, histories, metrics and checkpoint/artifact hashes retained locally |
-| Run meaningful regression tests and preserve defaults | All 72 tests; observer/no-observer accumulated meta-gradient updates match exactly |
+| Run meaningful regression tests and preserve defaults | All 73 tests; observer/no-observer accumulated meta-gradient updates match exactly |
 | Record completion on GitHub | Issue #2 contains the criterion mapping, required completion field notes, saved checklist and review/merge state |
 
 ## Saved baseline and replay
@@ -73,14 +73,14 @@ environment permissions.
 The no-training example was executed first:
 
 ```text
-.venv/Scripts/python.exe -m slowrun.studies --output runs/issue_002_dry_run_3346a66
+.venv/Scripts/python.exe -m slowrun.studies --output runs/issue_002_dry_run_4924319
 ```
 
 Two separate processes then used the same fixed protocol and seed:
 
 ```text
-.venv/Scripts/python.exe -m slowrun.studies --output runs/issue_002_baseline_3346a66 --run
-.venv/Scripts/python.exe -m slowrun.studies --output runs/issue_002_replay_3346a66 --run
+.venv/Scripts/python.exe -m slowrun.studies --output runs/issue_002_baseline_4924319 --run
+.venv/Scripts/python.exe -m slowrun.studies --output runs/issue_002_replay_4924319 --run
 ```
 
 | Measurement | Baseline | Replay |
@@ -94,7 +94,7 @@ Two separate processes then used the same fixed protocol and seed:
 | Report CE, nats/token | 0.5017127758119164 | 0.5017127758119164 |
 | Report BPB | 0.7238185336144881 | 0.7238185336144881 |
 | Scored report tokens/bytes | 123/123 | 123/123 |
-| Wall through scoring, seconds | 2.068173000123352 | 1.8330471999943256 |
+| Wall through scoring, seconds | 2.44004729995504 | 1.81004019966349 |
 
 The candidate was fixed to final live weights before report scoring. The
 training diagnostic scored 369 targets; actual training target counts vary with
@@ -104,13 +104,13 @@ baselines; its accounting and CE separation were checked independently in tests.
 Both runs used protocol SHA-256:
 
 ```text
-d0c5a67193d4ca0b05fe8eabf12119c5fef7adcd59a1e81760b9b782fc91f9eb
+a177f430c4e14be9df993d3498de8d8c87b53d95524a9919a1ae27cf76cbcd4f
 ```
 
 Their live checkpoint bytes had the same SHA-256:
 
 ```text
-592c3be825022b1c0e2055f1afff3e046290ccaea4454c347457055bac03a22f
+4c71ac8948d6fccf7aeb0d8b9e3d6d1413f0bcff296cbd625fb33fe7ae629226
 ```
 
 Every artifact-manifest entry was recomputed and verified after each run. The
@@ -119,8 +119,8 @@ the complete run records differ even though numerical results and checkpoint
 bytes match.
 
 The full records and `.pt` checkpoints are **local-only**, under the ignored
-`runs/issue_002_baseline_3346a66/run` and
-`runs/issue_002_replay_3346a66/run` directories. They are not public download URLs
+`runs/issue_002_baseline_4924319/run` and
+`runs/issue_002_replay_4924319/run` directories. They are not public download URLs
 and should be copied to durable storage before the workspace is discarded.
 
 ## Follow-ups and remaining limits
