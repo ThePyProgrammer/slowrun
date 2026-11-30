@@ -108,6 +108,9 @@ class GPT(nn.Module):
                                key_shift_start=attention.key_shift, value_residual=attention.value_residual is not None,
                                head_mixing=(dict(mix_values=attention.head_mixing.v_mix is not None)
                                             if attention.head_mixing is not None else None),
+                               stochastic_depth=(dict(drop_rate=block.drop_prob,
+                                   mask="scalar_per_invocation", rescale=False, rng="torch_device")
+                                   if layer_specs(self.spec)[index].stochastic_depth is not None else None),
                                post_attention=[type(op).__name__ for op in attention.post_attention]))
         return dict(width=self.spec.width, depth=self.spec.depth, context_length=self.spec.context_length,
                     backend=self.backend_name, parameters=sum(roles.values()), parameter_roles=dict(roles),

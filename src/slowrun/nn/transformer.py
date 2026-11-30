@@ -88,9 +88,18 @@ class DecoderBlock(nn.Module):
         self.mlp_norm = build_norm(spec.norm, width)
         self.attention = Attention(width, context_length, depth, index, spec.attention, backend)
         self.mlp = build_mlp(spec.mlp, width)
+        self.drop_prob = (spec.stochastic_depth.max_rate * index / max(depth - 1, 1)
+                          if spec.stochastic_depth is not None else 0.0)
 
     def forward(self, x, anchor, positions, document_ids=None):
         if self.residual is not None:
             x = self.residual(x, anchor)
+        # Upstream mixes the embedding anchor outside Block. Preserve that
+        # boundary here: only the combined attention/MLP update can be dropped.
+        identity = x
+        keep = None
+        if self.training and self.drop_prob > 0:
+            keep = (torch.rand((), device=x.device) >= self.drop_prob).to(x.dtype)
         x = x + self.attention(self.attention_norm(x), anchor, positions, document_ids)
-        return x + self.mlp(self.mlp_norm(x))
+        x = x + self.mlp(self.mlp_norm(x))
+        return identity + keep * (x - identity) if keep is not None else x

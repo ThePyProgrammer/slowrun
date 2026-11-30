@@ -28,7 +28,7 @@ Use `S.GPT(...)` to assemble a model directly, or provide a tuple of block specs
 for different layers. Supported components include squared-ReLU/SwiGLU MLPs,
 RMS/Layer normalization, full/partial RoPE, grouped query attention, value
 projections, key shifts, learned XSA, head gates, embedding/residual mixing,
-optional lightweight IHA head mixing, weighted U-Net skips, and shared-weight
+optional lightweight IHA head mixing and stochastic depth, weighted U-Net skips, and shared-weight
 recurrence. Custom MLP/norm factories
 can return ordinary PyTorch modules.
 

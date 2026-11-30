@@ -76,6 +76,12 @@ def validate_spec(spec):
         if not isinstance(block, S.Block) or not isinstance(block.attention, S.Attention):
             raise TypeError("Layers must be Block specs containing Attention specs")
         _norm(block.norm)
+        if block.stochastic_depth is not None:
+            policy = block.stochastic_depth
+            if (not isinstance(policy, S.StochasticDepth) or
+                type(policy.max_rate) not in (int, float) or
+                not math.isfinite(policy.max_rate) or not 0 <= policy.max_rate < 1):
+                raise ValueError("Stochastic depth requires a finite max_rate in [0, 1)")
         if block.residual is not None and (not isinstance(block.residual, S.EmbeddingMix) or
                                           not all(math.isfinite(value) for value in (block.residual.residual, block.residual.anchor))):
             raise ValueError("Residual mixing must specify finite scale values")

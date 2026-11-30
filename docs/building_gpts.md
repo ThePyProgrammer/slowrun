@@ -97,6 +97,41 @@ of zero-based layer indices. `"long"` follows the declared window pattern.
 about stationary coordinates should not be confused with the actual split-half
 RoPE pairing.
 
+### Stochastic depth
+
+```python
+spec = replace(spec, block=replace(spec.block,
+    stochastic_depth=S.StochasticDepth(max_rate=0.05)))
+```
+
+This optional training regularizer sometimes ignores a block's combined
+attention/MLP update. Rates increase linearly from zero at the first block to
+`max_rate` at the last (a one-block stack has rate zero). One scalar mask is
+shared across the batch and tokens, freshly sampled per block invocation,
+including recurrent no-gradient passes. Kept updates are not rescaled. The
+identity boundary follows embedding/anchor mixing and incoming U-Net skips,
+which remain active when an update is dropped; saved skips use that result.
+Evaluation uses every block. `None` (default) and zero rate consume no mask RNG
+and add no parameters or checkpoint state. `describe()['layers']` reports each
+effective rate and the mask/RNG policy; study protocols record the seed.
+
+This matches the masking policy of the
+[pinned Slowrun source](https://github.com/qlabs-eng/slowrun/blob/bd719090f61d88659bc21e9d7b2e69f781231e75/train.py),
+adapted to this library's embedding-mix module boundary. It computes updates
+before masking, so it does not save block computation. It does not recover from
+nonfinite updates. Checkpoint loading restores weights and policy, not the RNG
+stream or full training session. GPU/compiled behavior and Tiny gains remain
+unverified. [Frozen component/diagnostic contract](validation/stochastic_depth_protocol.md).
+
+```sh
+python examples/stochastic_depth_study.py --output runs/depth_dry --max-rate 0.05
+python examples/stochastic_depth_study.py --output runs/depth_cpu --max-rate 0.05 --run
+```
+
+The first command freezes a protocol only; `--run` launches a bounded CPU
+authored-text learning diagnostic. Candidate rates 0.025, 0.05, 0.1 are isolated
+options for the later paired Tiny campaign; they are not measured recommendations.
+
 ### Lightweight IHA head mixing
 
 Enable the projection-mixing variant with an ordinary spec replacement:
