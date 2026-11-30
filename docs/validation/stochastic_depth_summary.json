@@ -1,0 +1,277 @@
+{
+  "validated_revision": "c7e9474b8b9fba7315c9d6c20e8f4a79bbcdf994",
+  "source_commit": "bd719090f61d88659bc21e9d7b2e69f781231e75",
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m unittest discover -s tests -v",
+    "passed": 88,
+    "seconds": 38.823,
+    "local_log": "runs/issue_planning/depth_tests.log",
+    "log_sha256": "9532e059dae127b6ac2f93060d3b7e5c77a16faadcef49b1e493690edecfa4fa"
+  },
+  "protocol_contract": "docs/validation/stochastic_depth_protocol.md",
+  "contract_version": 1,
+  "dry_run_no_training": true,
+  "identity_initial_training_metrics_equal": true,
+  "benchmark_gain_claim": false,
+  "mask_statistics": {
+    "seed": 20261129,
+    "absolute_error_tolerance": 0.015,
+    "layers": [
+      {
+        "max_rate": 0.025,
+        "index": 0,
+        "expected_drop_probability": 0.0,
+        "calls": 10000,
+        "dropped_calls": 0,
+        "observed_drop_probability": 0.0,
+        "absolute_error": 0.0
+      },
+      {
+        "max_rate": 0.025,
+        "index": 1,
+        "expected_drop_probability": 0.0125,
+        "calls": 10000,
+        "dropped_calls": 115,
+        "observed_drop_probability": 0.0115,
+        "absolute_error": 0.0010000000000000009
+      },
+      {
+        "max_rate": 0.025,
+        "index": 2,
+        "expected_drop_probability": 0.025,
+        "calls": 10000,
+        "dropped_calls": 244,
+        "observed_drop_probability": 0.0244,
+        "absolute_error": 0.0005999999999999998
+      },
+      {
+        "max_rate": 0.05,
+        "index": 0,
+        "expected_drop_probability": 0.0,
+        "calls": 10000,
+        "dropped_calls": 0,
+        "observed_drop_probability": 0.0,
+        "absolute_error": 0.0
+      },
+      {
+        "max_rate": 0.05,
+        "index": 1,
+        "expected_drop_probability": 0.025,
+        "calls": 10000,
+        "dropped_calls": 244,
+        "observed_drop_probability": 0.0244,
+        "absolute_error": 0.0005999999999999998
+      },
+      {
+        "max_rate": 0.05,
+        "index": 2,
+        "expected_drop_probability": 0.05,
+        "calls": 10000,
+        "dropped_calls": 482,
+        "observed_drop_probability": 0.0482,
+        "absolute_error": 0.001800000000000003
+      },
+      {
+        "max_rate": 0.1,
+        "index": 0,
+        "expected_drop_probability": 0.0,
+        "calls": 10000,
+        "dropped_calls": 0,
+        "observed_drop_probability": 0.0,
+        "absolute_error": 0.0
+      },
+      {
+        "max_rate": 0.1,
+        "index": 1,
+        "expected_drop_probability": 0.05,
+        "calls": 10000,
+        "dropped_calls": 482,
+        "observed_drop_probability": 0.0482,
+        "absolute_error": 0.001800000000000003
+      },
+      {
+        "max_rate": 0.1,
+        "index": 2,
+        "expected_drop_probability": 0.1,
+        "calls": 10000,
+        "dropped_calls": 984,
+        "observed_drop_probability": 0.0984,
+        "absolute_error": 0.0016000000000000042
+      }
+    ]
+  },
+  "runs": {
+    "baseline": {
+      "local_directory": "runs/issue_005_c7e9474/baseline/run",
+      "artifacts_sha256": "50913c4f36b009c4782d6e8a5dde805a9a62db3ca47e21038c34ae1ef81871dd",
+      "live_checkpoint_sha256": "b4d8665f2b43b440d077b54bf73758bfd820bb46e548c1879266c5b7042fa539",
+      "resolved_model": {
+        "width": 32,
+        "depth": 2,
+        "context_length": 16,
+        "backend": "sdpa",
+        "parameters": 40960,
+        "parameter_roles": {
+          "embedding": 8192,
+          "projection": 14336,
+          "output_projection": 10240,
+          "readout": 8192
+        },
+        "skip_pairs": [],
+        "passes": 1,
+        "backprop_passes": 1,
+        "layers": [
+          {
+            "index": 0,
+            "mlp": "SquaredReLU",
+            "heads": 4,
+            "kv_heads": 4,
+            "window": 16,
+            "key_shift_start": null,
+            "value_residual": false,
+            "head_mixing": null,
+            "stochastic_depth": null,
+            "post_attention": []
+          },
+          {
+            "index": 1,
+            "mlp": "SquaredReLU",
+            "heads": 4,
+            "kv_heads": 4,
+            "window": 16,
+            "key_shift_start": null,
+            "value_residual": false,
+            "head_mixing": null,
+            "stochastic_depth": null,
+            "post_attention": []
+          }
+        ]
+      },
+      "protocol_sha256": "d31fc8cf7021c8bc4430679941fe3e4b36755858adb2d8e2045c7926c618d0c6",
+      "status": "complete",
+      "initial_training_ce": {
+        "val_loss": 5.546032334407816,
+        "val_bpb": 8.00123334546,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "final_training_ce": {
+        "val_loss": 0.30433508244956414,
+        "val_bpb": 0.43906271421852,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "report_metrics": {
+        "val_loss": 0.5017127758119164,
+        "val_bpb": 0.7238185336144881,
+        "evaluated_tokens": 123,
+        "evaluated_bytes": 123
+      },
+      "planned_updates": 36,
+      "applied_updates": 36,
+      "input_token_presentations": 2304,
+      "valid_training_targets": 2210,
+      "timings": {
+        "preflight_seconds": 0.6380277997814119,
+        "setup_seconds": 1.179369400255382,
+        "initial_diagnostic_seconds": 0.014123100321739912,
+        "fit_seconds": 0.5665927999652922,
+        "selection_scoring_and_checkpoint_seconds": 0.0601710001938045,
+        "updates_including_lazy_compile_seconds": 0.5150208016857505,
+        "first_update_seconds": 0.015270599629729986,
+        "wall_through_scoring_seconds": 2.458344599697739
+      }
+    },
+    "depth": {
+      "local_directory": "runs/issue_005_c7e9474/depth/run",
+      "artifacts_sha256": "e10038af3a8ed7817a81ffb8d228b4dd5f756a51e50da8098115b17300444b7f",
+      "live_checkpoint_sha256": "2b1dfa0e7031bbb5130fbcac1ace79258810ba1d98a4e2d93ecc19896ab3917c",
+      "resolved_model": {
+        "width": 32,
+        "depth": 2,
+        "context_length": 16,
+        "backend": "sdpa",
+        "parameters": 40960,
+        "parameter_roles": {
+          "embedding": 8192,
+          "projection": 14336,
+          "output_projection": 10240,
+          "readout": 8192
+        },
+        "skip_pairs": [],
+        "passes": 1,
+        "backprop_passes": 1,
+        "layers": [
+          {
+            "index": 0,
+            "mlp": "SquaredReLU",
+            "heads": 4,
+            "kv_heads": 4,
+            "window": 16,
+            "key_shift_start": null,
+            "value_residual": false,
+            "head_mixing": null,
+            "stochastic_depth": {
+              "drop_rate": 0.0,
+              "mask": "scalar_per_invocation",
+              "rescale": false,
+              "rng": "torch_device"
+            },
+            "post_attention": []
+          },
+          {
+            "index": 1,
+            "mlp": "SquaredReLU",
+            "heads": 4,
+            "kv_heads": 4,
+            "window": 16,
+            "key_shift_start": null,
+            "value_residual": false,
+            "head_mixing": null,
+            "stochastic_depth": {
+              "drop_rate": 0.05,
+              "mask": "scalar_per_invocation",
+              "rescale": false,
+              "rng": "torch_device"
+            },
+            "post_attention": []
+          }
+        ]
+      },
+      "protocol_sha256": "b608ebaff5d8265d3f1e07ead7b29c520f377ee53e4d4c395aa1ce8b7bfd6a57",
+      "status": "complete",
+      "initial_training_ce": {
+        "val_loss": 5.546032334407816,
+        "val_bpb": 8.00123334546,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "final_training_ce": {
+        "val_loss": 0.2958400785761474,
+        "val_bpb": 0.42680701425800915,
+        "evaluated_tokens": 369,
+        "evaluated_bytes": 369
+      },
+      "report_metrics": {
+        "val_loss": 0.5176011294853397,
+        "val_bpb": 0.7467405826670257,
+        "evaluated_tokens": 123,
+        "evaluated_bytes": 123
+      },
+      "planned_updates": 36,
+      "applied_updates": 36,
+      "input_token_presentations": 2304,
+      "valid_training_targets": 2210,
+      "timings": {
+        "preflight_seconds": 0.6240086001344025,
+        "setup_seconds": 1.0018818997777998,
+        "initial_diagnostic_seconds": 0.01264910027384758,
+        "fit_seconds": 0.44996130000799894,
+        "selection_scoring_and_checkpoint_seconds": 0.05206779995933175,
+        "updates_including_lazy_compile_seconds": 0.4061763999052346,
+        "first_update_seconds": 0.008691499941051006,
+        "wall_through_scoring_seconds": 2.140621100086719
+      }
+    }
+  }
+}
