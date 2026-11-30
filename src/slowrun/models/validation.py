@@ -80,6 +80,9 @@ def validate_spec(spec):
                                           not all(math.isfinite(value) for value in (block.residual.residual, block.residual.anchor))):
             raise ValueError("Residual mixing must specify finite scale values")
         attention = block.attention
+        if attention.head_mixing is not None:
+            if not isinstance(attention.head_mixing, S.HeadMixing) or type(attention.head_mixing.mix_values) is not bool:
+                raise ValueError("Head mixing requires a HeadMixing spec with boolean mix_values")
         kv_heads = attention.heads if attention.kv_heads is None else attention.kv_heads
         if type(attention.heads) is not int or type(kv_heads) is not int or attention.heads < 1 or kv_heads < 1 or spec.width % attention.heads or attention.heads % kv_heads:
             raise ValueError("Width must divide by query heads; query heads must divide by KV heads")

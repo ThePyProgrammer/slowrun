@@ -12,6 +12,8 @@ class OptimizerSpec:
     lr_multiplier: float = 1.0
     weight_decay: float = 0.8
     row_equilibrate: bool = False
+    # The source IHA LR is independent of the global LR multiplier.
+    head_mix_lr: float = 0.02
 
 
 @dataclass(frozen=True)

@@ -84,6 +84,13 @@ class WindowPattern:
 
 
 @dataclass(frozen=True)
+class HeadMixing:
+    """Lightweight Slowrun Q/K/(optional V) projection mixing, not pseudo-head IHA."""
+
+    mix_values: bool = True
+
+
+@dataclass(frozen=True)
 class Attention:
     heads: int = 8
     kv_heads: int | None = None
@@ -94,6 +101,7 @@ class Attention:
     windows: WindowPattern | None = None
     post_attention: tuple[HeadGate | LearnableXSA, ...] = ()
     dropout: float = 0.0
+    head_mixing: HeadMixing | None = None
 
     def __post_init__(self):
         object.__setattr__(self, "post_attention", tuple(self.post_attention))
@@ -175,7 +183,7 @@ class GPT:
 
 _TYPES = {cls.__name__: cls for cls in (
     RMSNorm, LayerNorm, RoPE, SquaredReLU, SwiGLU, HeadGate, LearnableXSA,
-    ValueResidual, KeyShift, WindowPattern, Attention, EmbeddingMix, Block,
+    ValueResidual, KeyShift, WindowPattern, HeadMixing, Attention, EmbeddingMix, Block,
     Sequential, UNet, Recurrent, Initialization, GPT,
 )}
 
