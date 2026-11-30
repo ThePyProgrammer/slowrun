@@ -67,6 +67,8 @@ schedules, CE or shared-head MTP, accumulation, mixed precision, meta-gradient
 adaptation, EMA, and late parameter averages. Each component can also be used in
 a handwritten loop. Document-aware batching, strided evaluation, temporary LoRA
 TTT, and fixed trajectory probability mixtures have separate explicit APIs.
+Independent [checkpoint ensembles](docs/checkpoint_ensembles.md) combine compatible
+models of different sizes, with weights fitted only on a separate calibration split.
 
 ## Package responsibilities
 

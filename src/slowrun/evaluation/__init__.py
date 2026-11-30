@@ -12,6 +12,10 @@ from .metrics import LossMetrics
 from .composable import evaluate_model
 from .documents import evaluate_documents
 from .mixtures import evaluate_soup
+from .ensembles import (CheckpointMember, EnsembleContract, TokenLogProbs, FitSpec,
+                        EnsembleSelection, cache_checkpoint, fit_ensemble, evaluate_ensemble, ensemble_metrics)
 
 __all__ = ["LossMetrics", "evaluate", "evaluate_batches", "token_byte_counts",
-           "evaluate_model", "evaluate_documents", "evaluate_soup"]
+           "evaluate_model", "evaluate_documents", "evaluate_soup", "CheckpointMember", "EnsembleContract",
+           "TokenLogProbs", "FitSpec", "EnsembleSelection", "cache_checkpoint", "fit_ensemble",
+           "evaluate_ensemble", "ensemble_metrics"]
