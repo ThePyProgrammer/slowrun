@@ -33,6 +33,7 @@ class Attention(nn.Module):
         self.k_norm = build_norm(spec.qk_norm, self.head_dim)
         self.position = RotaryEmbedding(self.head_dim, context_length, spec.position) if spec.position else None
         self.window, long = window_size(spec, index, depth, context_length)
+        self.training_window = None
         self.key_shift = (int(self.head_dim * spec.key_shift.start_fraction)
                           if spec.key_shift and selected(spec.key_shift.layers, index, depth, long=long) else None)
         self.value_residual = (ValueResidual(width, self.kv_heads, self.head_dim, spec.value_residual)
@@ -62,7 +63,8 @@ class Attention(nn.Module):
         q, k = self.q_norm(q), self.k_norm(k)
         if self.key_shift is not None and t > 1:
             k = shift_keys(k, self.key_shift, document_ids)
-        window = (-1, -1) if self.window >= t else (self.window, 0)
+        active = self.training_window if self.training and self.training_window is not None else self.window
+        window = (-1, -1) if active >= t else (active, 0)
         y = self.backend(q, k, v, window_size=window, document_ids=document_ids)
         for operation in self.post_attention:
             y = operation(y, v, x)

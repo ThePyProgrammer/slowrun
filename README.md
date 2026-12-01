@@ -49,6 +49,9 @@ control-token overhead.
 Optional [masked-input regularization](docs/building_gpts.md#optional-masked-input-regularization)
 adds a separately accounted masked-context CE branch while retaining clean
 forward evaluation.
+Optional [attention-window schedules](docs/attention_windows.md) change training
+look-back bounds at planned update stages while keeping batch sizes and final
+evaluation fixed.
 
 ```python
 import torch

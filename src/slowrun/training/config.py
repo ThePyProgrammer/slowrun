@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 import math
 
+from .windows import AttentionWindowSchedule
+
 
 @dataclass(frozen=True)
 class CorruptionSpec:
@@ -132,8 +134,15 @@ class TrainingSpec:
     recurrence_transition_fraction: float = 0.3
     grad_clip: float | None = None
     corruption: CorruptionSpec | None = None
+    attention_windows: AttentionWindowSchedule | None = None
 
     def validate(self):
+        if self.attention_windows is not None:
+            if not isinstance(self.attention_windows,AttentionWindowSchedule):
+                raise ValueError('attention_windows must be an AttentionWindowSchedule or None')
+            self.attention_windows.validate()
+            if self.objective.backend != 'torch':
+                raise ValueError('Attention-window schedules support only eager Torch objectives')
         if self.objective.mir is not None:
             if not isinstance(self.objective.mir, MIRSpec):
                 raise ValueError("objective.mir must be an MIRSpec or None")

@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from itertools import islice
 import math
+from time import perf_counter
 from types import SimpleNamespace
 
 import torch
@@ -24,6 +25,7 @@ from .mir import MaskedInputRegularization
 from .objectives import build_objective
 from .parameter_groups import build_optimizer
 from .schedules import learning_rate_multiplier, muon_momentum
+from .windows import resolve_attention_windows, temporary_attention_windows, validate_window_runtime
 
 
 def normalise_batch(batch):
@@ -82,6 +84,8 @@ class Trainer:
         self.corruption = (InputCorruption(self.training.corruption, model_vocab_size=model.spec.vocab_size)
                            if self.training.corruption is not None else None)
         self.runtime = runtime or RuntimeSpec()
+        validate_window_runtime(self.training.attention_windows,model.spec,self.runtime)
+        self.attention_window_state = None
         self.device, self.dtype = resolve_device(self.runtime)
         if self.training.objective.mir is not None:
             self.training.objective.mir.validate(model_vocab_size=model.spec.vocab_size)
@@ -100,6 +104,28 @@ class Trainer:
         self.batch_observer = batch_observer
 
     def step(self, batches, *, step=0, total_steps=1, steps_per_epoch=1, epoch=None):
+        schedule=self.training.attention_windows
+        if schedule is None:
+            return self._step(batches,step=step,total_steps=total_steps,steps_per_epoch=steps_per_epoch,epoch=epoch)
+        start=perf_counter()
+        state=resolve_attention_windows(self.model,schedule,step=step,total_steps=total_steps)
+        batches=list(batches)
+        lengths=sorted({normalise_batch(batch)['tokens'].size(1) for batch in batches})
+        state['backend_windows_by_length']=[dict(sequence_length=length,
+            per_layer=[[-1,-1] if window>=length else [window,0] for window in state['per_layer']]) for length in lengths]
+        state['preparation_seconds']=perf_counter()-start
+        self.attention_window_state=dict(**state,status='attempted',optimizer_updated=False,restored=False)
+        try:
+            with temporary_attention_windows(self.model,state['per_layer']):
+                row=self._step(batches,step=step,total_steps=total_steps,steps_per_epoch=steps_per_epoch,epoch=epoch)
+        except BaseException:
+            self.attention_window_state.update(status='failed',restored=True)
+            raise
+        self.attention_window_state.update(status='complete',optimizer_updated=row['optimizer_updated'],restored=True)
+        row['attention_windows']=dict(self.attention_window_state)
+        return row
+
+    def _step(self, batches, *, step=0, total_steps=1, steps_per_epoch=1, epoch=None):
         batches = [normalise_batch(batch) for batch in batches]
         batches = [{key: tensor.to(self.device) for key, tensor in batch.items() if tensor is not None} for batch in batches]
         corruption_record = {}
@@ -213,6 +239,7 @@ class Trainer:
         if steps_per_epoch < 1 or (max_steps is not None and max_steps < 1):
             raise ValueError("Step counts must be positive")
         total = steps_per_epoch * self.training.epochs
+        validate_window_runtime(self.training.attention_windows,self.model.spec,self.runtime,total_steps=total)
         target = min(total, max_steps) if max_steps is not None else total
         if self.soup is not None and (target != self.soup.horizon or total != target):
             raise ValueError("Frozen soup profiles require their exact complete training horizon")
