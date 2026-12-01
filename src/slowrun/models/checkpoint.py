@@ -10,6 +10,8 @@ from . import build_gpt
 
 
 def save_model(path, model, *, optimizer=None, metadata=None):
+    if any(getattr(module,'training_window',None) is not None for module in model.modules()):
+        raise ValueError('Exit temporary attention-window scopes before saving a model checkpoint')
     if getattr(model, "_adapters_active", False):
         raise ValueError("Exit temporary adapter contexts before saving a model checkpoint")
     payload = dict(format_version=1, spec=model.spec.to_dict(), state_dict=model.state_dict(),

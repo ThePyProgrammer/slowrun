@@ -188,6 +188,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
         per_epoch = math.ceil(train_data.num_batches / training.accumulation_steps)
         planned = per_epoch * training.epochs
         report.update(planned_updates=planned, microbatches_per_epoch=train_data.num_batches)
+        if training.attention_windows is not None:
+            training.attention_windows.validate(context_length=model_spec.context_length,total_steps=planned)
         if soup is not None and soup.horizon != planned:
             raise ValueError("Frozen soup horizon must equal the complete study schedule")
         synchronize(trainer.device)
@@ -270,8 +272,10 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                             metadata = dict(protocol_sha256=protocol.sha256, member=index)
                             if data.transform_specs:
                                 metadata["data"] = p["data"]
-                            if training.objective.mir is not None:
+                            if training.objective.mir is not None or training.attention_windows is not None:
                                 metadata["training"] = p["training"]
+                            if training.attention_windows is not None:
+                                metadata['attention_window_state']=trainer.attention_window_state
                             save_model(path, model, metadata=metadata)
                             paths.append(dict(file=path.name, sha256=sha256_file(path)))
                         report["checkpoints"][kind] = dict(operation="probability_average", weights=soup.weights, members=paths)
@@ -281,8 +285,10 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                         metadata = dict(protocol_sha256=protocol.sha256, candidate=kind)
                         if data.transform_specs:
                             metadata["data"] = p["data"]
-                        if training.objective.mir is not None:
+                        if training.objective.mir is not None or training.attention_windows is not None:
                             metadata["training"] = p["training"]
+                        if training.attention_windows is not None:
+                            metadata['attention_window_state']=trainer.attention_window_state
                         save_model(path, model, metadata=metadata)
                         report["checkpoints"][kind] = dict(operation="live_weights" if kind == "live" else "parameter_average",
                                                          file=path.name, sha256=sha256_file(path))
@@ -307,6 +313,13 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
         raise
     finally:
         rows = trainer.rows if trainer is not None else []
+        if training.attention_windows is not None:
+            report['attention_windows']=dict(schedule=p['training']['attention_windows'],
+                schedule_sha256=training.attention_windows.sha256,
+                last_state=trainer.attention_window_state if trainer is not None else None,
+                preparation_seconds=sum(row['attention_windows']['preparation_seconds'] for row in rows),
+                evaluation='immutable architecture windows; training override ignored in eval mode',
+                compiled_stage_cost='pending_not_executed',hardware_validation='Portable CPU reference coverage; no GPU kernel or compilation cost certification')
         report.update(attempted_updates=trainer.attempted if trainer is not None else 0,
                       recorded_updates=len(rows), applied_updates=sum(row["optimizer_updated"] for row in rows))
         for key in ("microbatches", "input_token_presentations", "forward_input_tokens",

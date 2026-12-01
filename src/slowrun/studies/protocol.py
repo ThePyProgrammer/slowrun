@@ -22,6 +22,7 @@ from slowrun.training.config import (
     CorruptionSpec, MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
 )
 from slowrun.training.objectives import build_objective
+from slowrun.training.windows import AttentionWindowSchedule, validate_window_runtime
 
 
 def canonical_json(value):
@@ -72,6 +73,8 @@ def hardware_identity(runtime):
 
 def training_from_dict(value):
     value = dict(value)
+    if value.get('attention_windows') is not None:
+        value['attention_windows']=AttentionWindowSchedule(**value['attention_windows'])
     if value.get("corruption") is not None:
         value["corruption"] = CorruptionSpec(**value["corruption"])
     for key, cls in (("optimizer", OptimizerSpec), ("objective", ObjectiveSpec),
@@ -107,6 +110,11 @@ class StudyProtocol:
                decision_rule="Report the fixed diagnostic; no benchmark gain claim.",
                tolerances=None, curve_every_epochs=0):
         data.validate(vocab_size=model.vocab_size, context_length=model.context_length)
+        if training.attention_windows is not None:
+            training.validate()
+            count=datasets['train'].batches(model,data,training=True).num_batches
+            total=math.ceil(count/training.accumulation_steps)*training.epochs
+            validate_window_runtime(training.attention_windows,model,runtime,total_steps=total)
         for transform in data.transform_specs:
             if (byte_counts.ndim != 1 or byte_counts.numel() != model.vocab_size
                     or torch.any(byte_counts[list(transform.reserved_ids)] != 0)):
@@ -170,6 +178,7 @@ class StudyProtocol:
         if training.corruption is not None:
             training.corruption.validate(model_vocab_size=model.vocab_size)
         data, runtime = DataSpec(**p["data"]), RuntimeSpec(**p["runtime"])
+        validate_window_runtime(training.attention_windows,model,runtime)
         data.validate(vocab_size=model.vocab_size, context_length=model.context_length)
         if data.active_transform is not None:
             validate_transform_training(data.active_transform, training)

@@ -20,6 +20,7 @@ from .objectives import CrossEntropy, SharedHeadMTP, build_objective
 from .mir import MaskedBatch, MaskedInputRegularization
 from .parameter_groups import build_optimizer
 from .trainer import FitResult, Trainer
+from .windows import AttentionWindowSchedule, WindowStage, resolve_attention_windows, temporary_attention_windows
 
 __all__ = [
     "MuonAdamW", "ParameterEMA", "average_checkpoints", "load_parameters",
@@ -29,4 +30,5 @@ __all__ = [
     "ScheduleSpec", "Trainer", "TrainingSpec",
     "CorruptionSpec", "CorruptionResult", "InputCorruption", "corruption_seed",
     "MIRSpec", "MaskedBatch", "MaskedInputRegularization",
+    "AttentionWindowSchedule", "WindowStage", "resolve_attention_windows", "temporary_attention_windows",
 ]
