@@ -13,7 +13,7 @@ from .losses import shared_mtp_loss
 from .meta import split_episode, temporary_adaptation
 from .optim import MuonAdamW
 from .config import (
-    CorruptionSpec, MIRSpec, MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
+    CorruptionSpec, MIRSpec, DistillationSpec, MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
 )
 from .corruption import CorruptionResult, InputCorruption, corruption_seed
 from .objectives import CrossEntropy, SharedHeadMTP, build_objective
@@ -21,6 +21,8 @@ from .mir import MaskedBatch, MaskedInputRegularization
 from .parameter_groups import build_optimizer
 from .trainer import FitResult, Trainer
 from .windows import AttentionWindowSchedule, WindowStage, resolve_attention_windows, temporary_attention_windows
+from .teacher import TeacherArtifact,FrozenTeacher
+from .distillation import DistillationObjective,distillation_loss
 
 __all__ = [
     "MuonAdamW", "ParameterEMA", "average_checkpoints", "load_parameters",
@@ -31,4 +33,5 @@ __all__ = [
     "CorruptionSpec", "CorruptionResult", "InputCorruption", "corruption_seed",
     "MIRSpec", "MaskedBatch", "MaskedInputRegularization",
     "AttentionWindowSchedule", "WindowStage", "resolve_attention_windows", "temporary_attention_windows",
+    "DistillationSpec", "TeacherArtifact", "FrozenTeacher", "DistillationObjective", "distillation_loss",
 ]

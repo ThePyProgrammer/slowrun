@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import math
 
 from .windows import AttentionWindowSchedule
+from .teacher import TeacherArtifact,require_sha
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,41 @@ class OptimizerSpec:
 
 
 @dataclass(frozen=True)
+class DistillationSpec:
+    alpha: float = 0.5
+    temperature: float = 1.0
+    temperature_squared: bool = True
+    anneal: str = 'constant'
+    teacher: TeacherArtifact | None = None
+    tokenizer_sha256: str = ''
+    training_cache_sha256: str = ''
+
+    def __post_init__(self):
+        if isinstance(self.teacher,dict): object.__setattr__(self,'teacher',TeacherArtifact(**self.teacher))
+
+    def validate(self):
+        if (type(self.alpha) not in (int,float) or not math.isfinite(self.alpha) or not 0<=self.alpha<=1
+                or type(self.temperature) not in (int,float) or not math.isfinite(self.temperature) or self.temperature<=0
+                or type(self.temperature_squared) is not bool or self.anneal not in ('constant','linear')):
+            raise ValueError('Invalid distillation alpha, temperature or annealing convention')
+        if self.teacher is not None:
+            if not isinstance(self.teacher,TeacherArtifact): raise ValueError('Teacher must be a TeacherArtifact')
+            self.teacher.validate()
+        if self.alpha>0:
+            if self.teacher is None: raise ValueError('Positive distillation requires a verified same-corpus teacher artifact')
+            require_sha(self.tokenizer_sha256); require_sha(self.training_cache_sha256)
+            if self.tokenizer_sha256!=self.teacher.tokenizer_sha256 or self.training_cache_sha256!=self.teacher.training_cache_sha256:
+                raise ValueError('Student tokenizer/cache declarations differ from teacher')
+        return self
+
+    def effective_alpha(self,step,total_steps):
+        self.validate()
+        if type(step) is not int or type(total_steps) is not int or not 0<=step<total_steps:
+            raise ValueError('Distillation index must be inside original planned horizon')
+        return self.alpha*(1-step/(total_steps-1)) if self.anneal=='linear' and total_steps>1 else self.alpha
+
+
+@dataclass(frozen=True)
 class ObjectiveSpec:
     kind: str = "ce"
     predict: int = 3
@@ -95,8 +131,10 @@ class ObjectiveSpec:
     anneal_fraction: float = 0.66
     backend: str = "torch"
     mir: MIRSpec | None = None
+    distillation: DistillationSpec | None = None
 
     def __post_init__(self):
+        if isinstance(self.distillation,dict): object.__setattr__(self,'distillation',DistillationSpec(**self.distillation))
         if isinstance(self.mir, dict):
             object.__setattr__(self, "mir", MIRSpec(**self.mir))
 
@@ -137,6 +175,12 @@ class TrainingSpec:
     attention_windows: AttentionWindowSchedule | None = None
 
     def validate(self):
+        if self.objective.distillation is not None:
+            if not isinstance(self.objective.distillation,DistillationSpec): raise ValueError('Invalid distillation config')
+            self.objective.distillation.validate()
+            if (self.objective.kind!='ce' or self.objective.backend!='torch' or self.objective.mir is not None
+                    or self.meta.every or self.corruption is not None or self.attention_windows is not None):
+                raise ValueError('Distillation requires plain Torch CE without MTP/MIR/meta/corruption/window schedules')
         if self.attention_windows is not None:
             if not isinstance(self.attention_windows,AttentionWindowSchedule):
                 raise ValueError('attention_windows must be an AttentionWindowSchedule or None')

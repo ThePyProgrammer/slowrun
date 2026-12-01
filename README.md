@@ -52,6 +52,8 @@ forward evaluation.
 Optional [attention-window schedules](docs/attention_windows.md) change training
 look-back bounds at planned update stages while keeping batch sizes and final
 evaluation fixed.
+Optional [same-corpus distillation](docs/distillation.md) combines original labels
+with a verified frozen teacher's probabilities and records the teacher's costs.
 
 ```python
 import torch
