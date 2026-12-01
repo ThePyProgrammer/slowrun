@@ -83,18 +83,41 @@ class GPT(nn.Module):
             raise ValueError("Tokens must have shape (batch, time), within the context length")
         if tokens.dtype not in (torch.int32, torch.int64):
             raise ValueError("Token IDs must be int32 or int64")
+        return self._features_from_embeddings(self.embedding(tokens), positions, document_ids,
+                                              passes, backprop_passes)
+
+    def forward_features_from_embeddings(self, embeddings, *, positions=None, document_ids=None,
+                                        passes=None, backprop_passes=None):
+        """Use unnormalized (batch, time, width) embeddings, retaining their gradients.
+
+        Input normalization, residual anchors, recurrence and readout semantics are
+        identical to the integer-token path. Callers own any embedding projection.
+        """
+        if (embeddings.ndim != 3 or embeddings.size(-1) != self.spec.width
+                or not 1 <= embeddings.size(1) <= self.spec.context_length):
+            raise ValueError("Embeddings must have shape (batch, time, width), within the context length")
+        if (not embeddings.is_floating_point() or embeddings.dtype != self.embedding.weight.dtype
+                or embeddings.device != self.embedding.weight.device):
+            raise ValueError("Embeddings must match the embedding table's floating dtype and device")
+        return self._features_from_embeddings(embeddings, positions, document_ids, passes, backprop_passes)
+
+    def _features_from_embeddings(self, embeddings, positions, document_ids, passes, backprop_passes):
+        shape = embeddings.shape[:2]
         if positions is None:
-            positions = torch.arange(tokens.size(1), device=tokens.device)
-        if positions.shape not in (tokens.shape, (tokens.size(1),)) or positions.dtype not in (torch.int32, torch.int64):
+            positions = torch.arange(shape[1], device=embeddings.device)
+        if positions.shape not in (shape, (shape[1],)) or positions.dtype not in (torch.int32, torch.int64):
             raise ValueError("Positions must be integer indices shaped (time,) or (batch, time)")
-        if document_ids is not None and (document_ids.shape != tokens.shape or document_ids.dtype not in (torch.int32, torch.int64)):
+        if document_ids is not None and (document_ids.shape != shape or document_ids.dtype not in (torch.int32, torch.int64)):
             raise ValueError("Document IDs must be integer indices shaped like tokens")
-        x = self.input_norm(self.embedding(tokens))
+        x = self.input_norm(embeddings)
         x = self.execution(self.blocks, x, positions, document_ids, passes=passes, backprop_passes=backprop_passes)
         return self.final_norm(x)
 
     def forward(self, tokens, **kwargs):
         return self.head(self.forward_features(tokens, **kwargs))
+
+    def forward_from_embeddings(self, embeddings, **kwargs):
+        return self.head(self.forward_features_from_embeddings(embeddings, **kwargs))
 
     def describe(self):
         roles = Counter()

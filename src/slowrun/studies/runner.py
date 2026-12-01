@@ -193,6 +193,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
         report.update(planned_updates=planned, microbatches_per_epoch=train_data.num_batches)
         if training.attention_windows is not None:
             training.attention_windows.validate(context_length=model_spec.context_length,total_steps=planned)
+        if training.objective.distillation is not None and training.objective.distillation.perturbation is not None:
+            training.objective.distillation.perturbation.validate(total_steps=planned)
         if soup is not None and soup.horizon != planned:
             raise ValueError("Frozen soup horizon must equal the complete study schedule")
         synchronize(trainer.device)
@@ -325,6 +327,11 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
                 teacher_input_tokens=sum(row.get('distillation',{}).get('teacher_input_tokens',0) for row in rows),
                 teacher_recurrent_token_visits=sum(row.get('distillation',{}).get('teacher_recurrent_token_visits',0) for row in rows),
                 note='Rows cover completed student updates; provider stats include teacher calls in failed student attempts. Clean evaluation never calls the teacher.')
+            if training.objective.distillation.perturbation is not None:
+                report['distillation']['perturbation']=dict(
+                    **{key:sum(row.get('distillation',{}).get('perturbation',{}).get(key,0) for row in rows)
+                        for key in ('preparation_seconds','extra_embedding_lookups')},
+                    note='Completed rows only; random embedding lookups are auxiliary work, not new corpus tokens. Historical clean_ce means original-label CE on the recorded clean/perturbed student input.')
             report['external_work'].update(teacher_training_seconds=teacher.info['original_training_seconds'] if teacher is not None else 0.0,
                 teacher_seconds=(teacher.info['original_training_seconds']+teacher.load_seconds+teacher.stats['inference_seconds']) if teacher is not None else 0.0,
                 note='Original teacher training is outside student wall; teacher load/inference is already inside student wall. Do not add it twice. Entropy scoring is unsupported.')

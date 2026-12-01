@@ -88,6 +88,42 @@ class OptimizerSpec:
 
 
 @dataclass(frozen=True)
+class TokenNoiseSpec:
+    """Early additive sparse token-space noise; sigma is a coefficient scale."""
+
+    mode: str = 'both'
+    sigma: float = 0.4
+    k: int = 8
+    until_update: int = 0
+    seed: int = 1729
+    protected_ids: tuple[int, ...] = ()
+
+    def __post_init__(self):
+        object.__setattr__(self, 'protected_ids', tuple(self.protected_ids))
+
+    def validate(self, *, vocab_size=None, total_steps=None):
+        if (self.mode not in ('none','teacher','student','both')
+                or type(self.sigma) not in (int,float) or not math.isfinite(self.sigma) or self.sigma < 0
+                or type(self.k) is not int or self.k < 1
+                or type(self.until_update) is not int or self.until_update < 0
+                or type(self.seed) is not int or not 0 <= self.seed < 2**63):
+            raise ValueError('Invalid token-noise side, sigma, k, transition or seed')
+        if (any(type(i) is not int or i < 0 for i in self.protected_ids)
+                or len(set(self.protected_ids)) != len(self.protected_ids)):
+            raise ValueError('Token-noise protected IDs must be unique nonnegative integers')
+        if vocab_size is not None and (any(i >= vocab_size for i in self.protected_ids)
+                or len(self.protected_ids) >= vocab_size):
+            raise ValueError('Token noise needs real protected IDs and at least one unprotected vocabulary ID')
+        if total_steps is not None and (type(total_steps) is not int or total_steps < 1
+                or self.until_update >= total_steps):
+            raise ValueError('Token-noise transition must leave a clean stage inside the original planned horizon')
+        return self
+
+    def active(self, side, step):
+        return self.sigma > 0 and self.mode in (side,'both') and 0 <= step < self.until_update
+
+
+@dataclass(frozen=True)
 class DistillationSpec:
     alpha: float = 0.5
     temperature: float = 1.0
@@ -96,15 +132,22 @@ class DistillationSpec:
     teacher: TeacherArtifact | None = None
     tokenizer_sha256: str = ''
     training_cache_sha256: str = ''
+    perturbation: TokenNoiseSpec | None = None
 
     def __post_init__(self):
         if isinstance(self.teacher,dict): object.__setattr__(self,'teacher',TeacherArtifact(**self.teacher))
+        if isinstance(self.perturbation,dict): object.__setattr__(self,'perturbation',TokenNoiseSpec(**self.perturbation))
 
     def validate(self):
         if (type(self.alpha) not in (int,float) or not math.isfinite(self.alpha) or not 0<=self.alpha<=1
                 or type(self.temperature) not in (int,float) or not math.isfinite(self.temperature) or self.temperature<=0
                 or type(self.temperature_squared) is not bool or self.anneal not in ('constant','linear')):
             raise ValueError('Invalid distillation alpha, temperature or annealing convention')
+        if self.perturbation is not None:
+            if not isinstance(self.perturbation,TokenNoiseSpec): raise ValueError('Invalid token-noise config')
+            self.perturbation.validate()
+            if self.alpha == 0 and self.perturbation.sigma > 0 and self.perturbation.mode != 'none':
+                raise ValueError('Positive token noise requires a positive base distillation alpha')
         if self.teacher is not None:
             if not isinstance(self.teacher,TeacherArtifact): raise ValueError('Teacher must be a TeacherArtifact')
             self.teacher.validate()

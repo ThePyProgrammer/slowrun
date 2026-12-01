@@ -136,6 +136,7 @@ class FrozenTeacher:
         self.stats=dict(attempted_calls=0,completed_calls=0,attempted_input_tokens=0,completed_input_tokens=0,
             completed_recurrent_token_visits=0,inference_seconds=0.0,integrity_restorations=0,
             returned_logit_storage_highwater_bytes=0)
+        self.last_noise=None
         self.load_seconds=perf_counter()-start
 
     def _versions(self):
@@ -160,17 +161,25 @@ class FrozenTeacher:
             raise ValueError('Frozen teacher state changed and was restored')
 
     @torch.no_grad()
-    def logits(self,tokens,*,positions=None,document_ids=None):
+    def logits(self,tokens,*,positions=None,document_ids=None,noise_draw=None):
         if tokens.device.type!='cpu': raise ValueError('Frozen teacher inference requires CPU inputs')
         if self._versions()!=self.versions:
             self.restore(); raise ValueError('Frozen teacher state changed before inference and was restored')
         modes=[(module,module.training) for module in self.model.modules()]
         self.stats['attempted_calls']+=1; self.stats['attempted_input_tokens']+=tokens.numel()
         start=perf_counter(); failed=True
+        self.last_noise=None
         try:
             self.model.eval()
             with torch.random.fork_rng(devices=[]):
-                logits=self.model(tokens,positions=positions,document_ids=document_ids)
+                if noise_draw is None:
+                    logits=self.model(tokens,positions=positions,document_ids=document_ids)
+                else:
+                    from .token_noise import project_token_noise
+                    self.stats['noisy_attempted_calls']=self.stats.get('noisy_attempted_calls',0)+1
+                    self.stats['noise_extra_embedding_lookups']=self.stats.get('noise_extra_embedding_lookups',0)+noise_draw.metadata['extra_embedding_lookups']
+                    embeddings,self.last_noise=project_token_noise(self.model,tokens,noise_draw)
+                    logits=self.model.forward_from_embeddings(embeddings,positions=positions,document_ids=document_ids)
             self.stats['completed_calls']+=1; self.stats['completed_input_tokens']+=tokens.numel()
             self.stats['completed_recurrent_token_visits']+=tokens.numel()*self.model.execution.passes
             self.stats['returned_logit_storage_highwater_bytes']=max(self.stats['returned_logit_storage_highwater_bytes'],logits.untyped_storage().nbytes())
