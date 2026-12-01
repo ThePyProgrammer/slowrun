@@ -31,8 +31,9 @@ class StudyBudgetExceeded(RuntimeError):
 class WallBudget:
     """Check at work boundaries; cannot interrupt an individual Torch operation."""
 
-    def __init__(self, seconds, *, clock=perf_counter, start=None):
+    def __init__(self, seconds, *, clock=perf_counter, start=None, parent=None):
         self.seconds, self.clock = seconds, clock
+        self.parent = parent
         self.start = clock() if start is None else start
 
     @property
@@ -42,6 +43,7 @@ class WallBudget:
     def check(self):
         if self.elapsed > self.seconds:
             raise StudyBudgetExceeded("Frozen wall budget exceeded at a work boundary")
+        if self.parent is not None: self.parent.check()
 
 
 def _write_json(path, value):
@@ -121,7 +123,7 @@ def validate_completion(*, planned_updates, attempted_updates, applied_updates, 
         raise ValueError("An incomplete schedule or skipped optimizer update cannot be labeled complete")
 
 
-def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
+def run_study(protocol_path, datasets, byte_counts, directory, *, repository, shared_budget=None):
     """Execute a frozen finite study; write failure artifacts and re-raise errors.
 
     Only final candidates listed before execution can be selected, and report
@@ -157,7 +159,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
     directory.mkdir(parents=True, exist_ok=False)
     _write_json(directory / "config.json", dict(protocol=p, protocol_sha256=protocol.sha256))
     (directory / "history.jsonl").touch()
-    budget = WallBudget(p["budget"]["max_wall_seconds"], start=wall_start)
+    budget = WallBudget(p["budget"]["max_wall_seconds"], start=wall_start,parent=shared_budget)
     report = dict(protocol_sha256=protocol.sha256, claim=p["claim"], status="running",
                   started_utc=datetime.now(timezone.utc).isoformat(), metrics=p["metrics"],
                   unique_training_tokens=p["splits"]["train"]["unique_tokens"],
@@ -169,6 +171,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                   initial_training_ce=None, final_training_ce=None, selected_candidate=None,
                   calibration_metrics={}, report_metrics=None, checkpoints={})
     trainer = None
+    if shared_budget is not None: report['shared_budget_seconds']=shared_budget.seconds
     train_data = None
     curve_interval = p["validation"].get("curve_every_epochs", 0)
     if curve_interval:
@@ -233,6 +236,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
         start = perf_counter()
         fit = trainer.fit(train_data, max_steps=p["budget"]["max_updates"],
                           epoch_observer=record_curve if curve_interval else None)
+        if trainer.teacher is not None: trainer.teacher.verify_state()
         synchronize(trainer.device)
         report["timings"]["fit_seconds"] = perf_counter() - start
         applied = sum(row["optimizer_updated"] for row in trainer.rows)
@@ -272,7 +276,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                             metadata = dict(protocol_sha256=protocol.sha256, member=index)
                             if data.transform_specs:
                                 metadata["data"] = p["data"]
-                            if training.objective.mir is not None or training.attention_windows is not None:
+                            if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None:
                                 metadata["training"] = p["training"]
                             if training.attention_windows is not None:
                                 metadata['attention_window_state']=trainer.attention_window_state
@@ -285,7 +289,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
                         metadata = dict(protocol_sha256=protocol.sha256, candidate=kind)
                         if data.transform_specs:
                             metadata["data"] = p["data"]
-                        if training.objective.mir is not None or training.attention_windows is not None:
+                        if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None:
                             metadata["training"] = p["training"]
                         if training.attention_windows is not None:
                             metadata['attention_window_state']=trainer.attention_window_state
@@ -313,6 +317,17 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
         raise
     finally:
         rows = trainer.rows if trainer is not None else []
+        if training.objective.distillation is not None:
+            teacher=trainer.teacher if trainer is not None else None
+            report['distillation']=dict(config=p['training']['objective']['distillation'],
+                teacher=teacher.report() if teacher is not None else None,
+                teacher_forward_calls=sum(row.get('distillation',{}).get('teacher_forward_calls',0) for row in rows),
+                teacher_input_tokens=sum(row.get('distillation',{}).get('teacher_input_tokens',0) for row in rows),
+                teacher_recurrent_token_visits=sum(row.get('distillation',{}).get('teacher_recurrent_token_visits',0) for row in rows),
+                note='Rows cover completed student updates; provider stats include teacher calls in failed student attempts. Clean evaluation never calls the teacher.')
+            report['external_work'].update(teacher_training_seconds=teacher.info['original_training_seconds'] if teacher is not None else 0.0,
+                teacher_seconds=(teacher.info['original_training_seconds']+teacher.load_seconds+teacher.stats['inference_seconds']) if teacher is not None else 0.0,
+                note='Original teacher training is outside student wall; teacher load/inference is already inside student wall. Do not add it twice. Entropy scoring is unsupported.')
         if training.attention_windows is not None:
             report['attention_windows']=dict(schedule=p['training']['attention_windows'],
                 schedule_sha256=training.attention_windows.sha256,
@@ -349,6 +364,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository):
         report["timings"].update(updates_including_lazy_compile_seconds=sum(row["seconds"] for row in rows),
                                   first_update_seconds=rows[0]["seconds"] if rows else None,
                                   wall_through_scoring_seconds=budget.elapsed)
+        if training.objective.distillation is not None:
+            report['distillation']['charged_method_seconds']=budget.elapsed+report['external_work']['teacher_training_seconds']
         report["peak_allocated_bytes"] = (torch.cuda.max_memory_allocated(trainer.device)
                                           if trainer is not None and trainer.device.type == "cuda" else None)
         report["peak_reserved_bytes"] = (torch.cuda.max_memory_reserved(trainer.device)

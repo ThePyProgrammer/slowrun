@@ -83,8 +83,16 @@ def objective_weights(spec, step=0, total_steps=1):
     return tuple(weights)
 
 
-def build_objective(spec=None, *, step=0, total_steps=1):
+def build_objective(spec=None, *, step=0, total_steps=1, teacher=None):
     spec = spec or ObjectiveSpec()
+    if spec.distillation is not None:
+        spec.distillation.validate()
+        if spec.kind!='ce' or spec.backend!='torch' or spec.mir is not None:
+            raise ValueError('Distillation requires plain Torch CE')
+        alpha=spec.distillation.effective_alpha(step,total_steps)
+        if alpha==0: return CrossEntropy()
+        from .distillation import DistillationObjective
+        return DistillationObjective(spec.distillation,teacher,alpha)
     if spec.mir is not None:
         if not isinstance(spec.mir, MIRSpec):
             raise ValueError("mir must be an MIRSpec or None")

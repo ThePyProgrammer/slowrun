@@ -23,6 +23,7 @@ from slowrun.training.config import (
 )
 from slowrun.training.objectives import build_objective
 from slowrun.training.windows import AttentionWindowSchedule, validate_window_runtime
+from slowrun.training.distillation import validate_distillation_runtime
 
 
 def canonical_json(value):
@@ -147,6 +148,8 @@ class StudyProtocol:
             payload["rng_policy"] += "; FIM v1 CPU SHA256(seed, epoch, original doc ID, fragment ID), shared across ranks; zero/eval bypass"
         if training.objective.mir is not None:
             payload["rng_policy"] += "; MIR v1 isolated CPU per-row rate/mask streams keyed by seed/rank/epoch/step/microbatch; lambda0 skips noise"
+        if training.objective.distillation is not None:
+            payload['rng_policy']+='; distillation v1 alpha0 skips teacher loading/inference; private eval/no-grad teacher load/inference preserves CPU RNG'
         return cls.from_dict(payload)
 
     @classmethod
@@ -178,6 +181,15 @@ class StudyProtocol:
         if training.corruption is not None:
             training.corruption.validate(model_vocab_size=model.vocab_size)
         data, runtime = DataSpec(**p["data"]), RuntimeSpec(**p["runtime"])
+        validate_distillation_runtime(training,runtime)
+        if training.objective.distillation is not None:
+            if data.transform_specs: raise ValueError('Distillation does not support data transforms')
+            config=training.objective.distillation
+            if config.alpha>0:
+                if (config.tokenizer_sha256!=p['splits']['train']['tokenizer_sha256']
+                        or config.training_cache_sha256!=p['splits']['train']['cache_sha256']):
+                    raise ValueError('Student actual split/tokenizer differs from distillation declaration')
+                config.teacher.verify_student(p)
         validate_window_runtime(training.attention_windows,model,runtime)
         data.validate(vocab_size=model.vocab_size, context_length=model.context_length)
         if data.active_transform is not None:

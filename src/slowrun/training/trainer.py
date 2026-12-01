@@ -22,6 +22,8 @@ from .config import TrainingSpec
 from .corruption import InputCorruption
 from .meta import temporary_adaptation
 from .mir import MaskedInputRegularization
+from .distillation import DistillationObjective,validate_distillation_runtime
+from .teacher import FrozenTeacher
 from .objectives import build_objective
 from .parameter_groups import build_optimizer
 from .schedules import learning_rate_multiplier, muon_momentum
@@ -75,7 +77,7 @@ class FitResult:
 
 class Trainer:
     def __init__(self, model, training=None, runtime=None, *, optimizer=None, soup=None, batch_observer=None,
-                 corruption_rank=0):
+                 corruption_rank=0, teacher=None):
         self.model = model
         self.training = (training or TrainingSpec()).validate()
         if type(corruption_rank) is not int or not 0 <= corruption_rank < 2**63:
@@ -84,6 +86,7 @@ class Trainer:
         self.corruption = (InputCorruption(self.training.corruption, model_vocab_size=model.spec.vocab_size)
                            if self.training.corruption is not None else None)
         self.runtime = runtime or RuntimeSpec()
+        validate_distillation_runtime(self.training,self.runtime)
         validate_window_runtime(self.training.attention_windows,model.spec,self.runtime)
         self.attention_window_state = None
         self.device, self.dtype = resolve_device(self.runtime)
@@ -92,7 +95,20 @@ class Trainer:
             if self.dtype != torch.float32 or any(p.is_floating_point() and p.dtype != torch.float32 for p in model.parameters()):
                 raise ValueError("MIR's initial contract requires FP32 parameters and runtime precision")
         self.model.to(self.device)
+        self.teacher=None
+        distillation=self.training.objective.distillation
+        if distillation is not None and distillation.alpha>0:
+            self.teacher=teacher or FrozenTeacher(distillation.teacher,model.spec,
+                tokenizer_sha256=distillation.tokenizer_sha256,training_cache_sha256=distillation.training_cache_sha256)
+            if self.teacher.artifact!=distillation.teacher: raise ValueError('Runtime teacher differs from frozen config')
+            if any(p.dtype!=torch.float32 for p in model.parameters()): raise ValueError('Distillation student parameters must be FP32')
         self.optimizer = optimizer or build_optimizer(model, self.training.optimizer)
+        if distillation is not None:
+            student_ids={id(p) for p in self.model.parameters()}
+            if any(id(p) not in student_ids for group in self.optimizer.param_groups for p in group['params']):
+                raise ValueError('Only student parameters may enter the distillation optimizer')
+            if self.teacher is not None and student_ids & {id(p) for p in self.teacher.model.parameters()}:
+                raise ValueError('Teacher and student parameter ownership must be disjoint')
         for group in self.optimizer.param_groups:
             group.setdefault("initial_lr", group["lr"])
             group.setdefault("initial_wd", group.get("weight_decay", 0.0))
@@ -150,11 +166,12 @@ class Trainer:
         passes = self.model.execution.passes
         if self.model.execution.recurrent and step / max(total_steps, 1) < 1 - self.training.recurrence_transition_fraction:
             passes = 1
-        objective = build_objective(self.training.objective, step=step, total_steps=total_steps)
+        objective = build_objective(self.training.objective, step=step, total_steps=total_steps,teacher=self.teacher)
         self.optimizer.zero_grad(set_to_none=True)
         self.model.train()
         loss_sum = 0.0
         mir_calls = []
+        distillation_calls=[]
         if isinstance(objective, MaskedInputRegularization):
             epoch = step // steps_per_epoch+1 if epoch is None else epoch
 
@@ -175,6 +192,8 @@ class Trainer:
                         mir_calls.append(dict(stream=stream, valid_targets=count, identity=identity, **objective.last_metrics))
                     else:
                         loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes, **kwargs)
+                        if isinstance(objective,DistillationObjective):
+                            distillation_calls.append(dict(stream=stream,**objective.last_metrics))
                 fraction = count / total_tokens
                 self.scaler.scale(loss * fraction).backward()
                 loss_sum += float(loss.detach()) * fraction
@@ -222,6 +241,17 @@ class Trainer:
                 **{key: sum(call[key] for call in mir_calls) for key in ("eligible_tokens", "selected_tokens",
                     "changed_tokens", "preparation_seconds", "clean_forward_loss_seconds", "masked_forward_loss_seconds",
                     "clean_forward_calls", "masked_forward_calls")}, calls=mir_calls)
+        if self.training.objective.distillation is not None:
+            spec=self.training.objective.distillation; alpha=spec.effective_alpha(step,total_steps)
+            weighted=lambda key:sum(call[key]*call['valid_targets']/total_tokens for call in distillation_calls)
+            corruption_record['distillation']=dict(alpha=alpha,temperature=spec.temperature,temperature_squared=spec.temperature_squared,
+                clean_ce=weighted('clean_ce') if distillation_calls else loss_sum,
+                forward_kl=weighted('forward_kl') if distillation_calls else None,
+                scaled_kl=weighted('scaled_kl') if distillation_calls else 0.0,
+                weighted_ce=weighted('weighted_ce') if distillation_calls else loss_sum,
+                weighted_kl=weighted('weighted_kl') if distillation_calls else 0.0,total_loss=loss_sum,
+                **{key:sum(call[key] for call in distillation_calls) for key in ('teacher_forward_calls','teacher_input_tokens',
+                    'teacher_recurrent_token_visits','teacher_inference_seconds','student_forward_loss_seconds')},calls=distillation_calls)
         return dict(step=step + 1, loss=loss_sum, tokens=total_tokens, passes=passes,
                     lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated,
                     **corruption_record)
@@ -229,6 +259,8 @@ class Trainer:
     def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None, epoch_observer=None):
         from slowrun.experiment import validate_transform_training
         if getattr(data, "transform_spec", None) is not None:
+            if self.training.objective.distillation is not None:
+                raise ValueError('Distillation does not support transformed training batches')
             validate_transform_training(data.transform_spec, self.training)
         if steps_per_epoch is None:
             count = getattr(data, "num_batches", getattr(data, "num_steps", None))
