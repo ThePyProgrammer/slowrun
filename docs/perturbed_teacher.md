@@ -41,7 +41,8 @@ noise eligibility. Generated lookup IDs are auxiliary work, not fresh data.
 
 Teacher/student and ID/coefficient streams have isolated CPU generators keyed by
 seed, rank, original update index, microbatch and side. A side's draws match its
-draws in the `both` control. Fixed-shape future-token/document changes cannot
+draws in the `both` control. This matches random IDs and coefficients; learned
+student embedding vectors may diverge after updates. Fixed-shape future-token/document changes cannot
 change a prefix's draws. Zero sigma, disabled side, late-clean and all-ineligible
 batches bypass all random draws and use the original integer model path.
 
