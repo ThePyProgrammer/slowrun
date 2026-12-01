@@ -252,6 +252,7 @@ class TokenNoiseTests(unittest.TestCase):
             with patch.object(example,'run_study',side_effect=AssertionError('Dry run trained')):
                 plan,teacher,data,counts=example.freeze_workflow(folder,self.root)
             self.assertFalse(plan['training_launched']); self.assertEqual(set(plan['student_templates']),set(example.CELLS))
+            self.assertEqual(json.loads((folder/'plan.json').read_text())['plan'],plan)
             for raw in plan['student_templates'].values():
                 self.assertIsNone(raw['training']['objective']['distillation']['teacher'])
                 self.assertEqual(raw['model']['width'],32); self.assertEqual(raw['seed'],42)

@@ -91,6 +91,8 @@ def freeze_workflow(output,repository):
         metrics=dict(ce='nats/token',bpb='bits/byte',sigma='token-space Gaussian coefficient scale'),
         source='https://arxiv.org/html/2611.11598v1',
         cost_scope='Initial plan preparation separately timed outside shared execution budget; original teacher once jointly, once per standalone method; final serialization/hashing separate.')
+    # asdict preserves tuples; compare the same JSON representation on reload.
+    plan=json.loads(json.dumps(plan,allow_nan=False))
     write(output/'plan.json',dict(plan=plan,plan_sha256=content_hash(plan)))
     write(output/'preparation.json',dict(initial_plan_preparation_seconds=perf_counter()-start,
         timer='Before directory/data/protocol preparation through completed plan serialization; this preparation record excluded.',plan_sha256=content_hash(plan)))
