@@ -16,6 +16,7 @@ claims; use each topic's limitations and linked GitHub issue for current status.
 | Data | `fim` | [Fill-in-the-Middle training](data/fim/README.md) |
 | Objectives | `mir` | [Masked-input regularization](objectives/mir/README.md) |
 | Evaluation | `checkpoint_ensembles` | [Calibrated independent checkpoint ensembles](evaluation/checkpoint_ensembles/README.md) |
+| Studies | `compute_allocation` | [Bounded allocation and local transfer](studies/compute_allocation/README.md) |
 
 Frozen JSON and image records were moved without changing their bytes. Embedded
 paths describe the original validated layout: for example, the historical

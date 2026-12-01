@@ -69,6 +69,8 @@ a handwritten loop. Document-aware batching, strided evaluation, temporary LoRA
 TTT, and fixed trajectory probability mixtures have separate explicit APIs.
 Independent [checkpoint ensembles](docs/checkpoint_ensembles.md) combine compatible
 models of different sizes, with weights fitted only on a separate calibration split.
+A separate [bounded allocation planner](docs/compute_allocation.md) jointly tunes
+learning rate/decay and suggests model/epoch/ensemble choices under an explicit budget.
 
 ## Package responsibilities
 
