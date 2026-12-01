@@ -51,8 +51,9 @@ architecture windows. For handwritten loops, `resolve_attention_windows` and
 through backward, including any recomputation.
 
 History records schedule SHA-256, stage/original horizon, per-layer configured
-bounds, backend bounds for actual input lengths, optimizer-applied flag and
-restoration state. Preparation seconds are Python configuration time; the recorded
+bounds, resolved backend bounds for supplied input lengths, optimizer-applied flag
+and restoration state. Bounds are configuration, not per-forward call counters.
+Preparation seconds are Python configuration time; the recorded
 study's complete synchronized update time includes application/restoration.
 Model specs remain immutable. Save checkpoints after leaving override scopes;
 `save_model` rejects active scopes. The study runner includes training config and
