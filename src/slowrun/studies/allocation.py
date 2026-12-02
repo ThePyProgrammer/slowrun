@@ -92,7 +92,8 @@ class AllocationCell:
         # The generic proxy accepts explicit extra work; this convenience adapter
         # deliberately supports only work that the saved plain-CE example measures.
         if (training.objective.kind != 'ce' or training.objective.mir is not None or training.objective.distillation is not None
-                or training.meta.every or training.corruption is not None or training.attention_windows is not None or data.transform_specs
+                or training.meta.every or training.corruption is not None or training.attention_windows is not None
+                or training.step_strategy is not None or data.transform_specs
                 or p['runtime']['device'] != 'cpu' or p['runtime']['precision'] != 'fp32'
                 or not isinstance(spec.topology,S.Sequential)):
             raise ValueError('Protocol adapter requires plain CPU FP32 CE without transforms/meta/recurrence')

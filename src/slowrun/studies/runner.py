@@ -279,7 +279,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
                             metadata = dict(protocol_sha256=protocol.sha256, member=index)
                             if data.transform_specs:
                                 metadata["data"] = p["data"]
-                            if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None or training.entropy_dropout is not None:
+                            if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None or training.entropy_dropout is not None or training.step_strategy is not None:
                                 metadata["training"] = p["training"]
                             if training.attention_windows is not None:
                                 metadata['attention_window_state']=trainer.attention_window_state
@@ -292,7 +292,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
                         metadata = dict(protocol_sha256=protocol.sha256, candidate=kind)
                         if data.transform_specs:
                             metadata["data"] = p["data"]
-                        if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None or training.entropy_dropout is not None:
+                        if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None or training.entropy_dropout is not None or training.step_strategy is not None:
                             metadata["training"] = p["training"]
                         if training.attention_windows is not None:
                             metadata['attention_window_state']=trainer.attention_window_state
@@ -320,6 +320,13 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
         raise
     finally:
         rows = trainer.rows if trainer is not None else []
+        if training.step_strategy is not None:
+            from slowrun.training.sharpness import COUNTERS
+            report['step_strategy']=dict(config=p['training']['step_strategy'],
+                last_state=trainer.step_strategy_state if trainer is not None else None,
+                **{key:sum(row.get('step_strategy',{}).get(key,0) for row in rows)
+                    for key in (*COUNTERS,'strategy_seconds','clean_seconds','probe_seconds')},
+                note='Counters cover completed updates; last_state retains failed-attempt phase/work. Row loss is clean CE. Functional probe is a VJP, not perturbed CE. Snapshots/shadows/timers overlap enclosing update wall; no FLOP or peak-memory certification.')
         if training.entropy_dropout is not None:
             policy=trainer.entropy_dropout if trainer is not None else None
             report['entropy_dropout']=dict(config=p['training']['entropy_dropout'],policy=policy.report() if policy else None,

@@ -58,6 +58,8 @@ Optional [early perturbed-teacher distillation](docs/perturbed_teacher.md) adds
 independent token-space noise with teacher-only, student-only and clean controls.
 Optional [cached entropy-guided dropout](docs/entropy_dropout.md) suppresses
 selected inputs with a frozen mean embedding and matched random-mask controls.
+Optional [Functional-SAM steps](docs/functional_sam.md) use a detached clean-logit
+derivative through a perturbed model, with ordinary-SAM and zero-radius controls.
 
 ```python
 import torch

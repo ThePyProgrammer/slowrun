@@ -19,7 +19,7 @@ from slowrun import specs as S
 from slowrun.experiment import DataSpec, EvaluationSpec, RuntimeSpec, validate_transform_training
 from slowrun.runtime import resolve_device
 from slowrun.training.config import (
-    CorruptionSpec, EntropyDropoutSpec, MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
+    CorruptionSpec, EntropyDropoutSpec, SharpnessSpec, MetaGradientSpec, ObjectiveSpec, OptimizerSpec, ScheduleSpec, TrainingSpec,
 )
 from slowrun.training.objectives import build_objective
 from slowrun.training.windows import AttentionWindowSchedule, validate_window_runtime
@@ -74,6 +74,7 @@ def hardware_identity(runtime):
 
 def training_from_dict(value):
     value = dict(value)
+    if value.get('step_strategy') is not None: value['step_strategy']=SharpnessSpec(**value['step_strategy'])
     if value.get('entropy_dropout') is not None: value['entropy_dropout']=EntropyDropoutSpec(**value['entropy_dropout'])
     if value.get('attention_windows') is not None:
         value['attention_windows']=AttentionWindowSchedule(**value['attention_windows'])
@@ -159,6 +160,8 @@ class StudyProtocol:
                 payload['rng_policy']+='; token noise v1 isolated CPU SHA256(seed,rank,step,microbatch,side,substream); zero/disabled/late bypass; independent teacher/student streams'
         if training.entropy_dropout is not None:
             payload['rng_policy']+='; entropy dropout v1 isolated CPU SHA256(seed,rank,step,microbatch,substream); zero bypass; random placement exactly matches targeted per-row counts'
+        if training.step_strategy is not None:
+            payload['rng_policy']+='; sharpness v1 probe replays each clean CPU microbatch state; success advances one clean sweep; failure restores entry RNG; rho0 ordinary path'
         return cls.from_dict(payload)
 
     @classmethod
@@ -191,6 +194,9 @@ class StudyProtocol:
             training.corruption.validate(model_vocab_size=model.vocab_size)
         data, runtime = DataSpec(**p["data"]), RuntimeSpec(**p["runtime"])
         validate_distillation_runtime(training,runtime)
+        from slowrun.training.sharpness import validate_sharpness_runtime
+        validate_sharpness_runtime(training,runtime)
+        if training.step_strategy is not None and data.transform_specs: raise ValueError('Sharpness strategies do not support data transforms')
         from slowrun.training.entropy_dropout import validate_entropy_runtime
         validate_entropy_runtime(training,runtime)
         if training.entropy_dropout is not None:

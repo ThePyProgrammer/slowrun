@@ -80,6 +80,7 @@ class TeacherArtifact:
             raise ValueError('Teacher protocol/source/tokenizer/cache declaration differs from actual evidence')
         if (objective['kind']!='ce' or objective['backend']!='torch' or objective.get('mir') is not None
                 or training.get('entropy_dropout') is not None
+                or training.get('step_strategy') is not None
                 or training.get('corruption') is not None or training.get('attention_windows') is not None
                 or training['meta']['every'] or DataSpec(**p['data']).transform_specs
                 or runtime['device']!='cpu' or runtime['precision']!='fp32' or runtime['compile']

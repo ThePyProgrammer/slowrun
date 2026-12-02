@@ -79,6 +79,10 @@ class AllocationTests(unittest.TestCase):
         raw['training']['attention_windows']=dict(stages=[dict(start_update=0,short_window=4,long_window=8)],last_full=True)
         with self.assertRaisesRegex(ValueError,'plain CPU'):
             AllocationCell.from_protocol('one','rung',StudyProtocol.from_dict(raw),datasets,phase='fitting')
+        raw=protocol.to_dict()
+        raw['training']['step_strategy']=dict(kind='functional_sam',rho=0.05)
+        with self.assertRaisesRegex(ValueError,'plain CPU'):
+            AllocationCell.from_protocol('one','rung',StudyProtocol.from_dict(raw),datasets,phase='fitting')
 
     def test_joint_transfer_runtime_and_loss_match_analytic_references(self):
         cells,obs,scores=toy()
