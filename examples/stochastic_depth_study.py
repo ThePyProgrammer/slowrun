@@ -22,17 +22,31 @@ def main():
     protocol, datasets, byte_counts = diagnostic_protocol(Path.cwd())
     payload = protocol.to_dict()
     model = S.from_dict(payload['model'])
-    model = replace(model, block=replace(model.block,
-        stochastic_depth=S.StochasticDepth(max_rate=args.max_rate)))
+    model = replace(
+        model,
+        block=replace(model.block, stochastic_depth=S.StochasticDepth(max_rate=args.max_rate))
+    )
     model.validate()
     payload['model'] = model.to_dict()
     protocol = StudyProtocol.from_dict(payload)
     path = protocol.freeze(args.output / 'protocol.json')
-    print(json.dumps(dict(protocol=str(path), sha256=protocol.sha256, training_launched=False)), flush=True)
+    print(
+        json.dumps(dict(protocol=str(path), sha256=protocol.sha256, training_launched=False)),
+        flush=True
+    )
     if args.run:
         result = run_study(path, datasets, byte_counts, args.output / 'run', repository=Path.cwd())
-        print(json.dumps(dict(status=result['status'], initial_train_ce=result['initial_training_ce']['val_loss'],
-            final_train_ce=result['final_training_ce']['val_loss'], report=result['report_metrics'])), flush=True)
+        print(
+            json.dumps(
+                dict(
+                    status=result['status'],
+                    initial_train_ce=result['initial_training_ce']['val_loss'],
+                    final_train_ce=result['final_training_ce']['val_loss'],
+                    report=result['report_metrics']
+                )
+            ),
+            flush=True
+        )
 
 
 if __name__ == '__main__':
