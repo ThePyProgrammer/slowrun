@@ -186,6 +186,15 @@ def inventory(base, output):
         ]
         tensor_functions = []
         for function in functions:
+            owners = sorted(
+                (
+                    node for node in ast.walk(tree)
+                    if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                    and node.lineno < function.lineno and node.end_lineno >= function.end_lineno
+                ),
+                key=lambda node: node.lineno,
+            )
+            qualified_name = ".".join([node.name for node in owners] + [function.name])
             operations = sorted(
                 {
                     node.attr
@@ -201,7 +210,7 @@ def inventory(base, output):
             if operations:
                 tensor_functions.append(
                     dict(
-                        name=function.name,
+                        name=qualified_name,
                         line=function.lineno,
                         operations=operations,
                         reviewed=False

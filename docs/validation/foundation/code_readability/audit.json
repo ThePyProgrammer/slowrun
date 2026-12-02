@@ -1,0 +1,2957 @@
+{
+  "schema_version": 1,
+  "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+  "python": [
+    {
+      "path": "examples/allocation_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "53616b388cc62a88eb853dcfadc5b67ae56157dd7734bcb1c3f18fbb5aad36a6",
+      "baseline_ast_sha256": "f8d251b6cea1f02bc7501993c9f082906076a165cbe0b3510502ba03a7d2d430",
+      "lines": 260,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 7,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/build_gpt.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "fbf2c996353364c099cc3bf40a89b8fa8640cef093de0e1cff0c80d53208e3e7",
+      "baseline_ast_sha256": "24a57180996c3f6ac603c28cfef08e3266c70f9341e37391e99eede52242ce07",
+      "lines": 48,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/checkpoint_ensemble_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b564e749b66a2b6646c9b6e71a0210a1e4dd0f704e266e1836f5056415d0ac4f",
+      "baseline_ast_sha256": "7c8ca6e4e3b34f29824b7435e7fae80604dd9aeb3febbf24889a0fbe61bf3935",
+      "lines": 161,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/corruption_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "54cbee88da1d71b570c2b2bcfb0e5f9fb4f3835634ad2e7849fd1002ed6c3a72",
+      "baseline_ast_sha256": "1f6d8a3905183c10ccfef7608d853a84fc203c27f35c1071431159794074c2aa",
+      "lines": 70,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/distillation_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "07bd51a02daca707b298b869bfe83770502e4ee5e5e98d26cf23c769cb3d450c",
+      "baseline_ast_sha256": "8855b8221519543bc68246e01acc9cbcbbb4e3207b77139f9c4f0dde3f506a0e",
+      "lines": 103,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/distributed_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "88e25ff362e36bc180e940f7a706541c982555318c6134c7d677aecfd05e8e34",
+      "baseline_ast_sha256": "4b00d077195ebace86cd8c44eb31c33cd488035a39099ed5c0860362a3224da7",
+      "lines": 47,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/entropy_dropout_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "3f08e856c4f9f3b98304b808f41fc22195c2b01adf63046322c536dcdf56c521",
+      "baseline_ast_sha256": "d9e5374f4f59448986f305f6dd4129287c2f095fae1a038b632cb32849dc4873",
+      "lines": 133,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/fim_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "566310caa11febcf7e4a383e75ed7f9e4c01748e19bfa7a8f7acf6ec9aaa944f",
+      "baseline_ast_sha256": "94cdbcf4cc2a9c7bbf9e272495f0624eebaa0c5f900390cd5054f1f1a1b75a6d",
+      "lines": 73,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/fixed_sparsity_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b09fe6674b16eb360ff059694ba5181fbf6c75cf170588d28cc0b34ef878c7c5",
+      "baseline_ast_sha256": "39658f90a14438c0f38486367dca6a96db7e23debfa153b4aa0a1bf760a523a1",
+      "lines": 121,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/functional_sam_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "658e31fc4ba7a6563f49bae6c4019518afa8557d7c22bc397f61e1ea1cd136d7",
+      "baseline_ast_sha256": "6a8bf563c404d61e105efd599dc72ee4951a4a9bdef1f13df5f78de21875de03",
+      "lines": 115,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/iha_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "cafcdd2c78f5114f4a28841de5a8495198302c4fc06fd65357da69a86cc68ca2",
+      "baseline_ast_sha256": "561d5965b213454e350b0849bdb884112649f52aa7305c9655f95bcaeb84581f",
+      "lines": 37,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/mir_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "36896138c765f53d4534bd950d31aec45b2a5788f27036fa2f1136766a03e240",
+      "baseline_ast_sha256": "22c749523425dda2b4d8f9b10cd66c367a5056f00afc6375aeca665760ca5574",
+      "lines": 79,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/perturbed_teacher_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "1df62288522fdde01d902e21ee12e1f042fd7784c8f39886d65f53c78ec2cbf5",
+      "baseline_ast_sha256": "bbe91efc32e67e9fddba402be6e9195412c436f71c674982317bed3fff00893a",
+      "lines": 163,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/r2l_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "19770d5149642c8d4fc43fd49880b9d708bd9f792717266fe743caadfcb7929e",
+      "baseline_ast_sha256": "b65a585f8788b103d336e76e2c07ebbe880d885fc5398ceee7eb55afda4a6d09",
+      "lines": 78,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/stochastic_depth_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "9c9d1899d1c24ac9740bc0cf5c426cabce0ad42efe430ca42dad2c9b07979aea",
+      "baseline_ast_sha256": "653382a4fa6eb0141f8cbd9015042dba6358ae3a42c03536bc170db02b0d14b0",
+      "lines": 39,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/study_baseline.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "5add7ad1e8a7a7ec45f953d7bba48b543067ddf4d38eeb612516bebd3e2af166",
+      "baseline_ast_sha256": "0e461ddcffc50b1c811e7d7d9e41d057979e47d42bb9668aff76badff6bce09d",
+      "lines": 7,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "examples/window_study.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "76d5edf2cd8b700386b5be56630ed2a3483a7cc158cfe395fa54422b83a83289",
+      "baseline_ast_sha256": "7679e71d73490682e48b9a848a25359dc9ab20fb475f0ba563effc2bf60fa9e6",
+      "lines": 59,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "2c22b50cfbc511836ebbcf9127a5cb8b3febdec7d515a55e94eff1e8e820b8ba",
+      "baseline_ast_sha256": "2d4c4a975e1f369f5a3a11ea13f306567e0bd576dc058c181f4ee474bdf80d72",
+      "lines": 9,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/backends/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "5382b50b1ed8dc23e9d650a015df4fcbc9c496b53301c21de0a58a00fc883418",
+      "baseline_ast_sha256": "332ce8a0801bbfff3faac09be3cb739b2f2bba2ee139740cd63feafbf0d8749e",
+      "lines": 5,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/backends/_tiny_fp8_kernels.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "d4ce7e124280b8f3e1b2ed3b7caf7435c36a6b96c0e7b9bcdfcb3e3292a2e5f7",
+      "baseline_ast_sha256": "54a6026599e8b946b747f2c632b95e35df2f090beb0201d4db832c25a8b986b3",
+      "lines": 414,
+      "status": "exempt",
+      "exemption": "Unmodified upstream CUDA/Triton source mirror; preserve its licensed bytes/hash. Review shape contracts in the maintained backends/fp8.py adapter.",
+      "function_count": 5,
+      "tensor_functions": [
+        {
+          "name": "FusedSoftcappedCrossEntropy.forward",
+          "line": 338,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FusedSoftcappedCrossEntropy.backward",
+          "line": 376,
+          "operations": [
+            "T",
+            "mean",
+            "unsqueeze"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/backends/attention.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "2403e79e59b9bea21527a2e4d237c95fe483e259bf989cb6011bef02e3a9c298",
+      "baseline_ast_sha256": "f2b1556904b0896e8438d065928326c1e88a8aa9c16d5a896e3dfee4f902adbb",
+      "lines": 86,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": [
+        {
+          "name": "SDPA.__call__",
+          "line": 15,
+          "operations": [
+            "transpose"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FlashAttention3.__call__",
+          "line": 46,
+          "operations": [
+            "flatten",
+            "reshape"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/backends/fp8.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "d9173d68821200ec6231b1596f902b033f9b393de331c21d414457a9c5192fb4",
+      "baseline_ast_sha256": "2377fb9345e5cf0badf26fa5679d6ee5353ec906d787efec409a44cd7c9e78c8",
+      "lines": 65,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": [
+        {
+          "name": "FP8SharedHeadMTP.token_losses",
+          "line": 48,
+          "operations": [
+            "T",
+            "flatten",
+            "view_as"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/data/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "0be6a560111e29752e5dd9a44cf5667567e468e02b5a96d5f8abe649cba27747",
+      "baseline_ast_sha256": "061cb07433473043fc51a1e61e0b1c6cdd7e2b58b169c3ea26ec8c7f4e2ed6f7",
+      "lines": 23,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/data/constants.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "eaf9c1f3a91634233a42d2609725acf35ce9196549f7cbbd3f0b98428b67adab",
+      "baseline_ast_sha256": "36f487e767ad4d07dd391e91740577b096ce027b4bcf501040b6b47c563b6177",
+      "lines": 6,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/data/document_batches.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "55678c33fbab79f59bd704c26c22db95c07576a1fcfd483250abdd39ce04b704",
+      "baseline_ast_sha256": "8ee707070561ec09b64551263f61d0f08d0391786d9ec1ccc79beeacf085f3f0",
+      "lines": 63,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": [
+        {
+          "name": "DocumentBatches.batches",
+          "line": 39,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/data/fim.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "a263f87df1e4dc6d93562789ec66edb079ad1343ab57fb57c8cc24b68d0a2e44",
+      "baseline_ast_sha256": "4e01f9cbdfa39e7ea1860c31a7a1c6ae60bf95852a6cb8bc25adcfee10d64d6b",
+      "lines": 201,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": [
+        {
+          "name": "FIMBatches.batches",
+          "line": 126,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/data/fineweb.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "f0f591c8ccf231bb9084b9a2c2fc71ad5d63768f6b9bd639d31d393a2e6c8557",
+      "baseline_ast_sha256": "fd35d9a4cdd620e76ca163e1ac18577abbfdcaab8a6ed812a9176d1b73f9a90e",
+      "lines": 75,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/data/io.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "0aa4cda48207c19661920ea026ca8c0f05e6ea58749ea42a49eb849130419d6f",
+      "baseline_ast_sha256": "820977930a579bfe78e78327acc690aedf0c1fc01b6daaba77cd56066c03efcb",
+      "lines": 22,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/data/loaders.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "3d824c026d24564d6e12b2fe4c73e8d1433e4e6c4307cd7005b596ad7c1c3279",
+      "baseline_ast_sha256": "2137d24192b6ed9ba1c16cacc67e08f72930668c7fe559df0753bf5c9c7aef31",
+      "lines": 127,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": [
+        {
+          "name": "PackedData.batches",
+          "line": 52,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ChunkedDataLoader.__init__",
+          "line": 77,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/data/reversal.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "3215a6d6ae519be41578a174fd18e0cd187c592bfe915a54e50674ff07485bc9",
+      "baseline_ast_sha256": "c2860f4093156703247aa3d738b7c6b4c1a1029f3c8669b03645b0d6e0e5546c",
+      "lines": 154,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": [
+        {
+          "name": "reverse_document",
+          "line": 14,
+          "operations": [
+            "flatten"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "R2LBatches.batches",
+          "line": 83,
+          "operations": [
+            "sum",
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "R2LBatches.batches.payload",
+          "line": 115,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/data/tokenizer.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "e1a481fedfa4b5a7e50d628bed4ccd6d707a7ad8d24a77f37a0707714935afaa",
+      "baseline_ast_sha256": "b2e0730bc4f5f0acceceb0a286885c3334711a7e1c8abd87f5a31565a8f8b361",
+      "lines": 16,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/distributed/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "902289f92cd63b643db286624845f2b1b6b240ed050066231ab2eba8fb0a5152",
+      "baseline_ast_sha256": "cb996ae769b1673e0155899d9c2848fc63300b2157b35dfb3902b4badcf8834f",
+      "lines": 9,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/distributed/__main__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "f86113b71c82039a913635e95d62dc97713ca3f96b2f5210e9870e863aa60c55",
+      "baseline_ast_sha256": "bb6b22ec44659f2ca9c2f257cc43105c9404eb7a3635febddb8ea208eda601fe",
+      "lines": 29,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/distributed/collectives.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "22a2d52f28c8104073ebd855d34b690557cc239cf20cc5514637551488909c14",
+      "baseline_ast_sha256": "80724b6e32812c3c952e8aacd8ccb39d641f8289215976feb5ba50a65e3b9c81",
+      "lines": 82,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/distributed/config.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "03916f324d50000c5e044894d6e0fa0d52e6c754f7d330d568e54b60f14db36a",
+      "baseline_ast_sha256": "d3a6e24cf52625c63da0e13911ca56507edeb4302de69bff3814ccda6fff13a9",
+      "lines": 26,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/distributed/data.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "ded69de64aee3c33a8b24633380fb14c800176e7b7434a09e6baa14b3a9ff5b8",
+      "baseline_ast_sha256": "0ab3b77e42bdfd1cd630cf745eb3fe19c653454c113c1022b7189fd1010ff381",
+      "lines": 59,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": [
+        {
+          "name": "SourcePackedStream.__init__",
+          "line": 17,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "SourcePackedStream._build",
+          "line": 34,
+          "operations": [
+            "T",
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/distributed/optim.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "41d21b521d19b18631cbe3570ca65064d98323caaac3433b842f62f2ab41dda9",
+      "baseline_ast_sha256": "c3405e08fefbaeca28ccf3e65a552707fa037bb9c7f4182e413d98291fd070c1",
+      "lines": 237,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 15,
+      "tensor_functions": [
+        {
+          "name": "muon_update",
+          "line": 23,
+          "operations": [
+            "mT",
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ShardedMuonAdamW._layout",
+          "line": 91,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ShardedMuonAdamW.load_state_dict",
+          "line": 105,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ShardedMuonAdamW._reduce",
+          "line": 136,
+          "operations": [
+            "reduce_scatter_tensor"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ShardedMuonAdamW._gather",
+          "line": 149,
+          "operations": [
+            "all_gather_into_tensor"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ShardedMuonAdamW._step",
+          "line": 163,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/distributed/plan.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "6af18a07041aeb25a4e4d64e3da12a5af410d88f60bd5a30540a68deec1cdbf7",
+      "baseline_ast_sha256": "4ae4733481d2b7640e966c3a782edc1455b2b622218d612206d8516d0a0173b6",
+      "lines": 100,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/distributed/run.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "ea898568c769051d9c77acebe12d71f618880d7365b45f26a8c8706b81c2471a",
+      "baseline_ast_sha256": "507b4c8a6230f862f049903d8e83115f3ca4b429a0d2b83b7242890f9f0cf010",
+      "lines": 109,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/distributed/trainer.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "8ccd9adddc658d43364b4621fe7f96451b800fb32bef07e058815b30833f526a",
+      "baseline_ast_sha256": "b9d6aeae84a18c063e341e69065215a684341ca6ef129cc8ce9df067efa51bba",
+      "lines": 349,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 24,
+      "tensor_functions": [
+        {
+          "name": "DistributedTrainer.fit",
+          "line": 236,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "DistributedTrainer.evaluate",
+          "line": 296,
+          "operations": [
+            "masked_fill"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "DistributedTrainer.fit.resolve",
+          "line": 239,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "DistributedTrainer.evaluate.local",
+          "line": 298,
+          "operations": [
+            "masked_fill"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/evaluation/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "c71d03a353cec9b0ef53fb24f144f6fe0aad9636f27b115c1e7394bb8f3d0e4e",
+      "baseline_ast_sha256": "bdfc30575e369bef73bb40c6bd4042afa2ad43b7c8c5fce129c81b7c6245ed7b",
+      "lines": 21,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/evaluation/composable.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "549d3ba6faf1857b277cbba4e4084c998fff7ac65a4faea0adde09266dce8528",
+      "baseline_ast_sha256": "c6bd7131e454b01b20c873606342410c30ff9d4d0396268c59ccb4494008f8f6",
+      "lines": 38,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": [
+        {
+          "name": "evaluate_model",
+          "line": 14,
+          "operations": [
+            "masked_fill"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/evaluation/documents.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "aab50b028627626a827b1cbe100deffb6c0d035c9579840e72aa87985cf5feb8",
+      "baseline_ast_sha256": "95ad06ada249870e691504c77afdbee00ebf2645fdae996c10efbf36f20a8ede",
+      "lines": 60,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": [
+        {
+          "name": "evaluate_documents",
+          "line": 12,
+          "operations": [
+            "flatten"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "evaluate_documents.score_document",
+          "line": 28,
+          "operations": [
+            "flatten"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/evaluation/ensembles.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "f7057dd89f75a98067e79373b72ecdaea599c6152b3115eff84824cefb2968a2",
+      "baseline_ast_sha256": "1b9890303c871c374520009d51d4c6b89f1e33d53532e75ab1b4fbfb449e4c7a",
+      "lines": 397,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 33,
+      "tensor_functions": [
+        {
+          "name": "_collect",
+          "line": 167,
+          "operations": [
+            "gather",
+            "squeeze"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "_weights",
+          "line": 261,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ensemble_metrics",
+          "line": 287,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "fit_ensemble",
+          "line": 351,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "TokenLogProbs.validate",
+          "line": 129,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "fit_ensemble.nll",
+          "line": 358,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/evaluation/evaluator.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "9b92f4275844d350e510d4eddf2889b5109265f30846f53b32eaee2a7ea6e8d4",
+      "baseline_ast_sha256": "f898ea52bdc424ddda217d92a455d141a5f4a598ce17275f3a5e3de52f8970cf",
+      "lines": 53,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/evaluation/metrics.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "ff848ea53e4b34b81d0a4c103397a97a74793d0f9d1d0bb6c3de36794a1f0ee8",
+      "baseline_ast_sha256": "fe9dcf2fd1d4eb94791c1d1eaffb76c3ccb5c050930013b5f5fa3fa0f178e995",
+      "lines": 44,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": [
+        {
+          "name": "LossMetrics.update",
+          "line": 21,
+          "operations": [
+            "reshape",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/evaluation/mixtures.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "0f94d7c980189b119f5d29b49011d49361ef5f004a481e720f54bbc14dfcc439",
+      "baseline_ast_sha256": "1c2b3cec1c72f026d3ee788bd54fcaf8ebb88bf36c7696a39ffcb2aedf6c43ac",
+      "lines": 46,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": [
+        {
+          "name": "evaluate_soup",
+          "line": 12,
+          "operations": [
+            "masked_fill"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/experiment.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "4b3b42bcb2fb14bb15e74e40d3ab76191e1442554f67729e152a012af3bffc7f",
+      "baseline_ast_sha256": "820c4b9344881ba8b2c101454d89ef88ab4ddbbcc34cd7421c6d6277d6a2aeab",
+      "lines": 173,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 14,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/models/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "0d2022878e39ef1a511b3dbd35d489ee9a0132529b781a0572e942f903c807dc",
+      "baseline_ast_sha256": "922cc3c95a95ed21129ec709a97e80a7a282b2651e665f367f0fe10600749a48",
+      "lines": 9,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/models/builder.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "cc8f0f4263de64063735548db5bf177f5a195dac06ddc8a4b6f284250da57ee7",
+      "baseline_ast_sha256": "e0971f4c3deb13ba8c906598a6ad15f7d4f9f826f507fd4e8ac8c0a3cd114f13",
+      "lines": 23,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/models/checkpoint.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "0eb8e64e9878afb267e51520e243cd14235709a9760854804da0a91a568cfd80",
+      "baseline_ast_sha256": "0e3d7ea022447b6b86e171912ff33a80bbc4846ea03b536c923ab3cc76430ebd",
+      "lines": 37,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/models/gpt.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "2c6a7330675b3fcfca3511e71dbcea84be171192c89450d024c0f113ebeed07f",
+      "baseline_ast_sha256": "4eec32576be528884094fc2ff64e01ebabe5c0f615225f1cec2ef1f847a795ad",
+      "lines": 157,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 12,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/models/parameters.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "f82d60eb23f77a9cd0c19694abc1e24eec8a0d3676c3cc5b15ea960f40f85edf",
+      "baseline_ast_sha256": "ccf697175fcc2ff4d3b4e33ce89888e64a8f57b1d142803ed6a9fe462fe1858f",
+      "lines": 68,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": [
+        {
+          "name": "RoleLinear.forward",
+          "line": 24,
+          "operations": [
+            "masked_fill"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/models/sparsity.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "15112aae36831776cf19559c7d8e8e7a97888aa614abf842c1c86898bee0d6a8",
+      "baseline_ast_sha256": "784ca2a42899e8c332aefcdd3201e26abe0eaab589af8aaa55155a245d663d51",
+      "lines": 108,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 8,
+      "tensor_functions": [
+        {
+          "name": "install_fixed_masks",
+          "line": 41,
+          "operations": [
+            "masked_fill_",
+            "view_as"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "enforce_fixed_masks",
+          "line": 70,
+          "operations": [
+            "masked_fill_"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/models/topology.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "a31ce2bb32e8e0f937eb9dc0e8211586032175d4e1f9bb04ca48ad20f7a6fafc",
+      "baseline_ast_sha256": "517529e58aa332f1c1dd4394dd6b56fcbbee9c4dd24620e3e50fa29a4826918b",
+      "lines": 52,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/models/validation.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "7b553a3b51eea6d6645cdbe7f2aa8950d0d60810d661f56bd148b7844c688c10",
+      "baseline_ast_sha256": "8efebe07a7b78507df066b00435f20ff9fc9adb23bc3ef43296b02472e8c73da",
+      "lines": 138,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/nn/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "bd870564417add950fe4cd5769af4f76f93360d7557f5003ed36c4d15e653704",
+      "baseline_ast_sha256": "3d15b38cf30c9f7a253e0c88d4966ea93bdc31ee722f4ebcd7317fdbb0f37da7",
+      "lines": 17,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/nn/attention.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "2f6b81870e35b07727146abd76240aa48f164f9088e53ef5daada19df000dd6c",
+      "baseline_ast_sha256": "c50708e92493f3d017c0a0c9d68a07920363c34ee5bf6ebb7318fddd91e87f9f",
+      "lines": 43,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": [
+        {
+          "name": "flash_attn_func",
+          "line": 12,
+          "operations": [
+            "transpose"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/nn/head_mixing.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "de9884f9430ef5bf6bec4d4901a914cf36c8c0a6246259cc855e4648a91c8362",
+      "baseline_ast_sha256": "6606b2073088b18ebc001fe5c13d0d004a8df07fda3246e88b659a6925d8e518",
+      "lines": 50,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": [
+        {
+          "name": "HeadMixing.fuse",
+          "line": 29,
+          "operations": [
+            "reshape"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "HeadMixing.project",
+          "line": 34,
+          "operations": [
+            "masked_fill"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/nn/mlp.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "f99b7f2aea2a30df6d2451026b53570d1ddb1b08bdeb2acf15468d199654b4cc",
+      "baseline_ast_sha256": "4608a87cc426868989adab1d32e13adc5681e40ecb66ea6cd7f412fa0ef2b218",
+      "lines": 49,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/nn/modifiers.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "e2ab2f8d51cc47462c40effe4e39069dcecee0d517391e107a757526ca0eb916",
+      "baseline_ast_sha256": "2f7c34ea64c25b6dbbae079db530898230ebb282b3158884b626590e3d5fcc18",
+      "lines": 62,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 7,
+      "tensor_functions": [
+        {
+          "name": "ValueResidual.forward",
+          "line": 21,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "LearnableXSA.forward",
+          "line": 43,
+          "operations": [
+            "repeat_interleave",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/nn/norm.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "f115fa47d4c74b47f61b7802edc5b729b27c0ea3f4b16da8d3a5d143df116d8b",
+      "baseline_ast_sha256": "77989863270d844d51932dd42adb6ce77514cbe3359321c336b84a876220be3b",
+      "lines": 13,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": [
+        {
+          "name": "rms_norm",
+          "line": 4,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/nn/normalization.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "04bc6e614142c4c965f31bb9ed5b79b88b8a95767b7bb2606e387f0af2cb19da",
+      "baseline_ast_sha256": "86d308076209fbe9f58dfc8f0c76acc9532f076329640fec91395aed0d74410c",
+      "lines": 31,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/nn/position.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "e4f0a4eb2edc7dd8b8ec5119028f9400bc9b7c31e68c4b3c3db23978bebe497f",
+      "baseline_ast_sha256": "4cd5a81ba4eb1a7d96757e655dbdfa325d585c782bf60e1f4eff6a35d9806515",
+      "lines": 27,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/nn/rotary.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "40b417d8a0fbd870a943a6894e5fc36b725c6de3386f59845ce06bc85ffde1f7",
+      "baseline_ast_sha256": "c53b022dadb71bbf43314b5283e126f59c4e4f36885d74920cb7250ea8845399",
+      "lines": 10,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/nn/transformer.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "525a73681e45b5d0791e3f6d59981e4c8c8c45791c2e9c511cc74a21a15f6713",
+      "baseline_ast_sha256": "b48f16683c1e0aafa4835c0e24e50d9c174206a73242a414d7eb8b923ca745f4",
+      "lines": 107,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": [
+        {
+          "name": "Attention.forward",
+          "line": 50,
+          "operations": [
+            "reshape",
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/qlabs/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "eefaef2b0c6af2daa745cfea6d132fd6eb691702e980ffdc63f3b4d24b67fcbd",
+      "baseline_ast_sha256": "267afb5464c25bb6609b628b02c2ff1ce9d6277bf7d811213c5ac3522ebd5ef7",
+      "lines": 11,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/qlabs/candidate.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "5795592ecf127dd3a17d9e010c83f2b0b113c42a5a868cfefce2ef898669e578",
+      "baseline_ast_sha256": "dbf8bb6526593dc43c3286ec0ca0c6809fa2a60ced1af0522ebfd55412ca05df",
+      "lines": 26,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/qlabs/config.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b30bf1e7d9b3fc5bac8d00fe3ef9c1de6cd7e8dc4d53bb60b1d5b74c93e24b68",
+      "baseline_ast_sha256": "fb2fda5c77cda82065537d69b67ec29158ba467d695040b4000f61a9ee76a026",
+      "lines": 113,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/qlabs/inference.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "3702583b81a131fb1952e963ea8c79d926a866dbecffe2d39fd43eeb2895cb57",
+      "baseline_ast_sha256": "b4136ac3389e416ab8c56f40dc191d50c7686e9b943fd69aa08ca0950a4e0cdf",
+      "lines": 35,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/qlabs/model.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "58b03cb4571eaf1e31e2c91bc02052970d6caa3eac68df34e638af96c4b711e0",
+      "baseline_ast_sha256": "696e6d9c383d732682ed49dcd4b98e6715b3e8c39394b5a0deea5cfbe2748f2f",
+      "lines": 205,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 12,
+      "tensor_functions": [
+        {
+          "name": "Attention.forward",
+          "line": 45,
+          "operations": [
+            "sum",
+            "unsqueeze",
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "GPT.forward",
+          "line": 182,
+          "operations": [
+            "mean",
+            "reshape"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/qlabs/optim.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "411928877d092b7ec1d3ab794329bfc52d8bb7bd9b562d2e1e95f207f4616872",
+      "baseline_ast_sha256": "149f39caa27043a98f1e17bfeca017d29198f2cb4714d2df9867b4c54a6107fb",
+      "lines": 35,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/qlabs/provenance.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "a5322b9bed02f3b45868d1d20a1694f771b578eddef0220702774e7ffed44531",
+      "baseline_ast_sha256": "ad40f589f8d4544f8a7acf9fedcebc0f3cfb113e5c1dffd7f2918b4fb2a7909b",
+      "lines": 14,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/qlabs/train.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "98c435ea14b0ecee9c9efdea18eb1b658df014f22f85c4eba6b31364388b71b7",
+      "baseline_ast_sha256": "e6b68683a405c759ed1e316d24efb75a6a5195d4e0ea13836c96796330a76bf7",
+      "lines": 241,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/recipes/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "21bb37d96993a8d80b421ae71e65888970bf57738a140aa4582e7944ca243aa0",
+      "baseline_ast_sha256": "fb4c5bdaa5e77d2138bc28eb2ce8be5f7db44a184f00abba6e46f544f979ca26",
+      "lines": 127,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 9,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/runtime/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "3d3636916e5e207e5df21358f62bbc201807dec191953f13c8ff5fb6b17d39dc",
+      "baseline_ast_sha256": "f7badd295e7be2728fc0c5a10841e09a08681f303a0c5cc0784906e4f1b73e3b",
+      "lines": 15,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/runtime/device.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "54df6b6803f7ea3db35d64623c03a4f15cce4dc023f04eb4d9f072b18cd1cab8",
+      "baseline_ast_sha256": "c7cfc24e9b2be4651ccdaff2a7c68a472b847c2515a1f7dfc2510a7dd4e496db",
+      "lines": 25,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/runtime/distributed.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "e5c280431d899a80416322ff741ac7e33593d54de3b8dcb9d407a02c20e2a003",
+      "baseline_ast_sha256": "b9b1e92a4e6b256659da6ef6fed03718a24d4c762fd77f9a24dc3b67cdb09e56",
+      "lines": 41,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/runtime/logging.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "55a2804fe893c5836a69db7bc6e39b46bc80f232d0f06bcf54f7c8ea83d2b121",
+      "baseline_ast_sha256": "1a46059f215d44d9a6147dfd9692402972c013abd11a3cd3b28c7467b664bafc",
+      "lines": 65,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 10,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/runtime/randomize.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "6acebc4fb505cec068165f813800dd09398d15cb5d250dd637fcb61127b06932",
+      "baseline_ast_sha256": "23e84140f54218737a6396d89e841e25f8b757f4165232f437e1c3a000531fa2",
+      "lines": 10,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/specs.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b1a3a723c2d7d1436958b989935cefe6795fa4dbf3fedd7513078309160409c6",
+      "baseline_ast_sha256": "d3871e2525acc2f7296173fe552d1ae1bca73c05d6f46728e0f6cfc83821b0b2",
+      "lines": 244,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 9,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/studies/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "64d7264597a1c563c60082e0ba6e7e3b3765211aafb7a1d9afc79baa9ec647b5",
+      "baseline_ast_sha256": "e8cacbe27ed58d7f5f9a5af27679dee42a60526c09b9f4b04262bbf1282d1000",
+      "lines": 8,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/studies/__main__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "87eebe1770501e02543a1ca49b460f5c8291706b25531c882d8db1268e45ac8c",
+      "baseline_ast_sha256": "b32517f069f6acd2d9ad22a811573c0390c4d621318b1ac1f8f173b8d5d7c651",
+      "lines": 82,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/studies/allocation.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "3a8bbb66160b548f5a9ad0e5fe2330ccaf6993719b8620e3132e1fb1b6dd8c77",
+      "baseline_ast_sha256": "11b5eb6b021f3e278bbda6ea041b7980c98ce6fd68629719533f784ce1b55757",
+      "lines": 385,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 26,
+      "tensor_functions": [
+        {
+          "name": "_regress",
+          "line": 154,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "fit_transfer",
+          "line": 204,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "fit_runtime",
+          "line": 251,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/studies/data.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b076dd311c3905940a44034f8ac0c3557bb245812e4d85e14d2e75a510f34b69",
+      "baseline_ast_sha256": "bda22c48506e08e833ffd187e58d83e3b783b89e994e4e4c1699f0c44f8fcde4",
+      "lines": 44,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/studies/protocol.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "8f8ecf3e56330dc322ea9dab1e2186309d82d99bb4ce60382bf1ad4adb3ee571",
+      "baseline_ast_sha256": "5a2caf0176e37c74dbe43d64b7f471558d1bb4b0ef7e1a70c0f174945f5d90d8",
+      "lines": 320,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 16,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/studies/runner.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "91701570044ef73af9c55cb827ada791648c74c0d1e1893898942f2b3301c4d8",
+      "baseline_ast_sha256": "213751c7804119f365d4c2d2f366bfb7980e6da1cc7f2f5f4fb6fc114a34fc1b",
+      "lines": 415,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 15,
+      "tensor_functions": [
+        {
+          "name": "_auxiliary_targets",
+          "line": 56,
+          "operations": [
+            "flatten",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/__init__.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "429aa7f50d4805dc14376e340aa84fdb77d4b71da2a1fb64247ebf1580a3c648",
+      "baseline_ast_sha256": "e27debf71ad2c9630a8bb92340246b32870fcc0434f213289c125b148739a21b",
+      "lines": 43,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 0,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/adapters.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "e855639c278f585a846aba21b3fb660bd9bf6c6c3a567c7dafc4a4b0d1d062a2",
+      "baseline_ast_sha256": "6dc945771301350b0d10bcd9aa413ef107f13dea98e388db4ad07a8afd56ec12",
+      "lines": 82,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/averaging.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "7861fad19518f486117fdbf3fb92bb7eacbdc2506b3436616d967dd025b8e2cf",
+      "baseline_ast_sha256": "16ded27a09e69d915de673c32cda8897dc3fd6dfda8af3b1f2f25b7bea1a8da2",
+      "lines": 65,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/config.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "68942a725c2a6b00afc53b4f72674e5cfac82df3982d2319fe7a5fd82652b50e",
+      "baseline_ast_sha256": "d0c8db8b653e155b18dbc3fd947e4aba83ae46bc64d270b4ad79b10055f07de1",
+      "lines": 330,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 17,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/corruption.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b6316f1916fb1ef9e1a3020abe53dde829fb2a493824039f48cf95e2ae6805ad",
+      "baseline_ast_sha256": "4a09802e957d827f50951ee16c7d0974d52c8af0e1b3dd5dc8e9507f7ec097fd",
+      "lines": 93,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": [
+        {
+          "name": "CorruptionResult.selected_tokens",
+          "line": 30,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "InputCorruption.apply",
+          "line": 48,
+          "operations": [
+            "reshape",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/distillation.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "23bb0225903dc7fc3e26a288c39c58e377fc84e046c1c377760ea0ead53ad522",
+      "baseline_ast_sha256": "07ac67e7411684242383595599d248c99d168dd30bd9fbf78425c94c5f0ee848",
+      "lines": 93,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": [
+        {
+          "name": "distillation_loss",
+          "line": 23,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/entropy_cache.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "32981be794b78eb20983f4e179c8ae10608781d5cac3cb3dd8a60bf7b444d77d",
+      "baseline_ast_sha256": "33555afa02db9d826bfdfed4a113af0d1c648815b809f545648fcdb406058b42",
+      "lines": 113,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": [
+        {
+          "name": "categorical_entropy",
+          "line": 17,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "build_entropy_cache",
+          "line": 72,
+          "operations": [
+            "squeeze",
+            "sum",
+            "unsqueeze"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/entropy_dropout.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b89c5d2afb7187215e41d15798bc886c6ed5aa3de4389fc41f21b381fee0eebf",
+      "baseline_ast_sha256": "ddc99dfff20e798a4d9c9f1767d5956603d6880500cc82dbf7679c6f06138a2a",
+      "lines": 111,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 7,
+      "tensor_functions": [
+        {
+          "name": "replace_with_mean",
+          "line": 25,
+          "operations": [
+            "unsqueeze"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "EntropyInputDropout.__init__",
+          "line": 39,
+          "operations": [
+            "mean",
+            "repeat_interleave"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "EntropyInputDropout.mask",
+          "line": 56,
+          "operations": [
+            "flatten",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "EntropyInputDropout.loss",
+          "line": 92,
+          "operations": [
+            "flatten",
+            "mean",
+            "view_as"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "EntropyInputDropout.report",
+          "line": 105,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/losses.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "f3c68f9a46d11ab7dea95632b9ea8573483eb749e89bab4fe509a93b876d0074",
+      "baseline_ast_sha256": "872da7ba6938f79cf2a8877c9804efebc54af56871cd4ca669934e2ac8f84b60",
+      "lines": 33,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": [
+        {
+          "name": "shared_mtp_loss",
+          "line": 12,
+          "operations": [
+            "gather",
+            "mean",
+            "reshape",
+            "squeeze"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/meta.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "e28f4564fa7476a46d8b9638457ab591861d1de0d00b8e5942adb3efa560ac84",
+      "baseline_ast_sha256": "5ed5840a4a2606873d721011700faf42af9d1812675fa025a975ba34d6376b37",
+      "lines": 46,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/mir.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "bdce9b248bc8c0ad59d41b7276499c82d92107559595a69aa06f9fe0102af414",
+      "baseline_ast_sha256": "21a754294e72bad9fbbedf61100c5511200447348300a3f50caf98b274eb63aa",
+      "lines": 91,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/objectives.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "d4f28f5fd0a5f54e38d758d27138bc0e74575738751df97c8a8380ad5a7df2d0",
+      "baseline_ast_sha256": "0c4a0aff23d69d8d630406e3eae655f806d144301e39adbabed8527450ab8c20",
+      "lines": 115,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 7,
+      "tensor_functions": [
+        {
+          "name": "reduce_loss",
+          "line": 21,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "CrossEntropy.token_losses",
+          "line": 12,
+          "operations": [
+            "flatten",
+            "view_as"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "SharedHeadMTP.token_losses",
+          "line": 47,
+          "operations": [
+            "flatten",
+            "reshape",
+            "sum",
+            "view_as"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/optim.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "140e6938efe195116321a050ee256fdc9b389292329938d1ceba398bfb227d9a",
+      "baseline_ast_sha256": "4b80a20ad8147fbc9f4db3ec547c3fb546d2ce85cb075060bf3d7ec941ee1ddd",
+      "lines": 144,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": [
+        {
+          "name": "muon_direction",
+          "line": 20,
+          "operations": [
+            "mT",
+            "masked_fill",
+            "masked_fill_",
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "MuonAdamW.enforce_masks",
+          "line": 76,
+          "operations": [
+            "masked_fill_"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/parameter_groups.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "892ad23ca943975d851416e8f5913280d33662b389fabf765c9c79570e514455",
+      "baseline_ast_sha256": "2b4c3fc001c70ff0cd6bb5f95e7a4180e68911691af2853ef1e89e10f5e93dd2",
+      "lines": 62,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 2,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/schedules.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "0dd2efb0afc98fbe3f3eb8fc2a9796ba5e19ffa7ef7eb3de790391188570a926",
+      "baseline_ast_sha256": "04f5c87289fb814399d92d4545089be1838b500e4c7e9245b3b0b025648cc0c1",
+      "lines": 163,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 10,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/sharpness.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "3401761ca89b1cb2d2c950e8470fc6d0442790eafaacc57c9cb2f0d9c990941a",
+      "baseline_ast_sha256": "a059d05eec6eb69d6263e7353bbbe6b73b406368737872a731d24a30773469a6",
+      "lines": 150,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 6,
+      "tensor_functions": [
+        {
+          "name": "_ce",
+          "line": 39,
+          "operations": [
+            "flatten",
+            "mean",
+            "view_as"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "sharpness_gradients",
+          "line": 50,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/soup.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "692810723f104a239cc18778477e1fa1b6fcfd2f9297da850ba5189c1d170e53",
+      "baseline_ast_sha256": "24bcb89a606439b0d66d7231cf4e835189475d38681b65a7e7005f97bc603a65",
+      "lines": 92,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 4,
+      "tensor_functions": [
+        {
+          "name": "TrajectorySoup.update",
+          "line": 60,
+          "operations": [
+            "reshape"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "TrajectorySoup.load_member",
+          "line": 78,
+          "operations": [
+            "view_as"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/sparsity.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "f7daf1107b2080279c6c08141667a49c6180e2ca60a753494d1d01e05aa98bc6",
+      "baseline_ast_sha256": "063466b8a5b9bfe5265ccfd29dab68abaed2a387387fde0641bd7723727c19fb",
+      "lines": 20,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 1,
+      "tensor_functions": []
+    },
+    {
+      "path": "src/slowrun/training/teacher.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "975e1464fa10a9c6146a1c80f1c45265715fd6af61fc44eb37f33ae80998df6e",
+      "baseline_ast_sha256": "220d62b4dd5087336eea83ea46fddfd905aa293ef674d0d7dae2cefa25b146e5",
+      "lines": 206,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 13,
+      "tensor_functions": [
+        {
+          "name": "tensor_hash",
+          "line": 20,
+          "operations": [
+            "reshape",
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/token_noise.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "960c974cb9526ed184cc0b20d2744e83d256204930b9a2ffffd021dae0fcc6fa",
+      "baseline_ast_sha256": "74366a3fa89e9ac1f5c2ccfd7b6695fdad534769a7f4c7fa9c9058db991dc2fa",
+      "lines": 80,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 3,
+      "tensor_functions": [
+        {
+          "name": "sample_token_noise",
+          "line": 34,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "project_token_noise",
+          "line": 67,
+          "operations": [
+            "mean",
+            "sum",
+            "unsqueeze"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/trainer.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "2fdfd26488d43e8c998b5b51902dc57115148bbcec743f9dd5cdbeb3614ac503",
+      "baseline_ast_sha256": "2f90296d3abe5c3c8644e1350893d44491eb3d5810d666ca7b545eaaceb0f343",
+      "lines": 395,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 9,
+      "tensor_functions": [
+        {
+          "name": "loss_tokens",
+          "line": 45,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "src/slowrun/training/windows.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "18fa2f4dd2554c9d95c3f0d509c183a4ed31c7cc9b80a504a35c60908e8648b2",
+      "baseline_ast_sha256": "324efa424f8e6793466f223b7a4e5c95911c7a48ef4f6bdcad266f768a486980",
+      "lines": 97,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 7,
+      "tensor_functions": []
+    },
+    {
+      "path": "tests/test_allocation.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "de9392311ef75b5c48e039afb5b6b198c293ae328d7f62959946e40682d87576",
+      "baseline_ast_sha256": "9cea1ef18cf3d59e2c9651bb026cf462b87686d2c0504a3cc94fcd9bc72d6195",
+      "lines": 250,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 19,
+      "tensor_functions": []
+    },
+    {
+      "path": "tests/test_boilerplate.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "a7577cb729f0d7fc621c6648c941a4d9eb549406b343784f0aea12b74eba075d",
+      "baseline_ast_sha256": "092e3133b1900d36c0059f1b8641285090d9ebd85da980a6ccd35a4f98c9657b",
+      "lines": 367,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 32,
+      "tensor_functions": [
+        {
+          "name": "DataTests.test_old_chunk_cache_skips_padding_and_shards_batches",
+          "line": 77,
+          "operations": [
+            "reshape",
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "TensorFunctionTests.test_attention_causal_local_and_grouped_queries_against_manual_softmax",
+          "line": 132,
+          "operations": [
+            "mT",
+            "repeat_interleave",
+            "transpose"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "TensorFunctionTests.test_mtp_matches_explicit_shifted_cross_entropies_and_gradients",
+          "line": 157,
+          "operations": [
+            "flatten",
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "TensorFunctionTests.test_rotary_identity_and_norm",
+          "line": 170,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "OptimizerAndAveragingTests.test_muon_zero_gradients_and_closure",
+          "line": 193,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "OptimizerAndAveragingTests.test_optimizer_accepts_group_and_parameter_generators",
+          "line": 210,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "OptimizerAndAveragingTests.test_split_episode_handles_a_boundary_inside_a_microbatch",
+          "line": 264,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "OptimizerAndAveragingTests.test_muon_zero_gradients_and_closure.closure",
+          "line": 201,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_composition.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "16a48027fc3085b1b7a9eb0d74bd6ccf7f442fb7dc122bccde19b43c37df8324",
+      "baseline_ast_sha256": "c0c2c8116e68f5926efde688c9d478977a010c0a1addaba390d01da6de16a300",
+      "lines": 277,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 22,
+      "tensor_functions": [
+        {
+          "name": "copy_reference",
+          "line": 61,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "SourceParityTests.test_archived_architectures_match_with_the_same_weights",
+          "line": 98,
+          "operations": [
+            "T",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "CompositionTests.test_recurrent_topology_shares_parameters_but_not_activation_state",
+          "line": 157,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "CompositionTests.test_xsa_zero_values_have_finite_gradients",
+          "line": 194,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ObjectiveAndMetadataTests.test_shared_head_mtp_matches_explicit_offset_losses",
+          "line": 203,
+          "operations": [
+            "flatten"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "ObjectiveAndMetadataTests.test_key_shift_resets_at_boundaries",
+          "line": 236,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_corruption.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "85d4126af599e9c8de69d23b81bf23e1c2fb4e88ad868195d8b7e08c0b55feb2",
+      "baseline_ast_sha256": "e3d7161aa3fbb91645d3cccb12610dae13f693c9f5a596c2a0cd42f958207d8d",
+      "lines": 280,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 15,
+      "tensor_functions": [
+        {
+          "name": "CorruptionTests.test_independent_ce_mtp_losses_and_gradients_keep_original_labels",
+          "line": 159,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_distillation.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "ee48329ef9d8810a38202efdb3894c7f9e5991e37a73302e41639a7b8175ba43",
+      "baseline_ast_sha256": "a0d1c49e2d8e3ff04feb2ac8a98f0ce2736642698173abf364cd3dfe5eb1714c",
+      "lines": 274,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 23,
+      "tensor_functions": [
+        {
+          "name": "DistillationTests.test_accumulation_matches_independent_gradient_and_teacher_stays_frozen",
+          "line": 119,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_distributed.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b204f45be3ba900d1f67845c34da0d3bd1b6b87d2f8537c10b2ed092db44e54d",
+      "baseline_ast_sha256": "2532d7a320cb0420ae360eb68dc7340f64d64425eb5c2572da4e204bb9809199",
+      "lines": 425,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 23,
+      "tensor_functions": [
+        {
+          "name": "reference_update",
+          "line": 65,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "fixture_gradient",
+          "line": 103,
+          "operations": [
+            "view_as"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "SourceDistributedTests.test_source_kernels_match_bitwise_with_warm_state_padding_and_cautious_decay",
+          "line": 263,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "SourceDistributedTests.test_two_rank_shards_and_all_training_objectives_match_independent_references",
+          "line": 304,
+          "operations": [
+            "T"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "SourceDistributedTests._reference_training",
+          "line": 338,
+          "operations": [
+            "flatten",
+            "mean",
+            "reshape",
+            "sum",
+            "view",
+            "view_as"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_distributed_plan.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "4750f1510335145c5fec3c3332b1ece27682702b91b624a6814f582770fd488c",
+      "baseline_ast_sha256": "d2d092d6117e5c28cf7ad94d9e4ccb038afa78ad4fdf8c1f854607754425972f",
+      "lines": 66,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 5,
+      "tensor_functions": []
+    },
+    {
+      "path": "tests/test_ensembles.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "a14ae3b9daadc19bd104039a3e913332dab3851f6a7e8d6638246a35322713d7",
+      "baseline_ast_sha256": "13a2d0e638998442d7332ff1b5c1851a620afe40ddd65d02187a8da1e74c7c6d",
+      "lines": 239,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 17,
+      "tensor_functions": []
+    },
+    {
+      "path": "tests/test_entropy_dropout.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "7c10651d3bd861f978235fcdaaa4c700605118effeff2235033bc45510babf2f",
+      "baseline_ast_sha256": "192d34757a3eb40b9954f292febfb1e36dd828cf267f1ad593110ac75fc4e4d7",
+      "lines": 233,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 19,
+      "tensor_functions": [
+        {
+          "name": "EntropyDropoutTests.test_cache_prefix_reference_first_tokens_and_frozen_scorer_rng",
+          "line": 62,
+          "operations": [
+            "squeeze",
+            "unsqueeze"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "EntropyDropoutTests.test_fixed_mask_only_replaces_selected_embeddings_and_gradients_match_reference",
+          "line": 108,
+          "operations": [
+            "mean",
+            "sum",
+            "unsqueeze"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "EntropyDropoutTests.test_target_gate_eligibility_and_exact_random_counts_are_deterministic",
+          "line": 123,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "EntropyDropoutTests.test_zero_strength_full_trainer_loss_grad_updates_and_dropout_rng_equal_baseline",
+          "line": 153,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "EntropyDropoutTests.test_static_mean_and_scorer_cache_survive_forward_backward_errors_and_clean_evaluation",
+          "line": 180,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_experiments.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "d13917bc6f7fe773005c82911abed21a1717235df4e8b1dc8119d9331274a0b8",
+      "baseline_ast_sha256": "754717b2eacfb82e10306d6f7645477e0db01fc710d17fd5ef759471df9f0c30",
+      "lines": 199,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 16,
+      "tensor_functions": [
+        {
+          "name": "AdapterTests.test_adapters_use_the_normal_forward_and_restore_modules_after_error",
+          "line": 89,
+          "operations": [
+            "flatten"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "MixtureTests.test_block_sketch_matches_direct_parameters_and_probability_mixture",
+          "line": 134,
+          "operations": [
+            "flatten",
+            "mean"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "IntegrationTests.test_legacy_infinite_loader_is_bounded_at_each_training_epoch",
+          "line": 177,
+          "operations": [
+            "flatten",
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_fim.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "13d449eab53c00011e230d0ff22042ff778bff0ea574443663cfc86f68528dcd",
+      "baseline_ast_sha256": "6c0e83f3a74b2cd284d8c1db0eb04a5a92b8f19f72d94d79998d0b0d293ac4ba",
+      "lines": 266,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 18,
+      "tensor_functions": [
+        {
+          "name": "FIMTests.test_literal_psm_spm_empty_segments_and_protected_boundaries",
+          "line": 54,
+          "operations": [
+            "masked_fill",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FIMTests.test_ce_document_mtp_match_independent_scalar_losses_and_gradients",
+          "line": 167,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_fixed_sparsity.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "ae150c1a482424a78a87a2e19cc9a48a6748a1b398b390f454412c655356d87a",
+      "baseline_ast_sha256": "4e995994ffd33f0db44192a00d1d5a10df08d17f846f87140e01cffab897a33c",
+      "lines": 270,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 19,
+      "tensor_functions": [
+        {
+          "name": "muon_reference",
+          "line": 41,
+          "operations": [
+            "T",
+            "mean"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FixedSparsityTests.test_fused_head_mixing_masks_before_fusion_and_matches_activation_gradients",
+          "line": 62,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FixedSparsityTests.test_fixed_counts_init_reproducibility_and_isolated_rng",
+          "line": 94,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FixedSparsityTests.test_masked_linear_forward_input_weight_and_bias_gradients_match_scalar_reference",
+          "line": 110,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FixedSparsityTests.test_masked_muon_updates_momentum_variance_cautious_decay_and_errors_match_numpy",
+          "line": 122,
+          "operations": [
+            "reshape"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FixedSparsityTests.test_invalid_mask_specs_buffers_and_checkpoints_fail_before_writes",
+          "line": 191,
+          "operations": [
+            "flatten"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "FixedSparsityTests.test_shared_selected_owners_reject_and_reused_modules_have_one_mask",
+          "line": 208,
+          "operations": [
+            "flatten"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_head_mixing.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "4e9f0b71a458e7a90b94cc14f7ba19a286dfeafdcdb2cf898db67f5bc2dda8f1",
+      "baseline_ast_sha256": "c80cfe0059ac18c4afd481e4533f7f066a7ccb54343d39cb41e041ed57e084c1",
+      "lines": 278,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 14,
+      "tensor_functions": [
+        {
+          "name": "explicit_mix",
+          "line": 46,
+          "operations": [
+            "flatten",
+            "reshape"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "explicit_attention",
+          "line": 53,
+          "operations": [
+            "reshape",
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "HeadMixingTests.test_identity_preserves_initialization_rng_logits_and_projection_gradients",
+          "line": 86,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "HeadMixingTests.test_nonidentity_projection_outputs_and_all_gradients_match_activation_reference",
+          "line": 108,
+          "operations": [
+            "mean"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "HeadMixingTests.test_double_precision_unnormalized_gradient_probe_confirms_projection_algebra",
+          "line": 139,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "HeadMixingTests.test_full_attention_order_with_value_residual_rope_norm_shift_xsa_gates_and_documents",
+          "line": 160,
+          "operations": [
+            "expand",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_mir.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "27d1f2b47d23f343e28ad89e8eb5e7137fc0c6d7e5e7ac09e815332d75e62a87",
+      "baseline_ast_sha256": "a266e7912cb7e89e9731d627f9fc6a9b858ddb0076fed315f016238618a0c0a8",
+      "lines": 262,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 16,
+      "tensor_functions": [
+        {
+          "name": "manual_ce",
+          "line": 51,
+          "operations": [
+            "flatten",
+            "sum",
+            "view_as"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "MIRTests.test_partial_accumulation_matches_manual_weighted_update_and_branch_logs",
+          "line": 143,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_reversal.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "7124f935501b49f0f08780b6ffd3cadc4736ac2ebc9bfe59a8bd83f3b3afb444",
+      "baseline_ast_sha256": "a6dfe3c71ac1ec7ed64587f137d75ed533b1e878b36f78f5ea3ca4ea7a5fb117",
+      "lines": 248,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 17,
+      "tensor_functions": [
+        {
+          "name": "ReversalTests.test_ce_document_mtp_match_independent_scalar_loss_and_gradient",
+          "line": 143,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_sharpness.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "c791df00912feb9bf9cec60dc89fd15cbae3042d3c82f292d71749238acda845",
+      "baseline_ast_sha256": "925419b3f966515fe8f09ab28bee1af571e6490664cec9ea28409e1dd63c5953",
+      "lines": 268,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 23,
+      "tensor_functions": [
+        {
+          "name": "analytic",
+          "line": 56,
+          "operations": [
+            "T",
+            "flatten"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "jacobian_reference",
+          "line": 81,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_stochastic_depth.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "b6a149153864472a29f970a516504eb225f93021fa24145bc0fa4092042fcaa1",
+      "baseline_ast_sha256": "a93f82bdb0c6735c62f3d430170d05022abd1382663b286c4259d5ac675c1094",
+      "lines": 261,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 16,
+      "tensor_functions": [
+        {
+          "name": "StochasticDepthTests.test_disabled_zero_initialization_outputs_gradients_and_rng_are_exact",
+          "line": 65,
+          "operations": [
+            "sum",
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "StochasticDepthTests.test_injected_masks_match_independent_source_formula_and_gradients",
+          "line": 98,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "StochasticDepthTests.test_unet_recurrence_matches_explicit_pass_oracle_and_detachment",
+          "line": 139,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "StochasticDepthTests.test_validation_codec_checkpoint_descriptions_and_legacy_recipes",
+          "line": 228,
+          "operations": [
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_studies.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "3c74e8435ac62feac643139650f2dd52906f2b4996bb955cef1bc71f91bb0728",
+      "baseline_ast_sha256": "5d742f955829a85fd2906dd4973c667eb91f63b024b92681fbc37d202cce352a",
+      "lines": 333,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 24,
+      "tensor_functions": [
+        {
+          "name": "RecordingTests.test_mtp_training_records_auxiliary_work_but_reports_only_next_token_ce",
+          "line": 247,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_token_noise.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "980719f653b1bb20303176025cc35e980cccde5ea9ca793ef6dd85bac7f77aa3",
+      "baseline_ast_sha256": "5a8f74458e9cad8665931e3be20946feb508f349dabeb8afcedd52f88eeec57c",
+      "lines": 269,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 21,
+      "tensor_functions": [
+        {
+          "name": "TokenNoiseTests.test_embedding_outputs_all_parameter_gradients_anchors_recurrence_and_external_gradients",
+          "line": 58,
+          "operations": [
+            "mean",
+            "sum"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "TokenNoiseTests.test_sparse_projection_matches_direct_sum_and_embedding_row_gradients",
+          "line": 87,
+          "operations": [
+            "sum",
+            "unsqueeze"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "TokenNoiseTests.test_future_token_and_document_changes_do_not_change_prefix_or_teacher_targets",
+          "line": 172,
+          "operations": [
+            "sum"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tests/test_windows.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "ad1c0c79113808d404be35f8743732ce19afafe13a2717a7c8d96c9aa1238159",
+      "baseline_ast_sha256": "36addf8fe93977d4e4c1f4e4e5305fbdcb9618055d950a070a36289d11f969c9",
+      "lines": 274,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 20,
+      "tensor_functions": [
+        {
+          "name": "WindowScheduleTests.test_independent_dense_local_document_gqa_outputs_and_gradients",
+          "line": 117,
+          "operations": [
+            "masked_fill",
+            "mean",
+            "repeat_interleave",
+            "reshape",
+            "transpose",
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "WindowScheduleTests.test_previous_key_off_by_one_and_backend_full_sentinel",
+          "line": 144,
+          "operations": [
+            "expand",
+            "view"
+          ],
+          "reviewed": false
+        },
+        {
+          "name": "WindowScheduleTests.test_independent_dense_local_document_gqa_outputs_and_gradients.projections",
+          "line": 125,
+          "operations": [
+            "transpose",
+            "view"
+          ],
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "path": "tools/readability.py",
+      "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "baseline_sha256": "ab9fa2ba644cbc0f7371dd668e1509300b60c74e08d6da675d331e79a65eee23",
+      "baseline_ast_sha256": "3499563fb338fc17d6bc36996a80f8e4c6cb1dded068149e52dc7d64f4f8863c",
+      "lines": 315,
+      "status": "pending",
+      "exemption": null,
+      "function_count": 12,
+      "tensor_functions": []
+    }
+  ],
+  "documentation_snippets": [
+    {
+      "path": "docs/attention_windows.md",
+      "block": 1,
+      "baseline_line": 7,
+      "baseline_ast_sha256": "23c3a586e442ea0d4d6cdefc2133a5dd6361dcff032db88069e1f447fc033005",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 1,
+      "baseline_line": 14,
+      "baseline_ast_sha256": "e4adc7363db03f3eeeb1350bd7dac294d525c8553c112c7e63c2ce2a851ed7a3",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 2,
+      "baseline_line": 43,
+      "baseline_ast_sha256": "5a3ab5b63988700e8880260263d0d5f01893c4bb09044e8b0196828e29d20198",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 3,
+      "baseline_line": 102,
+      "baseline_ast_sha256": "e429651f67211b24b2c0bfea68631259b5a72058b28ce3026b0a3143729bee68",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 4,
+      "baseline_line": 139,
+      "baseline_ast_sha256": "72f0042e7989279c20c0c49b0a281ad1d044a4cf78db06375eaccb97233bf12b",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 5,
+      "baseline_line": 172,
+      "baseline_ast_sha256": "07cf55d266a0cfab53b324b204b457d65e5d516de55e392d7ee724a6146f9e0f",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 6,
+      "baseline_line": 183,
+      "baseline_ast_sha256": "ad64a55e66fe6ac7e87df665613b4094f4db61dcc7dafa500533b252bd36bf0a",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 7,
+      "baseline_line": 207,
+      "baseline_ast_sha256": "969b14248bb6729c9d278140cbd0d580d410de22afca922e91c4b67694e302da",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 8,
+      "baseline_line": 235,
+      "baseline_ast_sha256": "d54cc0ab0cb13bbcdf34fab2ee4d614863c72941698894b51ee1e67e8b61a169",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 9,
+      "baseline_line": 271,
+      "baseline_ast_sha256": "62c55f7b15a7fc192db4a7ad96d3fb3a450edd11ad99d80b9009ccd4c99d76e2",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 10,
+      "baseline_line": 325,
+      "baseline_ast_sha256": "5afb8bc7ba4537cd40c5de445794dfda8d0c09c7ea96b100744eec5b145a4c0f",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 11,
+      "baseline_line": 381,
+      "baseline_ast_sha256": "77b7c4455df63f97cf1a8471ca1ce5756f5986da30614648df1282cc01709fdd",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 12,
+      "baseline_line": 438,
+      "baseline_ast_sha256": "16b559c1c4b1c889eb644052a37eb13d3b75d13570e7f4df43502228afed5098",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/building_gpts.md",
+      "block": 13,
+      "baseline_line": 540,
+      "baseline_ast_sha256": "69ae1116a4ff4104446d78086a816096c4f872af2c1e31c91761124b8433c2e6",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/checkpoint_ensembles.md",
+      "block": 1,
+      "baseline_line": 24,
+      "baseline_ast_sha256": "c1b2c4f820e8eee11e4a724796c293f30c2b8900c4c00cac9a269f6e6bad3ac8",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/code_readability.md",
+      "block": 1,
+      "baseline_line": 47,
+      "baseline_ast_sha256": "80ff6d3d4594c98a8664c12bb2c401a8fb29369ec45eb230c81112da13fe1781",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/distillation.md",
+      "block": 1,
+      "baseline_line": 8,
+      "baseline_ast_sha256": "82945d4cf2ae2c38f2eac9bb18baa41d9fa33d5973c57468bdf7d53d79aca90c",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/entropy_dropout.md",
+      "block": 1,
+      "baseline_line": 14,
+      "baseline_ast_sha256": "d014466e8a6d2fce5867110bbb04e0862f7504ab8fee74d1ed59d2fe0bff9c2f",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/fixed_sparsity.md",
+      "block": 1,
+      "baseline_line": 8,
+      "baseline_ast_sha256": "063154ee65ae35e36f6cb42cc78f7fa142ad244a744ccf339bd80e809bd13d3e",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/functional_sam.md",
+      "block": 1,
+      "baseline_line": 7,
+      "baseline_ast_sha256": "6d694100be51b90086702330eee3e7fa09472798e3471f6efa80945778513e16",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/perturbed_teacher.md",
+      "block": 1,
+      "baseline_line": 11,
+      "baseline_ast_sha256": "72c760a06b9b42cb04656f09984c4dbdb6c698dba4e4257c791390f1ba589651",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/reproducible_studies.md",
+      "block": 1,
+      "baseline_line": 43,
+      "baseline_ast_sha256": "4b966759109b079e7a468353a421a910898107df214881e53881cadc31e1c758",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "docs/validation/architecture/fixed_sparsity/README.md",
+      "block": 1,
+      "baseline_line": 61,
+      "baseline_ast_sha256": "52d9793a4f76df616df5f277ca56fe54352869adf0970518edc8b9a6ad5e9239",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/data/fim/README.md",
+      "block": 1,
+      "baseline_line": 53,
+      "baseline_ast_sha256": "6d575c8a0f577e4e6cc278023ed405cd8328531c7486b5a43a623cef7edf8f83",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/data/input_corruption/README.md",
+      "block": 1,
+      "baseline_line": 50,
+      "baseline_ast_sha256": "83d83d5d833e004058344b7b5a863a9bcf709fea15b5af585dd67495b9f0afb6",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/data/r2l/README.md",
+      "block": 1,
+      "baseline_line": 56,
+      "baseline_ast_sha256": "1ee32ac054a5249164dff4e891eab59bcb14d76e30a490e6b34ae895c5e2d1d2",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/evaluation/checkpoint_ensembles/README.md",
+      "block": 1,
+      "baseline_line": 49,
+      "baseline_ast_sha256": "f86a6825828dcdb738b571ab97e69a26225ee59f3428dd8fb22cbd5ffed7d2dd",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/objectives/distillation/README.md",
+      "block": 1,
+      "baseline_line": 65,
+      "baseline_ast_sha256": "96ffe8ec586b3976b8c877a58385ba8a5004b3efcb20b473ea8fb765e285152d",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/objectives/entropy_dropout/README.md",
+      "block": 1,
+      "baseline_line": 73,
+      "baseline_ast_sha256": "dd44808e071f1af7bad2a6ed5acab293cca1f040be91047e650f4f417d0addfa",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/objectives/mir/README.md",
+      "block": 1,
+      "baseline_line": 54,
+      "baseline_ast_sha256": "c4c7ea7fc005d0f5199ff4e6ed5709432f113bf0695b3ccf0cdad18ef047d97b",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/optimization/functional_sam/README.md",
+      "block": 1,
+      "baseline_line": 69,
+      "baseline_ast_sha256": "44b1f2467134d74bef2659d2392b890056fc5b85a77cd5cddcc53927e95cbf8d",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/regularization/stochastic_depth/README.md",
+      "block": 1,
+      "baseline_line": 49,
+      "baseline_ast_sha256": "a5b27a84cc522635c978758def39e901b02db849d03e4eefa7aed50f2cbf0f98",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/runtime/attention_windows/README.md",
+      "block": 1,
+      "baseline_line": 62,
+      "baseline_ast_sha256": "eb8f8306bbbaab43f183c76cb29f0d166bf83e38167b2376b8595be81ff18576",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/runtime/distributed_runner/README.md",
+      "block": 1,
+      "baseline_line": 71,
+      "baseline_ast_sha256": "6ad2d10c08570a639ae2f0913e615fe7469f6bef0435f1068f8f7f641fc20d04",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "docs/validation/studies/compute_allocation/README.md",
+      "block": 1,
+      "baseline_line": 59,
+      "baseline_ast_sha256": "d9d6b385d5b3a195beaed2952dd78f67fbb01f54dc6c7525b3c75ee1cde9e747",
+      "status": "exempt",
+      "exemption": "Historical measured/source excerpt: preserve the frozen evidence and pinned literal code."
+    },
+    {
+      "path": "README.md",
+      "block": 1,
+      "baseline_line": 14,
+      "baseline_ast_sha256": "43de1c2656a8369a36c6314334e180e95ffb4b8bace7c50eec03651fd7cc382f",
+      "status": "pending",
+      "exemption": null
+    },
+    {
+      "path": "README.md",
+      "block": 2,
+      "baseline_line": 64,
+      "baseline_ast_sha256": "72a092867209785a06a9a67dbf072c2092dfd1bd2a62159fa19a900ccba3745a",
+      "status": "pending",
+      "exemption": null
+    }
+  ],
+  "excluded_roots": {
+    "scripts/": "Immutable upstream snapshots, licenses and provenance; not maintained formatter targets.",
+    "notebooks/": "Notebook JSON/output not audited in this Python/Markdown cleanup.",
+    "docs/validation/": "Historical evidence; existing frozen records and literal excerpts stay unchanged.",
+    "runs/": "Ignored generated/local artifacts, not maintained code."
+  }
+}
