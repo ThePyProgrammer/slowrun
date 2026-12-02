@@ -42,8 +42,9 @@ def _integer(value, name):
 
 
 def _sha(value):
-    if not isinstance(value, str) or len(value) != 64 or any(
-        c not in '0123456789abcdef' for c in value
+    if (
+        not isinstance(value, str) or len(value) != 64
+        or any(c not in '0123456789abcdef' for c in value)
     ):
         raise ValueError('A full SHA-256 identity is required')
 
@@ -445,10 +446,12 @@ def fit_loss(scores):
     bounds = _rectangle({(s.parameters, s.epochs) for s in scores})
     ms = sorted({s.members for s in scores})
     keys = {(s.parameters, s.epochs, s.members) for s in scores}
-    if len(ms) < 2 or len(keys) != len(scores) or keys != set(
-        product(sorted({s.parameters
-                        for s in scores}), sorted({s.epochs
-                                                   for s in scores}), ms)
+    if (
+        len(ms) < 2 or len(keys) != len(scores) or keys != set(
+            product(sorted({s.parameters
+                            for s in scores}), sorted({s.epochs
+                                                       for s in scores}), ms)
+        )
     ):
         raise ValueError('Loss fit needs a complete size/epoch/member grid')
     n0, r0 = bounds['parameters'][0], bounds['epochs'][0]
@@ -518,8 +521,10 @@ def suggest_allocation(
         raise ValueError('Finite nonempty candidate grid is required')
     for count in member_counts:
         _integer(count, 'members')
-    if len({c.cell_id
-            for c in cells}) != len(cells) or len(set(member_counts)) != len(member_counts):
+    if (
+        len({c.cell_id
+             for c in cells}) != len(cells) or len(set(member_counts)) != len(member_counts)
+    ):
         raise ValueError('Duplicate candidate declarations')
     if set(extras) != {(c.cell_id, m) for c in cells for m in member_counts}:
         raise ValueError('Explicit cost contributions are required for every candidate')

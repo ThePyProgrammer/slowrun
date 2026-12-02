@@ -129,8 +129,9 @@ class _RecordedTrainer(Trainer):
 
 
 def validate_completion(*, planned_updates, attempted_updates, applied_updates, claimed_status):
-    if claimed_status == "complete" and (
-        attempted_updates != planned_updates or applied_updates != planned_updates
+    if (
+        claimed_status == "complete"
+        and (attempted_updates != planned_updates or applied_updates != planned_updates)
     ):
         raise ValueError(
             "An incomplete schedule or skipped optimizer update cannot be labeled complete"
@@ -146,9 +147,10 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
     wall_start = perf_counter()
     protocol = StudyProtocol.load(protocol_path)
     p = protocol.to_dict()
-    if int(
-        os.environ.get("WORLD_SIZE", "1")
-    ) != 1 or (torch.distributed.is_initialized() and torch.distributed.get_world_size() != 1):
+    if (
+        int(os.environ.get("WORLD_SIZE", "1")) != 1
+        or (torch.distributed.is_initialized() and torch.distributed.get_world_size() != 1)
+    ):
         raise ValueError(
             "This recorded runner is single-device; use the distributed runner separately"
         )
@@ -157,8 +159,9 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
         raise ValueError("Package revision or dirty diff changed after protocol freeze")
     if hardware_identity(runtime) != p["hardware"]:
         raise ValueError("Hardware or runtime changed after protocol freeze")
-    if set(datasets) != set(p["splits"]) or any(
-        datasets[name].identity() != identity for name, identity in p["splits"].items()
+    if (
+        set(datasets) != set(p["splits"])
+        or any(datasets[name].identity() != identity for name, identity in p["splits"].items())
     ):
         raise ValueError("Dataset split/cache hash changed after protocol freeze")
     if tensor_identity(byte_counts) != p["byte_counts"]:
@@ -176,8 +179,10 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
             raise ValueError(
                 "Document-transform marker/padding IDs must have zero tokenizer byte counts"
             )
-    if training.objective.mir is not None and byte_counts[training.objective.mir.mask_token_id
-                                                          ] != 0:
+    if (
+        training.objective.mir is not None
+        and byte_counts[training.objective.mir.mask_token_id] != 0
+    ):
         raise ValueError("MIR mask token must have zero tokenizer byte count")
 
     # Enter recording only after frozen code/hardware/input identities pass preflight.
@@ -246,7 +251,10 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
             training.attention_windows.validate(
                 context_length=model_spec.context_length, total_steps=planned
             )
-        if training.objective.distillation is not None and training.objective.distillation.perturbation is not None:
+        if (
+            training.objective.distillation is not None
+            and training.objective.distillation.perturbation is not None
+        ):
             training.objective.distillation.perturbation.validate(total_steps=planned)
         if soup is not None and soup.horizon != planned:
             raise ValueError("Frozen soup horizon must equal the complete study schedule")
@@ -370,7 +378,13 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
                             metadata = dict(protocol_sha256=protocol.sha256, member=index)
                             if data.transform_specs:
                                 metadata["data"] = p["data"]
-                            if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None or training.entropy_dropout is not None or training.step_strategy is not None:
+                            if (
+                                training.objective.mir is not None
+                                or training.attention_windows is not None
+                                or training.objective.distillation is not None
+                                or training.entropy_dropout is not None
+                                or training.step_strategy is not None
+                            ):
                                 metadata["training"] = p["training"]
                             if training.attention_windows is not None:
                                 metadata['attention_window_state'] = trainer.attention_window_state
@@ -385,7 +399,13 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
                         metadata = dict(protocol_sha256=protocol.sha256, candidate=kind)
                         if data.transform_specs:
                             metadata["data"] = p["data"]
-                        if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None or training.entropy_dropout is not None or training.step_strategy is not None:
+                        if (
+                            training.objective.mir is not None
+                            or training.attention_windows is not None
+                            or training.objective.distillation is not None
+                            or training.entropy_dropout is not None
+                            or training.step_strategy is not None
+                        ):
                             metadata["training"] = p["training"]
                         if training.attention_windows is not None:
                             metadata['attention_window_state'] = trainer.attention_window_state

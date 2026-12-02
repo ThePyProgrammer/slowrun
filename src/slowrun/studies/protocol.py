@@ -128,8 +128,9 @@ def _positive_integer(value, name):
 
 
 def _sha(value, name):
-    if not isinstance(value, str) or len(value) != 64 or any(
-        c not in "0123456789abcdef" for c in value
+    if (
+        not isinstance(value, str) or len(value) != 64
+        or any(c not in "0123456789abcdef" for c in value)
     ):
         raise ValueError(f"{name} must be a SHA-256 digest")
 
@@ -170,7 +171,10 @@ class StudyProtocol:
             count = datasets['train'].batches(model, data, training=True).num_batches
             total = math.ceil(count / training.accumulation_steps) * training.epochs
             validate_window_runtime(training.attention_windows, model, runtime, total_steps=total)
-        if training.objective.distillation is not None and training.objective.distillation.perturbation is not None:
+        if (
+            training.objective.distillation is not None
+            and training.objective.distillation.perturbation is not None
+        ):
             count = datasets['train'].batches(model, data, training=True).num_batches
             total = math.ceil(count / training.accumulation_steps) * training.epochs
             training.objective.distillation.perturbation.validate(
@@ -186,8 +190,10 @@ class StudyProtocol:
                 )
         if training.objective.mir is not None:
             mir = training.objective.mir.validate(model_vocab_size=model.vocab_size)
-            if byte_counts.ndim != 1 or byte_counts.numel() != model.vocab_size or byte_counts[
-                mir.mask_token_id] != 0:
+            if (
+                byte_counts.ndim != 1 or byte_counts.numel() != model.vocab_size
+                or byte_counts[mir.mask_token_id] != 0
+            ):
                 raise ValueError("MIR mask token must have zero tokenizer byte count")
 
         # Bind resolved policy choices to actual input/code identities before canonicalization.
@@ -286,9 +292,10 @@ class StudyProtocol:
         }
         if set(p) != required or type(p["schema_version"]) is not int or p["schema_version"] != 1:
             raise ValueError("Unknown or incomplete study protocol schema")
-        if p["claim"] not in ("diagnostic", "portable_study") or type(
-            p["world_size"]
-        ) is not int or p["world_size"] != 1:
+        if (
+            p["claim"] not in ("diagnostic", "portable_study") or type(p["world_size"]) is not int
+            or p["world_size"] != 1
+        ):
             raise ValueError(
                 "This runner cannot certify a Tiny Track or distributed hardware claim"
             )
@@ -350,18 +357,23 @@ class StudyProtocol:
             )
         build_objective(training.objective)
         expected = data.batch_size * model.context_length * training.accumulation_steps
-        if type(p["global_tokens_per_update"]
-                ) is not int or p["global_tokens_per_update"] != expected:
+        if (
+            type(p["global_tokens_per_update"]) is not int
+            or p["global_tokens_per_update"] != expected
+        ):
             raise ValueError("Invalid global batch accounting")
         seconds = p["budget"]["max_wall_seconds"]
-        if isinstance(
-            seconds, bool
-        ) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds <= 0:
+        if (
+            isinstance(seconds, bool) or not isinstance(seconds, (int, float))
+            or not math.isfinite(seconds) or seconds <= 0
+        ):
             raise ValueError("A finite positive wall budget must be frozen")
         if p["budget"]["max_updates"] is not None:
             _positive_integer(p["budget"]["max_updates"], "max_updates")
-        if not {"train", "report"
-                } <= p["splits"].keys() or set(p["splits"]) - {"train", "calibration", "report"}:
+        if (
+            not {"train", "report"} <= p["splits"].keys()
+            or set(p["splits"]) - {"train", "calibration", "report"}
+        ):
             raise ValueError("Declare train/report and optional independent calibration splits")
         splits = list(p["splits"].values())
         interval = p["validation"].get("curve_every_epochs", 0)
@@ -388,23 +400,30 @@ class StudyProtocol:
                     left["start_token"] + left["unique_tokens"],
                     right["start_token"] + right["unique_tokens"]
                 )
-                if left["tokens_sha256"] == right["tokens_sha256"] or left["cache_sha256"] == right[
-                    "cache_sha256"] or (same_source and overlap):
+                if (
+                    left["tokens_sha256"] == right["tokens_sha256"]
+                    or left["cache_sha256"] == right["cache_sha256"] or (same_source and overlap)
+                ):
                     raise ValueError("Train, calibration and report splits must not overlap")
                 if left["tokenizer_sha256"] != right["tokenizer_sha256"]:
                     raise ValueError("Splits must use the same tokenizer")
-        if p["data"]["train_tokens"] != p["splits"]["train"]["unique_tokens"] or p["data"][
-            "val_tokens"] != p["splits"]["report"]["unique_tokens"]:
+        if (
+            p["data"]["train_tokens"] != p["splits"]["train"]["unique_tokens"]
+            or p["data"]["val_tokens"] != p["splits"]["report"]["unique_tokens"]
+        ):
             raise ValueError("Data token budgets must match the declared split positions")
 
         # Candidate selection is declared separately from disjoint final report scoring.
         candidates = p["candidates"]
-        if not candidates or len(set(candidates)) != len(candidates) or set(candidates) - {
-            "live", "ema", "recency_average", "probability_mixture"
-        }:
+        if (
+            not candidates or len(set(candidates)) != len(candidates)
+            or set(candidates) - {"live", "ema", "recency_average", "probability_mixture"}
+        ):
             raise ValueError("Declare unique supported final candidates")
-        if ("ema" in candidates and not training.ema_every
-            ) or ("recency_average" in candidates and not training.schedule.swa_last_epochs):
+        if (
+            ("ema" in candidates and not training.ema_every)
+            or ("recency_average" in candidates and not training.schedule.swa_last_epochs)
+        ):
             raise ValueError("Candidate averaging must be enabled in training")
         if "probability_mixture" in candidates and p["soup"] is None:
             raise ValueError("A probability mixture requires its frozen trajectory profile")
@@ -420,8 +439,9 @@ class StudyProtocol:
             raise ValueError("Selection must be fixed or calibration_min_ce, never report-selected")
         provenance = p["provenance"]
         for commit in (provenance["package"]["commit"], provenance["source_commit"]):
-            if not isinstance(commit, str) or len(commit) != 40 or any(
-                c not in "0123456789abcdef" for c in commit
+            if (
+                not isinstance(commit, str) or len(commit) != 40
+                or any(c not in "0123456789abcdef" for c in commit)
             ):
                 raise ValueError("Record full package and source Git revisions")
         _sha(provenance["package"]["dirty_diff_sha256"], "dirty diff")
@@ -429,9 +449,10 @@ class StudyProtocol:
             raise ValueError("Unsupported hardware/parameter precision claim")
         if p["metrics"] != dict(primary="next_token_ce_nats_per_token", secondary="bits_per_byte"):
             raise ValueError("Do not substitute auxiliary objective loss for next-token reporting")
-        if p["byte_counts"]["shape"] != [
-            model.vocab_size
-        ] or p["byte_counts"]["dtype"] not in ("torch.int32", "torch.int64"):
+        if (
+            p["byte_counts"]["shape"] != [model.vocab_size]
+            or p["byte_counts"]["dtype"] not in ("torch.int32", "torch.int64")
+        ):
             raise ValueError("Byte counts must be an integer vector over the real vocabulary")
         _sha(p["byte_counts"]["sha256"], "byte counts")
         if not p["validation"]["decision_rule"] or not p["rng_policy"]:

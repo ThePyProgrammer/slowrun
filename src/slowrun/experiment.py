@@ -102,12 +102,15 @@ def validate_transform_training(spec, training):
     objective = training.objective
     if objective.mir is not None:
         raise ValueError("MIR cannot combine with document transforms in the initial contract")
-    if objective.backend != "torch" or (
-        objective.kind == "mtp" and objective.alignment != "document"
+    if (
+        objective.backend != "torch"
+        or (objective.kind == "mtp" and objective.alignment != "document")
     ):
         raise ValueError("Document transforms require Torch and document-aligned MTP")
-    if training.corruption is not None and not set((*spec.reserved_ids, *spec.protected_ids)
-                                                   ) <= set(training.corruption.protected_ids):
+    if (
+        training.corruption is not None and not set((*spec.reserved_ids, *spec.protected_ids))
+        <= set(training.corruption.protected_ids)
+    ):
         raise ValueError(
             "Corruption must protect all document-transform marker/padding/protected IDs"
         )
@@ -148,13 +151,17 @@ class DataSpec:
             raise ValueError(
                 "FIM and R2L cannot both be enabled; combined transforms need a separate protocol"
             )
-        if self.active_transform is not None and (
-            self.format != "documents" or not self.document_attention
+        if (
+            self.active_transform is not None
+            and (self.format != "documents" or not self.document_attention)
         ):
             raise ValueError(
                 "Enabled document transforms require document format and document-aware attention"
             )
-        if self.fim is not None and self.fim.probability > 0 and context_length is not None and context_length < 5:
+        if (
+            self.fim is not None and self.fim.probability > 0 and context_length is not None
+            and context_length < 5
+        ):
             raise ValueError("Enabled FIM requires context_length >= 5")
         return self
 
@@ -192,9 +199,11 @@ def build_batches(
 
     data_spec = data_spec or DataSpec()
     data_spec.validate(vocab_size=model_spec.vocab_size, context_length=model_spec.context_length)
-    if include_source_indices and (
-        not training or not data_spec.document_attention or data_spec.format != 'documents'
-        or data_spec.transform_specs
+    if (
+        include_source_indices and (
+            not training or not data_spec.document_attention or data_spec.format != 'documents'
+            or data_spec.transform_specs
+        )
     ):
         raise ValueError('Source indices require untransformed document-aware training batches')
 

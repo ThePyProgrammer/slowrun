@@ -116,9 +116,10 @@ class DistributedTrainer:
         self.dtype = torch.bfloat16 if self.device.type == 'cuda' else torch.float32
 
         def prepare_model():
-            if self.runtime.device.startswith('cuda') and torch.device(
-                self.runtime.device
-            ).index not in (None, self.device.index):
+            if (
+                self.runtime.device.startswith('cuda')
+                and torch.device(self.runtime.device).index not in (None, self.device.index)
+            ):
                 raise ValueError('Runtime CUDA device must match local process-group device')
             self.model.to(self.device)
             if any(p.dtype != torch.float32 for p in self.model.parameters()):
@@ -220,9 +221,11 @@ class DistributedTrainer:
             )
         if t.objective.kind not in ('ce', 'mtp') or t.objective.backend not in ('torch', 'fp8'):
             raise ValueError('Distributed source runner supports CE or shared-head MTP')
-        if t.objective.backend == 'fp8' and (
-            t.objective.kind != 'mtp' or device.type != 'cuda'
-            or t.objective.alignment != 'upstream_flat'
+        if (
+            t.objective.backend == 'fp8' and (
+                t.objective.kind != 'mtp' or device.type != 'cuda'
+                or t.objective.alignment != 'upstream_flat'
+            )
         ):
             raise ValueError('FP8 MTP requires CUDA/Hopper and source upstream_flat alignment')
         if t.meta.every and self.config.normalization != 'source_rank_mean':
@@ -237,12 +240,15 @@ class DistributedTrainer:
             batch = {k: v.to(self.device) for k, v in batch.items() if v is not None}
             # Inputs and next-token targets: [sequences, time]; -1 marks ignored targets.
             x, y = batch['tokens'], batch['targets']
-            if x.ndim != 2 or x.shape != y.shape or x.dtype not in (
-                torch.int32, torch.int64
-            ) or y.dtype not in (torch.int32, torch.int64):
+            if (
+                x.ndim != 2 or x.shape != y.shape or x.dtype not in (torch.int32, torch.int64)
+                or y.dtype not in (torch.int32, torch.int64)
+            ):
                 raise ValueError('Inputs/targets must be matching integer matrices')
-            if x.numel() == 0 or x.min() < 0 or x.max() >= self.model.spec.vocab_size or y.min(
-            ) < -1 or y.max() >= self.model.spec.vocab_size:
+            if (
+                x.numel() == 0 or x.min() < 0 or x.max() >= self.model.spec.vocab_size
+                or y.min() < -1 or y.max() >= self.model.spec.vocab_size
+            ):
                 raise ValueError('Input/target token outside logical vocabulary')
             if batch.get('loss_mask') is not None and batch['loss_mask'].shape != y.shape:
                 raise ValueError('Loss mask shape differs')
@@ -326,10 +332,11 @@ class DistributedTrainer:
                 inputs=sum(b['tokens'].numel() for b in batches)
             )
         )
-        if self.config.normalization == 'source_rank_mean' and len(
-            {s['microbatches']
-             for s in sizes}
-        ) != 1:
+        if (
+            self.config.normalization == 'source_rank_mean'
+            and len({s['microbatches']
+                     for s in sizes}) != 1
+        ):
             raise DistributedError('Source rank-mean accumulation counts differ between ranks')
         global_valid = sum(s['valid'] for s in sizes)
         if not global_valid:
@@ -344,7 +351,10 @@ class DistributedTrainer:
             ] * wd / self.training.optimizer.weight_decay if self.training.optimizer.weight_decay > 0 else 0.0
             g['momentum'] = momentum
         passes = self.model.execution.passes
-        if self.model.execution.recurrent and step / total_steps < 1 - self.training.recurrence_transition_fraction:
+        if (
+            self.model.execution.recurrent
+            and step / total_steps < 1 - self.training.recurrence_transition_fraction
+        ):
             passes = 1
         objective = build_objective(self.training.objective, step=step, total_steps=total_steps)
         self.model.train()
@@ -628,8 +638,9 @@ class DistributedTrainer:
 
         def prepare():
             manifest = json.loads((directory / 'manifest.json').read_text())
-            if manifest['world_size'] != self.world_size or manifest['config'] != asdict(
-                self.config
+            if (
+                manifest['world_size'] != self.world_size
+                or manifest['config'] != asdict(self.config)
             ):
                 raise ValueError('Checkpoint world/config differs')
             for name, digest in manifest['sha256'].items():
@@ -650,9 +661,11 @@ class DistributedTrainer:
             ):
                 raise ValueError('Checkpoint spec/shard layout differs')
             state = self.model.state_dict()
-            if state.keys() != payload['state_dict'].keys() or any(
-                v.shape != payload['state_dict'][n].shape
-                or v.dtype != payload['state_dict'][n].dtype for n, v in state.items()
+            if (
+                state.keys() != payload['state_dict'].keys() or any(
+                    v.shape != payload['state_dict'][n].shape
+                    or v.dtype != payload['state_dict'][n].dtype for n, v in state.items()
+                )
             ):
                 raise ValueError('Checkpoint tensor shape/dtype differs')
             return payload, shard

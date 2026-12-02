@@ -137,9 +137,11 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                     raise ValueError(
                         'Source transpose mapping applies only to matrix Adam parameters'
                     )
-                if g['kind'] == 'muon' and (
-                    p.ndim != 2 or p.shape != first.shape or p.dtype != first.dtype
-                    or p.device != first.device
+                if (
+                    g['kind'] == 'muon' and (
+                        p.ndim != 2 or p.shape != first.shape or p.dtype != first.dtype
+                        or p.device != first.device
+                    )
                 ):
                     raise ValueError('Muon groups require homogeneous matrices')
                 if p.ndim == 0 and p.numel() >= 1024:
@@ -151,8 +153,9 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                     and p.device != torch.device('cuda', torch.cuda.current_device())
                 ):
                     raise ValueError('NCCL parameters must use the local CUDA device')
-                if self.numerics == 'fp32_reference' and (
-                    p.device.type != 'cpu' or p.dtype != torch.float32
+                if (
+                    self.numerics == 'fp32_reference'
+                    and (p.device.type != 'cpu' or p.dtype != torch.float32)
                 ):
                     raise ValueError('fp32_reference numerics requires CPU FP32 parameters')
 

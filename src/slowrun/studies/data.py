@@ -25,11 +25,15 @@ class StudyData:
         tokens, starts = self.payload["tokens"], self.payload["doc_starts"]
         if tokens.ndim != 1 or starts.ndim != 1 or not starts.numel() or int(starts[0]) != 0:
             raise ValueError("Document caches need flat tokens and starts beginning at zero")
-        if tokens.dtype not in (torch.int32,
-                                torch.int64) or starts.dtype not in (torch.int32, torch.int64):
+        if (
+            tokens.dtype not in (torch.int32, torch.int64)
+            or starts.dtype not in (torch.int32, torch.int64)
+        ):
             raise ValueError("Token and document indices must be integer tensors")
-        if not tokens.numel() or int(starts[-1]
-                                     ) >= tokens.numel() or torch.any(starts[1:] <= starts[:-1]):
+        if (
+            not tokens.numel() or int(starts[-1]) >= tokens.numel()
+            or torch.any(starts[1:] <= starts[:-1])
+        ):
             raise ValueError("Document starts must increase within nonempty tokens")
 
     def identity(self):

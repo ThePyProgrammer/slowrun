@@ -37,9 +37,10 @@ def freeze_plan(directory, request, *, repository):
     batch = request['batch_size']
     total = request['total_batch_tokens']
     limit = request['max_wall_seconds']
-    if type(world) is not int or world < 1 or type(
-        batch
-    ) is not int or batch < 1 or not 0 < limit <= 86400:
+    if (
+        type(world) is not int or world < 1 or type(batch) is not int or batch < 1
+        or not 0 < limit <= 86400
+    ):
         raise ValueError('Invalid frozen world/batch/time budget')
     accumulation = gradient_accumulation_steps(total, batch, model.context_length, world)
     if accumulation != training.accumulation_steps:
@@ -174,8 +175,10 @@ def load_plan(path, *, repository):
         raise ValueError('Distributed code identity differs from frozen plan')
     if sha256_file(Path(repository) / 'scripts/current/train.py') != plan['source_sha256']:
         raise ValueError('Pinned source changed')
-    if torch.__version__ != plan['hardware']['torch'] or torch.get_num_threads(
-    ) != plan['hardware']['threads']:
+    if (
+        torch.__version__ != plan['hardware']['torch']
+        or torch.get_num_threads() != plan['hardware']['threads']
+    ):
         raise ValueError('Frozen Torch version/thread count differs')
     if torch.get_float32_matmul_precision() != plan['hardware']['float32_matmul_precision']:
         raise ValueError('Frozen float32 matmul precision differs')

@@ -76,9 +76,10 @@ def distributed_session(
         local_rank = rank if local_rank is None else local_rank
     if rank is None or world_size is None or local_rank is None:
         raise ValueError('Use torchrun or supply rank, world_size and local_rank explicitly')
-    if any(
-        type(v) is not int for v in (rank, world_size, local_rank)
-    ) or world_size < 1 or not 0 <= rank < world_size or local_rank < 0:
+    if (
+        any(type(v) is not int for v in (rank, world_size, local_rank)) or world_size < 1
+        or not 0 <= rank < world_size or local_rank < 0
+    ):
         raise ValueError('Invalid rank/world/local rank configuration')
     # Resolve the rank-local device before creating or checking a process group.
     requested = torch.device(device)
@@ -96,9 +97,11 @@ def distributed_session(
         raise ValueError('Supported process groups are CPU/Gloo or one CUDA device per rank/NCCL')
     if timeout_seconds <= 0:
         raise ValueError('Process-group timeout must be positive')
-    if existing and (
-        dist.get_rank() != rank or dist.get_world_size() != world_size
-        or dist.get_backend() != backend
+    if (
+        existing and (
+            dist.get_rank() != rank or dist.get_world_size() != world_size
+            or dist.get_backend() != backend
+        )
     ):
         raise ValueError('Existing process group differs from requested rank/world/backend')
     owned = not existing
