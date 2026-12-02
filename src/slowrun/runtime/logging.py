@@ -14,7 +14,12 @@ def module_summary(model):
     for name, child in model.named_children():
         count = sum(p.numel() for p in child.parameters())
         rows.append({"module": name, "parameters": count})
-    rows.append({"module": "top_level_scalars", "parameters": sum(p.numel() for p in model.parameters(recurse=False))})
+    rows.append(
+        {
+            "module": "top_level_scalars",
+            "parameters": sum(p.numel() for p in model.parameters(recurse=False))
+        }
+    )
     for row in rows:
         print(f"{row['module']:<22} {row['parameters']:>14,}")
     total = sum(p.numel() for p in model.parameters())
@@ -43,15 +48,19 @@ class TeeStream:
             raise ValueError("At least one output stream is required")
         self.streams = streams
         self.encoding = getattr(streams[0], "encoding", "utf-8")
+
     def write(self, data):
         for stream in self.streams:
             stream.write(data)
         return len(data)
+
     def flush(self):
         for stream in self.streams:
             stream.flush()
+
     def isatty(self):
         return any(getattr(stream, "isatty", lambda: False)() for stream in self.streams)
+
     def fileno(self):
         return self.streams[0].fileno()
 
