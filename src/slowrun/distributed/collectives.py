@@ -33,6 +33,7 @@ def phase(label, call):
         result = call()
     except BaseException as caught:
         error = f'{type(caught).__name__}: {caught}'
+    # A scalar MAX announces failure before any rank continues to the next phase.
     failed = torch.tensor(int(error is not None), device=control_device())
     dist.all_reduce(failed, op=dist.ReduceOp.MAX)
     if failed.item():
@@ -62,6 +63,7 @@ def distributed_session(
     if any(supplied) and not all(supplied):
         raise ValueError('Set RANK, WORLD_SIZE and LOCAL_RANK together')
     existing = dist.is_initialized()
+
     if all(supplied):
         env = tuple(int(os.environ[name]) for name in names)
         actual = (rank, world_size, local_rank)
@@ -78,6 +80,7 @@ def distributed_session(
         type(v) is not int for v in (rank, world_size, local_rank)
     ) or world_size < 1 or not 0 <= rank < world_size or local_rank < 0:
         raise ValueError('Invalid rank/world/local rank configuration')
+    # Resolve the rank-local device before creating or checking a process group.
     requested = torch.device(device)
     backend = backend or ('nccl' if requested.type == 'cuda' else 'gloo')
     if requested.type == 'cuda':
@@ -99,6 +102,7 @@ def distributed_session(
     ):
         raise ValueError('Existing process group differs from requested rank/world/backend')
     owned = not existing
+
     try:
         if owned:
             dist.init_process_group(

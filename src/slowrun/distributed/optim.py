@@ -14,6 +14,7 @@ from .collectives import DistributedError, all_equal, phase
 
 
 def adamw_update(p, grad, m, v, step, lr, beta1, beta2, eps, wd):
+    # All tensors share the owned parameter slice; step advances only when active.
     p.mul_(1 - lr * wd)
     m.lerp_(grad, 1 - beta1)
     v.lerp_(grad.square(), 1 - beta2)
@@ -38,11 +39,14 @@ def muon_update(
     numerics='source'
 ):
     # Preserve the source's operation order and dtype conversions, including BF16 scalars.
+    # grads/params/momentum: [owned_matrices, rows, cols]; active: [owned_matrices, 1, 1].
     momentum = momentum_t.to(grads.dtype)
     active = active_mask.to(grads.dtype)
     update = (1 - momentum) * active
     momentum_buffer.mul_(1 - update).add_(grads * update)
     g = grads.lerp(momentum_buffer, momentum) * active
+
+    # Normalize each matrix, then form the smaller square Gram matrix per owner.
     x = g.to(torch.bfloat16 if numerics == 'source' else torch.float32)
     x = x / (x.norm(dim=(-2, -1), keepdim=True) * 1.02 + 1e-6)
     for a, b, c in POLAR_COEFFS[:ns_steps]:
@@ -52,6 +56,8 @@ def muon_update(
         else:
             gram = x @ x.mT
             x = a * x + (b * gram + c * (gram @ gram)) @ x
+    # Keep the reduced axis: variance is [owned, rows, 1] or [owned, 1, cols].
+    # norm/new_norm are [owned, 1, 1], preserving each matrix's overall update norm.
     g = x
     beta2 = beta2_t.to(g.dtype)
     mean = g.float().square().mean(dim=red_dim, keepdim=True)
@@ -63,6 +69,8 @@ def muon_update(
     new_norm = (mean * count * scale.float().square()).sum(dim=(-2, -1), keepdim=True).sqrt()
     final_scale = scale * (norm / new_norm.clamp_min(1e-10))
     g = g * final_scale.to(g.dtype)
+
+    # The sign agreement mask gates decay coordinate by coordinate; inactive owners freeze.
     lr = lr_t.to(g.dtype)
     wd = wd_t.to(g.dtype)
     cautious = (g * params) >= 0
@@ -90,6 +98,7 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
             g.setdefault('eps', 1e-10)
             g.setdefault('beta2', 0.95)
             g.setdefault('ns_steps', 5)
+
         super().__init__(groups, {})
         self.rank, self.world_size = dist.get_rank(), dist.get_world_size()
         self.numerics = numerics
@@ -97,6 +106,8 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
         self.names = dict(names or {})
         self.collective_counts = {}
         self.failed = False
+
+        # Agree on layout and controls before compiling or issuing gradient collectives.
         phase('optimizer layout', self._validate)
         all_equal(self._layout(include_rank=False), 'optimizer group/parameter layout')
         all_equal(self._controls(), 'initial optimizer controls')
@@ -116,8 +127,9 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                 raise ValueError('Source distributed Muon does not use row equilibration')
             first = g['params'][0]
             for p in g['params']:
-                if id(p) in seen or p.is_meta or not p.is_contiguous() or p.dtype not in (
-                    torch.float32, torch.bfloat16
+                if (
+                    id(p) in seen or p.is_meta or not p.is_contiguous()
+                    or p.dtype not in (torch.float32, torch.bfloat16)
                 ):
                     raise ValueError('Unique contiguous real FP32/BF16 parameters required')
                 seen.add(id(p))
@@ -134,8 +146,10 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                     raise ValueError('Large Adam parameter must have a first dimension')
                 if dist.get_backend() == 'gloo' and p.device.type != 'cpu':
                     raise ValueError('Gloo reference requires CPU parameters')
-                if dist.get_backend(
-                ) == 'nccl' and p.device != torch.device('cuda', torch.cuda.current_device()):
+                if (
+                    dist.get_backend() == 'nccl'
+                    and p.device != torch.device('cuda', torch.cuda.current_device())
+                ):
                     raise ValueError('NCCL parameters must use the local CUDA device')
                 if self.numerics == 'fp32_reference' and (
                     p.device.type != 'cpu' or p.dtype != torch.float32
@@ -190,6 +204,8 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
             raise ValueError('Optimizer shard rank/world/numerics/layout mismatch')
         if len(state_dict.get('param_groups', ())) != len(self.param_groups):
             raise ValueError('Optimizer shard groups differ')
+
+        # Reconstruct this rank's expected state shapes before accepting saved tensors.
         expected = {}
         for saved, g in zip(state_dict['param_groups'], self.param_groups):
             ps = g['params']
@@ -222,10 +238,12 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                 raise ValueError('Invalid Adam step counter')
             for name, shape in fields.items():
                 value = state[name]
-                if not isinstance(value, torch.Tensor) or tuple(
-                    value.shape
-                ) != shape or value.dtype != dtype or not torch.isfinite(value).all():
+                if (
+                    not isinstance(value, torch.Tensor) or tuple(value.shape) != shape
+                    or value.dtype != dtype or not torch.isfinite(value).all()
+                ):
                     raise ValueError('Optimizer shard state shape/dtype/finite check failed')
+
         value = copy.copy(state_dict)
         value.pop('distributed_layout')
         return super().load_state_dict(value)
@@ -243,6 +261,7 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
     def _wait(self, pending):
         work, value = pending
         work.wait()
+        # NCCL already averaged; Gloo's SUM needs division after completion.
         if dist.get_backend() != 'nccl':
             value.div_(self.world_size)
         return value
@@ -279,11 +298,16 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                 )
 
         phase('finite gradients', validate_gradients)
+
+        # A parameter present on any rank participates everywhere; missing local grads are zero.
         presence = torch.tensor(
             [int(p.grad is not None) for p in params], dtype=torch.int32, device=params[0].device
         )
         dist.all_reduce(presence, op=dist.ReduceOp.MAX)
         active = {id(p): bool(flag) for p, flag in zip(params, presence.tolist())}
+
+        # Launch all reductions first. Adam shards the logical first axis; Muon owns
+        # whole matrices, padded to [ceil(matrix_count / world) * world, rows, cols].
         reductions = []
         for g in self.param_groups:
             ps = g['params']
@@ -293,6 +317,7 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                     if not active[id(p)]:
                         continue
                     source = p.T if id(p) in self.transposed_parameters else p
+                    # Readout storage is [vocabulary, width], but source Adam uses [width, vocabulary].
                     grad = p.grad if p.grad is not None else torch.zeros_like(p)
                     if id(p) in self.transposed_parameters:
                         grad = grad.T.contiguous()
@@ -315,6 +340,8 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                     mask[i].fill_(active[id(p)])
                 shard = torch.empty((chunk, *p.shape), dtype=p.dtype, device=p.device)
                 reductions.append((self._reduce(shard, stacked), stacked, mask, chunk))
+
+        # Consume reduced gradients, update only owned slices, then launch gathers.
         gathers = []
         for g, info in zip(self.param_groups, reductions):
             if g['kind'] == 'adamw':
@@ -386,6 +413,8 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                     )
                     updated[:count].copy_(owned)
                 gathers.append((self._gather(stacked, updated), stacked, ps))
+
+        # Publish gathered owners back to physical parameter storage before the finite guard.
         for work, stacked, ps in gathers:
             work.wait()
             if ps is not None:
