@@ -28,6 +28,7 @@ def entropy_seed(seed, rank, step, stream, substream):
 
 
 def replace_with_mean(model, tokens, mask, mean):
+    # [batch, time, 1] selection broadcasts a detached [width] vector over embeddings.
     if mask.shape != tokens.shape or mask.dtype != torch.bool or mean.shape != (model.spec.width, ):
         raise ValueError('Mean replacement needs a matching boolean mask and width vector')
     return torch.where(mask.unsqueeze(-1), mean.detach(), model.embedding(tokens))
@@ -111,6 +112,8 @@ class EntropyInputDropout:
             raise ValueError(
                 'Entropy dropout batch tokens/documents disagree with cached source indices'
             )
+
+        # Map flat source scores back to [batch, time] through verified source indices.
         scores = self.cache['entropy'][safe]
         eligible = valid & (docs >= 0) & (scores >= 0)
         for token in self.spec.protected_ids:
@@ -123,6 +126,7 @@ class EntropyInputDropout:
         generators = {name: torch.Generator().manual_seed(value) for name, value in seeds.items()}
         rate = float(torch.rand((), generator=generators['rate'])) * upper
         targeted = (torch.rand(x.shape, generator=generators['targeted']) < rate) & gate
+        # Count selected positions per row; the random control preserves those exact counts.
         counts = targeted.sum(-1)
         selected = targeted
         if self.spec.mode == 'random':
@@ -133,6 +137,7 @@ class EntropyInputDropout:
                     selected[row,
                              choices[torch.randperm(len(choices), generator=generators['random'])
                                      [:count]]] = True
+
         stats = dict(
             upper=upper,
             rate=rate,

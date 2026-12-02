@@ -19,6 +19,7 @@ def categorical_entropy(logits, vocab_size):
     logits = logits[..., :vocab_size].float()
     if not torch.isfinite(logits).all():
         raise ValueError('Entropy needs finite real-vocabulary logits')
+    # Sum the logical vocabulary axis, returning one entropy (nats) per leading position.
     logp = logits.log_softmax(-1)
     return -(logp.exp() * logp).sum(-1)
 
@@ -121,6 +122,8 @@ def build_entropy_cache(scorer, dataset, data_spec, byte_counts, directory, *, b
     scores = torch.full(tokens.shape, -1., dtype=torch.float32)
     calls = presentations = 0
     try:
+        # [1, chunk_time, vocab] predictions at position i score source token i + 1.
+        # Never score across a document boundary; first document tokens retain sentinel -1.
         boundaries = [*starts.tolist(), tokens.numel()]
         for left, right in zip(boundaries, boundaries[1:]):
             for offset in range(left, right - 1, p['model']['context_length']):
@@ -136,6 +139,8 @@ def build_entropy_cache(scorer, dataset, data_spec, byte_counts, directory, *, b
         provider.verify_state()
     finally:
         provider.verify_state()
+
+    # Publish source-aligned scores and their identities after scorer integrity verification.
     payload = dict(format_version=1, tokens=tokens, doc_starts=starts, entropy=scores)
     cache = directory / 'entropy.pt'
     with cache.open('xb') as file:

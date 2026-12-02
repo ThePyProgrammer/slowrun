@@ -36,6 +36,7 @@ class MaskedInputRegularization:
         self.last_metrics = {}
 
     def mask_batch(self, batch, *, rank=0, epoch=1, step=0, stream=0):
+        # Sample one rate per [batch] row; InputCorruption broadcasts it over time.
         base = corruption_seed(self.spec.seed, rank=rank, epoch=epoch, step=step, stream=stream)
         if self.spec.min_rate == self.spec.max_rate:
             rates = torch.full(
@@ -89,6 +90,8 @@ class MaskedInputRegularization:
             raise ValueError("MIR requires FP32 model parameters")
         if hasattr(model, "spec"):
             self.spec.validate(model_vocab_size=model.spec.vocab_size)
+
+        # Prepare noise once; both branches predict the same original [batch, time] targets.
         synchronize(tokens.device)
         start = perf_counter()
         masked = self.mask_batch(batch, **(identity or {}))
@@ -108,6 +111,8 @@ class MaskedInputRegularization:
         )
         synchronize(tokens.device)
         masked_seconds = perf_counter() - start
+
+        # Preserve both graphs for the caller's single backward/update; metrics are detached.
         loss = clean_loss + self.spec.weight * masked_loss
         self.last_metrics = dict(
             clean_ce=float(clean_loss.detach()),
