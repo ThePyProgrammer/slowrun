@@ -111,6 +111,9 @@ Before comparing experiments, read the **[Tiny Track testing guide](docs/tiny_tr
 for source-fidelity gaps, batch and schedule accounting, evaluation protocols,
 GPU validation, and a checklist for recording reproducible runs.
 
+For contributor formatting, function-stage spacing, tensor-shape comments and
+behavior-preserving review checks, see the [readability guide](docs/code_readability.md).
+
 ## Run examples
 
 For frozen experiment plans and reusable recording, see the

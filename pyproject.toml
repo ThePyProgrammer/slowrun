@@ -27,4 +27,18 @@ build-backend = "uv_build"
 dev = [
     "ipykernel>=7.4.0",
     "jupyter>=1.1.1",
+    "pycodestyle==2.15.0",
+    "yapf==0.43.0",
 ]
+
+[tool.yapf]
+based_on_style = "pep8"
+column_limit = 100
+indent_width = 4
+join_multiple_lines = false
+spaces_around_power_operator = true
+spaces_around_default_or_named_assign = false
+allow_split_before_default_or_named_assigns = false
+split_before_arithmetic_operator = true
+split_before_logical_operator = true
+dedent_closing_brackets = true
