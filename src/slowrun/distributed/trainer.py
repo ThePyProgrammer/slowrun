@@ -55,10 +55,13 @@ def source_schedule(training, step, total_steps):
     else:
         progress = (horizon - step) / warmdown
         lr = progress + (1 - progress) * s.final_fraction
+
+    # Restart the final learning-rate cycle once per fractional source epoch.
     start = horizon - s.swa_last_epochs * per_epoch
     if s.swa_last_epochs > 0 and step >= start:
         position = (step - start) % per_epoch
         lr = 0.05 + (max(lr, 0.05) - 0.05) * (1 + math.cos(math.pi * position / per_epoch)) / 2
+
     wd = training.optimizer.weight_decay
     if s.weight_decay_schedule:
         first = round(s.wd_phase1_epoch / training.epochs * horizon)
@@ -73,6 +76,7 @@ def source_schedule(training, step, total_steps):
             wd = s.wd_mid + (s.wd_end - s.wd_mid) * min(1, (step - second) / (horizon - second))
         else:
             wd = s.wd_mid
+
     momentum = (1 - min(step / 300, 1)) * 0.85 + min(step / 300, 1) * 0.95
     return lr, wd, momentum
 
@@ -96,6 +100,7 @@ class DistributedTrainer:
         self.ema_updates = 0
         self.ema_beta = None
         self.swa = []
+
         phase('runner configuration', lambda: self._validate(optimizer, soup))
         runtime = asdict(self.runtime)
         runtime['device'] = torch.device(self.runtime.device).type
@@ -132,6 +137,7 @@ class DistributedTrainer:
             [(n, list(b.shape), str(b.dtype)) for n, b in self.model.named_buffers()],
             'buffer layout'
         )
+        # Broadcast physical parameters/buffers in the agreed order, then synchronize RNG state.
         with torch.no_grad():
             for tensor in list(self.model.parameters()) + list(self.model.buffers()):
                 value = tensor.detach().contiguous()
@@ -146,6 +152,7 @@ class DistributedTrainer:
             cuda_rng = torch.cuda.get_rng_state(self.device).to(self.device)
             dist.broadcast(cuda_rng, src=0)
             torch.cuda.set_rng_state(cuda_rng.cpu(), self.device)
+
         groups = phase(
             'parameter roles', lambda: build_parameter_groups(self.model, self.training.optimizer)
         )
@@ -228,6 +235,7 @@ class DistributedTrainer:
         result = []
         for batch in batches:
             batch = {k: v.to(self.device) for k, v in batch.items() if v is not None}
+            # Inputs and next-token targets: [sequences, time]; -1 marks ignored targets.
             x, y = batch['tokens'], batch['targets']
             if x.ndim != 2 or x.shape != y.shape or x.dtype not in (
                 torch.int32, torch.int64
@@ -256,6 +264,7 @@ class DistributedTrainer:
             )
 
     def _meta(self, objective, batch, passes, eta):
+        # Split sequences, keeping each [time] row intact on this rank.
         half = batch['tokens'].size(0) // 2
         if not half:
             raise ValueError('Source local meta needs at least two sequences on every rank')
@@ -266,6 +275,8 @@ class DistributedTrainer:
             ('projection', 'output_projection', 'value_projection',
              'value_gate') and (self.training.meta.scope == 'all' or i.scope == 'mlp')
         ]
+        # One L2 norm covers all selected local gradients. Query backward accumulates
+        # gradients, but the finally block restores the original parameter values.
         snapshots = [p.detach().clone() for p in plastic]
         try:
             support_loss = self._loss(objective, support, passes)
@@ -323,6 +334,8 @@ class DistributedTrainer:
         global_valid = sum(s['valid'] for s in sizes)
         if not global_valid:
             raise DistributedError('Global batch has no valid targets')
+
+        # Resolve update controls and the objective before local backward calls.
         lr, wd, momentum = source_schedule(self.training, step, total_steps)
         for g in self.optimizer.param_groups:
             g['lr'] = g['initial_lr'] * lr
@@ -362,6 +375,8 @@ class DistributedTrainer:
                 if not count:
                     continue
                 loss = self._loss(objective, batch, passes)
+                # The optimizer averages ranks: global-token mode compensates with world_size.
+                # Source mode weights every rank and local microbatch equally.
                 fraction = 1 / len(
                     prepared
                 ) if self.config.normalization == 'source_rank_mean' else self.world_size * count / global_valid
@@ -375,6 +390,8 @@ class DistributedTrainer:
             'finite loss', lambda: None if math.isfinite(local_loss) else
             (_ for _ in ()).throw(ValueError('Nonfinite objective'))
         )
+
+        # The optimizer owns gradient synchronization; metric reductions follow it.
         self.optimizer.step()
         if self.ema is not None and step % self.training.ema_every == 0:
             with torch.no_grad():
@@ -464,6 +481,7 @@ class DistributedTrainer:
             if epoch_observer is not None:
                 phase('epoch observer', lambda: epoch_observer(epoch, result))
 
+        # Source accumulation groups may cross an estimated epoch boundary.
         if stream:
             current = phase('source prefetch', lambda: next(data))
             epoch = current[2]
@@ -513,6 +531,7 @@ class DistributedTrainer:
         return result
 
     def parameter_averages(self):
+        # Correct EMA by actual update count; SWA weights recent snapshots more heavily.
         result = {}
         if self.ema_updates:
             result['ema'] = {
@@ -529,6 +548,7 @@ class DistributedTrainer:
 
     @torch.no_grad()
     def evaluate(self, batches, byte_counts):
+        # Reduce accumulated loss/byte totals, rather than averaging rank means.
         metrics = LossMetrics()
         was_training = self.model.training
         self.model.eval()
@@ -557,6 +577,7 @@ class DistributedTrainer:
             self.model.train(was_training)
 
     def save_checkpoint(self, directory, *, metadata=None):
+        # Every rank writes its optimizer shard before rank zero publishes the manifest.
         directory = Path(directory)
 
         def shard():
@@ -636,6 +657,7 @@ class DistributedTrainer:
                 raise ValueError('Checkpoint tensor shape/dtype differs')
             return payload, shard
 
+        # Validate every rank before loading; full RNG/data-stream resume is not restored.
         payload, shard = phase('checkpoint load validation', prepare)
         phase(
             'checkpoint load', lambda: (
