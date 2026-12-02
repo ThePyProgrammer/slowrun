@@ -16,7 +16,9 @@ class HeadMixing(nn.Module):
 
     def __init__(self, heads, kv_heads, *, mix_values=True):
         super().__init__()
-        if type(heads) is not int or type(kv_heads) is not int or heads < 1 or kv_heads < 1 or heads % kv_heads:
+        if type(heads) is not int or type(
+            kv_heads
+        ) is not int or heads < 1 or kv_heads < 1 or heads % kv_heads:
             raise ValueError("Positive query heads must be divisible by KV heads")
         if type(mix_values) is not bool:
             raise ValueError("mix_values must be a bool")
@@ -33,14 +35,20 @@ class HeadMixing(nn.Module):
     @classmethod
     def project(cls, x, projection, mix):
         # Reading only .weight from an adapted projection would drop its delta.
-        standard=isinstance(projection,nn.Linear) and type(projection).forward is nn.Linear.forward
-        role=isinstance(projection,RoleLinear) and type(projection).forward is RoleLinear.forward
-        if (not (standard or role) or 'forward' in projection.__dict__
-                or projection.bias is not None or projection._forward_hooks or projection._forward_pre_hooks):
-            raise ValueError("Fused head mixing requires bias-free standard Linear projections without adapters or hooks")
-        weight=projection.weight
+        standard = isinstance(projection,
+                              nn.Linear) and type(projection).forward is nn.Linear.forward
+        role = isinstance(projection, RoleLinear) and type(projection).forward is RoleLinear.forward
+        if (
+            not (standard or role) or 'forward' in projection.__dict__
+            or projection.bias is not None or projection._forward_hooks
+            or projection._forward_pre_hooks
+        ):
+            raise ValueError(
+                "Fused head mixing requires bias-free standard Linear projections without adapters or hooks"
+            )
+        weight = projection.weight
         if role and projection.weight_mask is not None:
-            weight=weight.masked_fill(~projection.weight_mask,0)
+            weight = weight.masked_fill(~projection.weight_mask, 0)
         return F.linear(x, cls.fuse(weight, mix))
 
     def forward(self, x, query, key, value):

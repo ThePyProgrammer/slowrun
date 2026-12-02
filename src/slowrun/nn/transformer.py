@@ -27,17 +27,26 @@ class Attention(nn.Module):
         self.c_k = RoleLinear(width, self.kv_heads * self.head_dim)
         self.c_v = RoleLinear(width, self.kv_heads * self.head_dim)
         self.c_proj = RoleLinear(width, width, role="output_projection")
-        self.head_mixing = (HeadMixing(self.heads, self.kv_heads, mix_values=spec.head_mixing.mix_values)
-                            if spec.head_mixing is not None else None)
+        self.head_mixing = (
+            HeadMixing(self.heads, self.kv_heads, mix_values=spec.head_mixing.mix_values)
+            if spec.head_mixing is not None else None
+        )
         self.q_norm = build_norm(spec.qk_norm, self.head_dim)
         self.k_norm = build_norm(spec.qk_norm, self.head_dim)
-        self.position = RotaryEmbedding(self.head_dim, context_length, spec.position) if spec.position else None
+        self.position = RotaryEmbedding(
+            self.head_dim, context_length, spec.position
+        ) if spec.position else None
         self.window, long = window_size(spec, index, depth, context_length)
         self.training_window = None
-        self.key_shift = (int(self.head_dim * spec.key_shift.start_fraction)
-                          if spec.key_shift and selected(spec.key_shift.layers, index, depth, long=long) else None)
-        self.value_residual = (ValueResidual(width, self.kv_heads, self.head_dim, spec.value_residual)
-                               if spec.value_residual and selected(spec.value_residual.layers, index, depth, long=long) else None)
+        self.key_shift = (
+            int(self.head_dim * spec.key_shift.start_fraction)
+            if spec.key_shift and selected(spec.key_shift.layers, index, depth, long=long) else None
+        )
+        self.value_residual = (
+            ValueResidual(width, self.kv_heads, self.head_dim, spec.value_residual)
+            if spec.value_residual
+            and selected(spec.value_residual.layers, index, depth, long=long) else None
+        )
         operations = []
         for operation in spec.post_attention:
             if isinstance(operation, S.HeadGate):
@@ -72,6 +81,7 @@ class Attention(nn.Module):
 
 
 class EmbeddingMix(nn.Module):
+
     def __init__(self, spec):
         super().__init__()
         self.scale = nn.Parameter(torch.tensor(float(spec.residual)))
@@ -83,6 +93,7 @@ class EmbeddingMix(nn.Module):
 
 
 class DecoderBlock(nn.Module):
+
     def __init__(self, width, context_length, depth, index, spec, backend):
         super().__init__()
         self.residual = EmbeddingMix(spec.residual) if spec.residual else None
@@ -90,8 +101,10 @@ class DecoderBlock(nn.Module):
         self.mlp_norm = build_norm(spec.norm, width)
         self.attention = Attention(width, context_length, depth, index, spec.attention, backend)
         self.mlp = build_mlp(spec.mlp, width)
-        self.drop_prob = (spec.stochastic_depth.max_rate * index / max(depth - 1, 1)
-                          if spec.stochastic_depth is not None else 0.0)
+        self.drop_prob = (
+            spec.stochastic_depth.max_rate * index
+            / max(depth - 1, 1) if spec.stochastic_depth is not None else 0.0
+        )
 
     def forward(self, x, anchor, positions, document_ids=None):
         if self.residual is not None:
