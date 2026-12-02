@@ -42,6 +42,8 @@ def build_optimizer(model, cfg):
     add("adamw", [model.xsa_alphas], cfg.scalar_lr, (0.9, 0.95))
     for shape in sorted({p.shape for p in matrices}):
         add("muon", [p for p in matrices if p.shape == shape], cfg.matrix_lr, wd=cfg.weight_decay)
+
+    # Check exact identity coverage after shape/role bucketing; shared parameters appear once.
     assigned = [id(p) for group in groups for p in group["params"]]
     expected = {id(p) for p in model.parameters() if p.requires_grad}
     if len(assigned) != len(set(assigned)) or set(assigned) != expected:

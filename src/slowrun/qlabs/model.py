@@ -30,8 +30,7 @@ class Attention(nn.Module):
         # projection layer for output of the attention
         self.c_proj = nn.Linear(cfg.n_embd, cfg.n_embd, bias=False)
 
-        # what does this do?
-        #
+        # Alternating layers inject a gated projection of the initial token embeddings.
         self.ve_gate = nn.Linear(32, cfg.n_head,
                                  bias=False) if index % 2 == (cfg.n_layer - 1) % 2 else None
 
@@ -54,7 +53,8 @@ class Attention(nn.Module):
         ]
 
         if ve is not None:
-            # add visual embeddings to the value vector
+            # ve is [batch, time, width] projected from the embedding anchor, not image data.
+            # The [batch, time, heads, 1] gate broadcasts over head feature coordinates.
             gate = 2 * torch.sigmoid(self.ve_gate(x[..., :32]))
             v = v + gate.unsqueeze(-1) * ve.view(b, t, self.heads, self.dim)
 
@@ -75,7 +75,7 @@ class Attention(nn.Module):
             )  # (batch, time, heads, dim/2)
             # above line just gets rid of the the last timestamp element
             # and repeats the last half of the key vector at the first timestamp
-            # TODO: figure out if this is expected behaviour or a bug
+            # Preserve this source indexing: the first tail is repeated, with no wraparound.
             k = torch.cat(
                 (
                     k[..., :self.dim // 2],  # (batch, time, heads, dim/2)
@@ -88,7 +88,7 @@ class Attention(nn.Module):
         y = flash_attn_func(q, k, v, causal=True, window_size=window)
 
         if alpha is not None:
-            # apply a directional bias to the attention output based on the alpha parameter
+            # Remove a learned amount of the per-head value direction from the output.
             # normalizes the value vector
             unit_v = v / v.square().sum(-1, keepdim=True).sqrt().clamp_min(1e-4)
             # computes dot product of the attention output and normalized value vector
@@ -100,7 +100,7 @@ class Attention(nn.Module):
 
         y = y * torch.sigmoid(self.attn_gate(x[..., :12])).unsqueeze(-1)
 
-        # project output of attention to embedding dimention + apply dropout
+        # Merge [batch, time, heads, dim] back to width, then project and drop residual features.
         return self.dropout(self.c_proj(y.contiguous().view(b, t, c)))
 
 
@@ -114,6 +114,7 @@ class MLP(nn.Module):
         self.c_proj = nn.Linear(hidden, cfg.n_embd, bias=False)
 
     def forward(self, x):
+        # Tokenwise [..., width] -> [..., hidden] gated product -> [..., width].
         return self.c_proj(F.silu(self.c_gate(x)) * self.c_fc(x))
 
 
@@ -135,6 +136,7 @@ class LinearT(nn.Module):
         self.weight = nn.Parameter(torch.empty(width, vocab))
 
     def forward(self, x):
+        # This source readout stores [width, padded_vocab], unlike nn.Linear's transpose.
         return x @ self.weight.to(x.dtype)
 
 
@@ -192,6 +194,7 @@ class GPT(nn.Module):
         self.xsa_alphas.zero_()
 
     def _pass(self, x, anchor, cos, sin):
+        # Activations/skips stay [batch, time, width]; residual/skip weights are layer scalars.
         skips, encoder_layers = [], self.config.n_layer // 2
         for i, block in enumerate(self.blocks):
             if i >= encoder_layers and skips:

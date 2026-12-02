@@ -41,6 +41,7 @@ def train_update(model, raw_model, optimizer, batches, cfg, step, total, device,
             x, y = x_cpu.to(device), y_cpu.to(device)
             with amp_context(device, dtype):
                 loss = model(x, y, iterations=iterations, mtp_weights=weights)
+            # Complete unmasked [batch, time] rows: weight mean losses by actual input count.
             fraction = x.numel() / count
             scaler.scale(loss * fraction).backward()
             logged_loss += loss.detach().item() * fraction
@@ -54,6 +55,8 @@ def train_update(model, raw_model, optimizer, batches, cfg, step, total, device,
             backward(query)
     else:
         backward(batches)
+
+    # Temporary meta adaptation has restored weights before the single outer scaler step.
     scaler.unscale_(optimizer)
     old_scale = scaler.get_scale()
     scaler.step(optimizer)
@@ -180,6 +183,8 @@ def train(cfg, train_path, val_path, byte_counts):
             late_paths.append(path)
         if step >= target:
             break
+
+    # Assess declared parameter averages, restoring live weights before final serialization.
     live = parameter_snapshot(raw_model)
     if ema is not None and ema.updates:
         load_parameters(raw_model, ema.corrected())
