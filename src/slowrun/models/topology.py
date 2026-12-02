@@ -10,6 +10,7 @@ from .validation import skip_pairs
 
 
 class ExecutionPlan(nn.Module):
+
     def __init__(self, spec):
         super().__init__()
         self.pairs = skip_pairs(spec.topology, spec.depth)
@@ -18,10 +19,13 @@ class ExecutionPlan(nn.Module):
         self.recurrent = isinstance(spec.topology, S.Recurrent)
         self.passes = spec.topology.passes if self.recurrent else 1
         self.backprop_passes = spec.topology.backprop_passes if self.recurrent else 1
-        self.pass_norm = build_norm(spec.topology.norm, spec.width) if self.recurrent else nn.Identity()
+        self.pass_norm = build_norm(spec.topology.norm,
+                                    spec.width) if self.recurrent else nn.Identity()
         self.sources = frozenset(source for source, _ in self.pairs)
-        self.incoming = {index: tuple((j, a) for j, (a, b) in enumerate(self.pairs) if b == index)
-                         for index in range(spec.depth)}
+        self.incoming = {
+            index: tuple((j, a) for j, (a, b) in enumerate(self.pairs) if b == index)
+            for index in range(spec.depth)
+        }
 
     def run_once(self, blocks, x, anchor, positions, document_ids):
         saved = {}
@@ -33,9 +37,13 @@ class ExecutionPlan(nn.Module):
                 saved[index] = x
         return self.pass_norm(x)
 
-    def forward(self, blocks, x, positions, document_ids=None, *, passes=None, backprop_passes=None):
+    def forward(
+        self, blocks, x, positions, document_ids=None, *, passes=None, backprop_passes=None
+    ):
         passes = self.passes if passes is None else passes
-        backprop_passes = min(self.backprop_passes, passes) if backprop_passes is None else backprop_passes
+        backprop_passes = min(
+            self.backprop_passes, passes
+        ) if backprop_passes is None else backprop_passes
         if not isinstance(passes, int) or passes < 1 or (not self.recurrent and passes != 1):
             raise ValueError("Only a recurrent topology can execute multiple positive passes")
         if not isinstance(backprop_passes, int) or not 1 <= backprop_passes <= passes:
