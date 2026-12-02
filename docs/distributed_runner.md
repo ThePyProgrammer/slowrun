@@ -133,5 +133,10 @@ model through the single-dtype model checkpoint format.
 The [versioned validation contracts](validation/runtime/distributed_runner/protocol.md)
 and [source-layout addendum](validation/runtime/distributed_runner/protocol_v2.md)
 define source-extracted and independent numerical tests and the saved CPU study.
-Issue [#3](https://github.com/ThePyProgrammer/slowrun/issues/3) remains open until
-its required eight-H100 evidence exists. Campaign #18 remains dependent on it.
+At the user's request on 2026-12-02, [#3](https://github.com/ThePyProgrammer/slowrun/issues/3)
+covers implementation and portable reference validation. The original eight-H100
+protocol and full-baseline requirement now belongs to the separate open issue
+[#37](https://github.com/ThePyProgrammer/slowrun/issues/37). The
+[pre-transfer record](https://github.com/ThePyProgrammer/slowrun/issues/3#issuecomment-7356020010)
+preserves the original criteria. Campaign #18 depends on both implementation and
+hardware evidence; completing #3 does not satisfy #37 or establish GPU validation.

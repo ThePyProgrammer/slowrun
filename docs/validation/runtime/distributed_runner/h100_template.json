@@ -1,7 +1,9 @@
 {
   "schema_version": 1,
   "status": "template_not_executable_or_measured",
-  "issue": 3,
+  "issue": 37,
+  "origin_issue": 3,
+  "scope_transfer_record": "https://github.com/ThePyProgrammer/slowrun/issues/3#issuecomment-7356020010",
   "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
   "required_before_freeze": {
     "authorized_node_and_total_campaign_budget": null,
@@ -39,6 +41,6 @@
   "stop_rules": [
     "No launch until every required identity, ceiling and tolerance is supplied and immutable protocol published",
     "Stop on rank disagreement, nonfinite values, unsupported backend, OOM or exhausted approved budget; retain failure artifacts",
-    "Keep issue3 open if the full hardware criterion remains incomplete; CPU evidence does not substitute"
+    "Keep issue37 open if the full hardware criterion remains incomplete; CPU evidence does not substitute"
   ]
 }

@@ -128,7 +128,8 @@ with matched active capacity, see the [fixed sparsity guide](docs/fixed_sparsity
 
 For source-style reduce-scatter/all-gather training and its CPU/Gloo validation
 scope, see the [distributed runner guide](docs/distributed_runner.md). Eight-H100
-throughput, FA3/FP8 and compiled execution remain hardware validation work.
+throughput, FA3/FP8 and compiled execution remain
+[hardware validation work in #37](https://github.com/ThePyProgrammer/slowrun/issues/37).
 
 For a Jupyter/Colab workflow that installs and imports the public package, use
 the **[composable Tiny Track notebook](notebooks/tiny_track_composable.ipynb)**.
