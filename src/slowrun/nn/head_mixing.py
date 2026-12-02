@@ -8,6 +8,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from slowrun.models.parameters import RoleLinear
+
 
 class HeadMixing(nn.Module):
     """Mix head projection weights without expanding the attention sequence."""
@@ -31,10 +33,15 @@ class HeadMixing(nn.Module):
     @classmethod
     def project(cls, x, projection, mix):
         # Reading only .weight from an adapted projection would drop its delta.
-        if (not isinstance(projection, nn.Linear) or type(projection).forward is not nn.Linear.forward
+        standard=isinstance(projection,nn.Linear) and type(projection).forward is nn.Linear.forward
+        role=isinstance(projection,RoleLinear) and type(projection).forward is RoleLinear.forward
+        if (not (standard or role) or 'forward' in projection.__dict__
                 or projection.bias is not None or projection._forward_hooks or projection._forward_pre_hooks):
             raise ValueError("Fused head mixing requires bias-free standard Linear projections without adapters or hooks")
-        return F.linear(x, cls.fuse(projection.weight, mix))
+        weight=projection.weight
+        if role and projection.weight_mask is not None:
+            weight=weight.masked_fill(~projection.weight_mask,0)
+        return F.linear(x, cls.fuse(weight, mix))
 
     def forward(self, x, query, key, value):
         q = self.project(x, query, self.q_mix)

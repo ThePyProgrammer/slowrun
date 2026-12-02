@@ -320,6 +320,13 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
         raise
     finally:
         rows = trainer.rows if trainer is not None else []
+        if model_spec.sparsity is not None:
+            from slowrun.models.sparsity import sparsity_report
+            sparse_model=trainer.model if trainer is not None else None
+            report['fixed_sparsity']=dict(config=p['model']['sparsity'],
+                model=sparsity_report(sparse_model) if sparse_model is not None else None,
+                completed_mask_checks=sum(bool(row.get('fixed_sparsity',{}).get('inactive_weights_zero')) for row in rows),
+                note='Structural active capacity is not numeric nonzero count, allocated storage or sparse-kernel FLOPs. Dense execution; completed rows only.')
         if training.step_strategy is not None:
             from slowrun.training.sharpness import COUNTERS
             report['step_strategy']=dict(config=p['training']['step_strategy'],

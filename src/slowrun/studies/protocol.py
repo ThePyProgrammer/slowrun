@@ -162,6 +162,8 @@ class StudyProtocol:
             payload['rng_policy']+='; entropy dropout v1 isolated CPU SHA256(seed,rank,step,microbatch,substream); zero bypass; random placement exactly matches targeted per-row counts'
         if training.step_strategy is not None:
             payload['rng_policy']+='; sharpness v1 probe replays each clean CPU microbatch state; success advances one clean sweep; failure restores entry RNG; rho0 ordinary path'
+        if model.sparsity is not None:
+            payload['rng_policy']+='; fixed sparsity v1 isolated CPU SHA256(seed,canonical parameter name,shape), exact per-matrix count; rate0 no masks/draws'
         return cls.from_dict(payload)
 
     @classmethod
@@ -193,6 +195,10 @@ class StudyProtocol:
         if training.corruption is not None:
             training.corruption.validate(model_vocab_size=model.vocab_size)
         data, runtime = DataSpec(**p["data"]), RuntimeSpec(**p["runtime"])
+        from slowrun.training.sparsity import validate_sparse_runtime
+        from slowrun.models.sparsity import enabled
+        validate_sparse_runtime(model,training,runtime,soup=p['soup'])
+        if enabled(model) and data.transform_specs: raise ValueError('Fixed sparsity studies do not support data transforms')
         validate_distillation_runtime(training,runtime)
         from slowrun.training.sharpness import validate_sharpness_runtime
         validate_sharpness_runtime(training,runtime)

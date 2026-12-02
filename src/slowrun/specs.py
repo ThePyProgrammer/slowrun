@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
 from typing import Any
+import math
 
 
 @dataclass(frozen=True)
@@ -162,6 +163,28 @@ class Initialization:
 
 
 @dataclass(frozen=True)
+class FixedSparsity:
+    rate: float = 0.5
+    seed: int = 1729
+    roles: tuple[str, ...] = ('projection','value_projection','output_projection')
+    layout: str = 'unstructured'
+    initialization: str = 'uniform_fixed_count'
+    optimizer_policy: str = 'post_polar_mask_v1'
+
+    def __post_init__(self):
+        object.__setattr__(self,'roles',tuple(self.roles))
+
+    def validate(self):
+        if (type(self.rate) not in (int,float) or not math.isfinite(self.rate) or not 0<=self.rate<=1
+                or type(self.seed) is not int or not 0<=self.seed<2**63 or not self.roles
+                or len(set(self.roles))!=len(self.roles)
+                or not set(self.roles)<={'projection','value_projection','output_projection'}
+                or (self.layout,self.initialization,self.optimizer_policy)!=('unstructured','uniform_fixed_count','post_polar_mask_v1')):
+            raise ValueError('Invalid fixed sparsity rate, seed, projection roles or policy')
+        return self
+
+
+@dataclass(frozen=True)
 class GPT:
     vocab_size: int = 50257
     width: int = 512
@@ -175,6 +198,7 @@ class GPT:
     tie_embeddings: bool = False
     pad_vocab_to: int = 64
     softcap: float | None = 15.0
+    sparsity: FixedSparsity | None = None
 
     def __post_init__(self):
         if isinstance(self.block, list):
@@ -193,7 +217,7 @@ _TYPES = {cls.__name__: cls for cls in (
     RMSNorm, LayerNorm, RoPE, SquaredReLU, SwiGLU, HeadGate, LearnableXSA,
     ValueResidual, KeyShift, WindowPattern, HeadMixing, Attention, EmbeddingMix,
     StochasticDepth, Block,
-    Sequential, UNet, Recurrent, Initialization, GPT,
+    Sequential, UNet, Recurrent, Initialization, FixedSparsity, GPT,
 )}
 
 

@@ -26,6 +26,7 @@ from .distillation import DistillationObjective,validate_distillation_runtime
 from .teacher import FrozenTeacher
 from .entropy_dropout import EntropyInputDropout,validate_entropy_runtime
 from .sharpness import sharpness_gradients,validate_sharpness_runtime,COUNTERS
+from .sparsity import validate_sparse_runtime
 from .objectives import build_objective
 from .parameter_groups import build_optimizer
 from .schedules import learning_rate_multiplier, muon_momentum
@@ -88,6 +89,7 @@ class Trainer:
         self.corruption = (InputCorruption(self.training.corruption, model_vocab_size=model.spec.vocab_size)
                            if self.training.corruption is not None else None)
         self.runtime = runtime or RuntimeSpec()
+        validate_sparse_runtime(model.spec,self.training,self.runtime,soup=soup)
         validate_distillation_runtime(self.training,self.runtime)
         validate_entropy_runtime(self.training,self.runtime)
         validate_sharpness_runtime(self.training,self.runtime,model)
@@ -111,6 +113,14 @@ class Trainer:
             if self.teacher.artifact!=distillation.teacher: raise ValueError('Runtime teacher differs from frozen config')
             if any(p.dtype!=torch.float32 for p in model.parameters()): raise ValueError('Distillation student parameters must be FP32')
         self.optimizer = optimizer or build_optimizer(model, self.training.optimizer)
+        from slowrun.models.sparsity import enabled,masked_parameters,validate_fixed_masks
+        if enabled(model.spec):
+            from .optim import MuonAdamW
+            expected=masked_parameters(model)
+            if (not isinstance(self.optimizer,MuonAdamW) or self.optimizer.parameter_masks.keys()!=expected.keys()
+                    or any(self.optimizer.parameter_masks[p] is not mask for p,mask in expected.items())):
+                raise ValueError('Fixed sparsity requires native MuonAdamW with authoritative model masks')
+            validate_fixed_masks(model)
         if self.training.step_strategy is not None:
             owned={id(p) for p in model.parameters()}
             if any(id(p) not in owned for group in self.optimizer.param_groups for p in group['params']):
@@ -154,6 +164,9 @@ class Trainer:
         return row
 
     def _step(self, batches, *, step=0, total_steps=1, steps_per_epoch=1, epoch=None):
+        from slowrun.models.sparsity import enabled,validate_fixed_masks
+        sparse=enabled(self.model.spec)
+        if sparse: validate_fixed_masks(self.model)
         distillation=self.training.objective.distillation
         if distillation is not None and distillation.perturbation is not None:
             distillation.perturbation.validate(total_steps=total_steps)
@@ -252,6 +265,7 @@ class Trainer:
         self.scaler.step(self.optimizer)
         self.scaler.update()
         updated = self.scaler.get_scale() >= scale
+        if sparse: validate_fixed_masks(self.model)
         if updated:
             if self.ema is not None and (step + 1) % self.training.ema_every == 0:
                 self.ema.update(self.model)
@@ -296,6 +310,9 @@ class Trainer:
                     original_tensors_unchanged=True,strategy_seconds=0.0)
             self.step_strategy_state['optimizer_updated']=updated
             corruption_record['step_strategy']=dict(self.step_strategy_state)
+        if sparse:
+            corruption_record['fixed_sparsity']=dict(inactive_weights_zero=True,optimizer_masks_enforced=True,
+                policy=self.model.spec.sparsity.optimizer_policy)
         return dict(step=step + 1, loss=loss_sum, tokens=total_tokens, passes=passes,
                     lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated,
                     **corruption_record)
@@ -303,6 +320,8 @@ class Trainer:
     def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None, epoch_observer=None):
         from slowrun.experiment import validate_transform_training
         if getattr(data, "transform_spec", None) is not None:
+            from slowrun.models.sparsity import enabled
+            if enabled(self.model.spec): raise ValueError('Fixed sparsity does not support data transforms')
             if self.training.step_strategy is not None: raise ValueError('Sharpness strategies do not support data transforms')
             if self.entropy_dropout is not None: raise ValueError('Entropy dropout does not support data transforms')
             if self.training.objective.distillation is not None:

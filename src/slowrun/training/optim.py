@@ -17,7 +17,10 @@ POLAR_COEFFS = (
 )
 
 
-def muon_direction(grads, momentum_buffer, variance_buffer, momentum, row_equilibrate=False):
+def muon_direction(grads, momentum_buffer, variance_buffer, momentum, row_equilibrate=False, mask=None):
+    if mask is not None:
+        grads=grads.masked_fill(~mask,0)
+        momentum_buffer.masked_fill_(~mask,0)
     momentum_buffer.lerp_(grads, 1 - momentum)
     g = grads.lerp(momentum_buffer, momentum)
     if row_equilibrate:
@@ -33,6 +36,7 @@ def muon_direction(grads, momentum_buffer, variance_buffer, momentum, row_equili
             gram = x @ x.mT
             x = a * x + (b * gram + c * (gram @ gram)) @ x
     g = x.float()
+    if mask is not None: g.masked_fill_(~mask,0)
     dim = -1 if g.size(-2) >= g.size(-1) else -2
     v = g.square().mean(dim=dim, keepdim=True)
     count = g.size(dim)
@@ -46,7 +50,7 @@ def muon_direction(grads, momentum_buffer, variance_buffer, momentum, row_equili
 class MuonAdamW(torch.optim.Optimizer):
     """Single-device version; FP32 states, no mandatory NCCL or fused compilation."""
 
-    def __init__(self, groups, *, row_equilibrate=False):
+    def __init__(self, groups, *, row_equilibrate=False, parameter_masks=None):
         groups = [dict(group, params=list(group["params"])) for group in groups]
         for group in groups:
             if group["kind"] not in ("adamw", "muon"):
@@ -55,13 +59,53 @@ class MuonAdamW(torch.optim.Optimizer):
                 raise ValueError("Muon requires matrix parameters")
             group.setdefault("row_equilibrate", row_equilibrate)
         super().__init__(groups, {"row_equilibrate": row_equilibrate})
+        self.parameter_masks=dict(parameter_masks or {})
+        self._mask_hashes={}
+        if self.parameter_masks:
+            from slowrun.models.sparsity import mask_hash
+            owned=[id(p) for group in self.param_groups for p in group['params']]
+            if len(owned)!=len(set(owned)) or any(id(p) not in owned for p in self.parameter_masks):
+                raise ValueError('Masked optimizer parameters must have one original owner')
+            for p,mask in self.parameter_masks.items():
+                if mask.dtype!=torch.bool or mask.shape!=p.shape or mask.device!=p.device or p.device.type!='cpu' or p.dtype!=torch.float32:
+                    raise ValueError('Masked optimizer needs matching CPU boolean masks and FP32 parameters')
+                self._mask_hashes[p]=mask_hash(mask)
+            self.enforce_masks()
+
+    @torch.no_grad()
+    def enforce_masks(self):
+        if not self.parameter_masks: return
+        from slowrun.models.sparsity import mask_hash
+        for p,mask in self.parameter_masks.items():
+            if mask.dtype!=torch.bool or mask.shape!=p.shape or mask_hash(mask)!=self._mask_hashes[p]:
+                raise ValueError('Optimizer fixed mask changed shape, dtype or topology')
+        for p,mask in self.parameter_masks.items():
+            p.masked_fill_(~mask,0)
+            if p.grad is not None: p.grad.masked_fill_(~mask,0)
+            for key in ('momentum','m','v'):
+                value=self.state.get(p,{}).get(key)
+                if isinstance(value,torch.Tensor) and value.shape==p.shape: value.masked_fill_(~mask,0)
+
+    def load_state_dict(self,state_dict):
+        result=super().load_state_dict(state_dict)
+        self.enforce_masks()
+        return result
 
     @torch.no_grad()
     def step(self, closure=None):
+        self.enforce_masks()
+        try:
+            return self._step(closure)
+        finally:
+            self.enforce_masks()
+
+    @torch.no_grad()
+    def _step(self, closure=None):
         loss = None
         if closure is not None:
             with torch.enable_grad():
                 loss = closure()
+            self.enforce_masks()
         for group in self.param_groups:
             active = [p for p in group["params"] if p.grad is not None]
             if not active:
@@ -91,8 +135,9 @@ class MuonAdamW(torch.optim.Optimizer):
                         shape[dim] = 1
                         state.update(momentum=torch.zeros_like(p, dtype=torch.float32),
                                      variance=torch.zeros(shape, device=p.device))
+                    mask=self.parameter_masks.get(p)
                     g = muon_direction(p.grad.float(), state["momentum"], state["variance"],
-                                       group["momentum"], group["row_equilibrate"])
+                                       group["momentum"], group["row_equilibrate"],mask=mask)
                     rate = lr * max(1, p.size(-2) / p.size(-1)) ** 0.5
                     cautious = (g * p) >= 0
                     p.sub_(rate * g + rate * wd * p * cautious)
