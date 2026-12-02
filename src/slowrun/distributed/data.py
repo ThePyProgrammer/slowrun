@@ -47,6 +47,7 @@ class SourcePackedStream:
         self._build()
 
     def _build(self):
+        # Pack contiguous tokens into [sequence_count, T + 1], dropping the short tail.
         tokens = torch.cat(self.docs)
         size = self.T + 1
         count = tokens.numel() // size
@@ -63,6 +64,7 @@ class SourcePackedStream:
         self.num_steps = count // (self.B * self.world_size)
         if not self.num_steps:
             raise ValueError('Not enough sequences for a complete batch on every rank')
+        # [steps, ranks, B, T + 1] -> this rank's [steps, B, T + 1].
         usable = self.num_steps * self.B * self.world_size
         self.rank_data = seqs[:usable].view(self.num_steps, self.world_size, self.B,
                                             size)[:, self.rank].contiguous()
@@ -87,6 +89,8 @@ class SourcePackedStream:
                     self.num_steps, generator=torch.Generator().manual_seed(self.epoch)
                 )
                 self.rank_data = self.rank_data[order]
+
+        # Offset the shared packed row by one token to obtain [B, T] inputs/targets.
         batch = self.rank_data[self.pos].to(self.device, non_blocking=True)
         self.pos += 1
         return batch[:, :-1].contiguous(), batch[:, 1:].contiguous(), self.epoch

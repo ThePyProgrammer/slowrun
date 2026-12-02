@@ -58,6 +58,8 @@ def freeze_plan(directory, request, *, repository):
             raise ValueError('CUDA source plans require BF16/source numerics')
     else:
         raise ValueError('Freeze an explicit cpu or cuda device')
+
+    # Validate real inputs and record content identities before writing an executable plan.
     caches = {}
     for name in ('train', 'report'):
         path = Path(request['caches'][name]).resolve()
@@ -84,6 +86,8 @@ def freeze_plan(directory, request, *, repository):
     counts = torch.load(byte_path, weights_only=True, map_location='cpu')
     if counts.ndim != 1 or counts.numel() != model.vocab_size or torch.any(counts < 0):
         raise ValueError('Invalid tokenizer byte counts')
+
+    # Frozen hardware, identities and timer boundaries are checked again at execution.
     plan = dict(
         schema_version=1,
         request=request,

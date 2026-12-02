@@ -115,6 +115,7 @@ def run_plan(
                 step_seconds.append(perf_counter() - tick)
                 return row
 
+            # Time synchronized updates separately from setup, evaluation and checkpoint work.
             trainer.step = recorded_step
             training_start = perf_counter()
             result = trainer.fit(data)
