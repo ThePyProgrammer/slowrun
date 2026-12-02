@@ -9,10 +9,12 @@ from .config import MIRSpec, ObjectiveSpec
 
 
 class CrossEntropy:
+
     def token_losses(self, model, tokens, targets, **kwargs):
         logits = model(tokens, **kwargs)
-        return F.cross_entropy(logits.flatten(0, 1), targets.flatten(), ignore_index=-1,
-                               reduction="none").view_as(targets)
+        return F.cross_entropy(
+            logits.flatten(0, 1), targets.flatten(), ignore_index=-1, reduction="none"
+        ).view_as(targets)
 
     def __call__(self, model, tokens, targets, *, loss_mask=None, **kwargs):
         return reduce_loss(self.token_losses(model, tokens, targets, **kwargs), targets, loss_mask)
@@ -62,10 +64,15 @@ class SharedHeadMTP(CrossEntropy):
                 if count <= 0:
                     break
                 labels = targets[:, offset:]
-                term = F.cross_entropy(logits[:, :count].reshape(-1, logits.size(-1)), labels.reshape(-1),
-                                       ignore_index=-1, reduction="none").view_as(labels)
+                term = F.cross_entropy(
+                    logits[:, :count].reshape(-1, logits.size(-1)),
+                    labels.reshape(-1),
+                    ignore_index=-1,
+                    reduction="none"
+                ).view_as(labels)
                 if document_ids is not None:
-                    valid = (document_ids[:, :count] == document_ids[:, offset:]) & (document_ids[:, :count] >= 0)
+                    valid = (document_ids[:, :count]
+                             == document_ids[:, offset:]) & (document_ids[:, :count] >= 0)
                     term = term * valid
                 losses = losses + F.pad(term * weight, (0, offset))
         return losses
@@ -87,12 +94,15 @@ def build_objective(spec=None, *, step=0, total_steps=1, teacher=None):
     spec = spec or ObjectiveSpec()
     if spec.distillation is not None:
         spec.distillation.validate()
-        if spec.kind!='ce' or spec.backend!='torch' or spec.mir is not None:
+        if spec.kind != 'ce' or spec.backend != 'torch' or spec.mir is not None:
             raise ValueError('Distillation requires plain Torch CE')
-        alpha=spec.distillation.effective_alpha(step,total_steps)
-        if alpha==0: return CrossEntropy()
+        alpha = spec.distillation.effective_alpha(step, total_steps)
+        if alpha == 0:
+            return CrossEntropy()
         from .distillation import DistillationObjective
-        return DistillationObjective(spec.distillation,teacher,alpha,step=step,total_steps=total_steps)
+        return DistillationObjective(
+            spec.distillation, teacher, alpha, step=step, total_steps=total_steps
+        )
     if spec.mir is not None:
         if not isinstance(spec.mir, MIRSpec):
             raise ValueError("mir must be an MIRSpec or None")
