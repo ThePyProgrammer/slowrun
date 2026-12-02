@@ -1,0 +1,3068 @@
+{
+  "schema_version": 1,
+  "validation_date": "2026-12-02",
+  "baseline_revision": "a5546691aaf763c291e53408c2ff37e626a12a51",
+  "validated_revision": "263b4cb47798e8fe7074bec00818d8a64f649ca2",
+  "source": "https://arxiv.org/html/2606.01155v1",
+  "plan": {
+    "schema_version": 1,
+    "code": {
+      "commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2",
+      "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3",
+      "dirty": false
+    },
+    "protocols": {
+      "dense": {
+        "protocol": {
+          "budget": {
+            "max_updates": null,
+            "max_wall_seconds": 60.0
+          },
+          "byte_counts": {
+            "dtype": "torch.int64",
+            "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+            "shape": [
+              256
+            ]
+          },
+          "candidates": [
+            "live"
+          ],
+          "claim": "diagnostic",
+          "data": {
+            "batch_size": 2,
+            "document_attention": true,
+            "document_shuffle": true,
+            "fim": null,
+            "format": "documents",
+            "r2l": null,
+            "train_tokens": 438,
+            "val_tokens": 144
+          },
+          "evaluation": {
+            "adaptation_lr": 0.001,
+            "adaptation_steps": 1,
+            "lora_rank": 8,
+            "mode": "standard",
+            "stride": 512
+          },
+          "global_tokens_per_update": 64,
+          "hardware": {
+            "amp_dtype": "torch.float32",
+            "device": "cpu",
+            "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+            "parameter_dtype": "torch.float32",
+            "platform": "Windows-11-10.0.26300-SP0",
+            "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+            "threads": 1,
+            "torch": "2.15.0+cpu",
+            "world_size": 1
+          },
+          "metrics": {
+            "primary": "next_token_ce_nats_per_token",
+            "secondary": "bits_per_byte"
+          },
+          "model": {
+            "block": {
+              "attention": {
+                "dropout": 0.0,
+                "head_mixing": null,
+                "heads": 4,
+                "key_shift": null,
+                "kv_heads": null,
+                "position": {
+                  "base": 10000.0,
+                  "cache_dtype": "float32",
+                  "rotary_fraction": 1.0,
+                  "type": "RoPE"
+                },
+                "post_attention": [],
+                "qk_norm": null,
+                "type": "Attention",
+                "value_residual": null,
+                "windows": null
+              },
+              "mlp": {
+                "bias": false,
+                "hidden_ratio": 4.0,
+                "round_to": 1,
+                "type": "SquaredReLU"
+              },
+              "norm": {
+                "affine": false,
+                "eps": null,
+                "type": "RMSNorm"
+              },
+              "residual": null,
+              "stochastic_depth": null,
+              "type": "Block"
+            },
+            "context_length": 16,
+            "depth": 2,
+            "final_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "initialization": {
+              "embedding_std": 1.0,
+              "kind": "tiny",
+              "readout_std": 0.001,
+              "type": "Initialization",
+              "zero_outputs": true
+            },
+            "input_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "pad_vocab_to": 64,
+            "softcap": 15.0,
+            "sparsity": null,
+            "tie_embeddings": false,
+            "topology": {
+              "type": "Sequential"
+            },
+            "type": "GPT",
+            "vocab_size": 256,
+            "width": 32
+          },
+          "provenance": {
+            "package": {
+              "commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2",
+              "dirty": false,
+              "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+            },
+            "source_commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2"
+          },
+          "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders",
+          "runtime": {
+            "attention_backend": "sdpa",
+            "compile": false,
+            "device": "cpu",
+            "precision": "fp32"
+          },
+          "schema_version": 1,
+          "seed": 42,
+          "selection": {
+            "fixed_candidate": "live",
+            "kind": "fixed"
+          },
+          "soup": null,
+          "splits": {
+            "calibration": {
+              "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+              "file_sha256": null,
+              "start_token": 438,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+              "unique_tokens": 141
+            },
+            "report": {
+              "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+              "file_sha256": null,
+              "start_token": 579,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+              "unique_tokens": 144
+            },
+            "train": {
+              "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+              "file_sha256": null,
+              "start_token": 0,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+              "unique_tokens": 438
+            }
+          },
+          "training": {
+            "accumulation_steps": 2,
+            "attention_windows": null,
+            "corruption": null,
+            "ema_decay_per_epoch": 0.15,
+            "ema_every": 1,
+            "entropy_dropout": null,
+            "epochs": 6,
+            "grad_clip": null,
+            "meta": {
+              "distance": 0.5,
+              "every": 0,
+              "scope": "mlp"
+            },
+            "objective": {
+              "alignment": "upstream_flat",
+              "anneal_fraction": 0.66,
+              "backend": "torch",
+              "distillation": null,
+              "kind": "ce",
+              "mir": null,
+              "predict": 3,
+              "weights": [
+                1.0,
+                0.5,
+                0.25,
+                0.125
+              ]
+            },
+            "optimizer": {
+              "embedding_lr": 0.03,
+              "head_mix_lr": 0.02,
+              "lr_multiplier": 1.0,
+              "matrix_lr": 0.03,
+              "readout_lr": 0.02,
+              "row_equilibrate": false,
+              "scalar_lr": 0.01,
+              "weight_decay": 0.0
+            },
+            "recurrence_transition_fraction": 0.3,
+            "schedule": {
+              "final_fraction": 0.0,
+              "swa_last_epochs": 2,
+              "warmdown_ratio": 0.3,
+              "warmup_ratio": 0.0,
+              "wd_end": 0.93,
+              "wd_mid": 0.1,
+              "wd_phase1_epoch": 2.0,
+              "wd_phase2_epoch": 8.0,
+              "weight_decay_schedule": false
+            },
+            "step_strategy": null
+          },
+          "validation": {
+            "compilation": "none",
+            "curve_every_epochs": 0,
+            "decision_rule": "36 complete finite updates and decrease clean train CE; exact dense/zero parity; fixed inactive zeros/hash invariants; exact active-capacity dense counts. Publish all fixed reports without gain or sparse-speed claim.",
+            "stop_rules": [
+              "wall budget exceeded",
+              "nonfinite loss",
+              "OOM or exception"
+            ],
+            "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+            "tolerances": {
+              "atol": 1e-06,
+              "rtol": 1e-05
+            }
+          },
+          "world_size": 1
+        },
+        "protocol_sha256": "7323d385b697532b0292fd5ca62d769678222a22e294c5eb98331819dd5ba256"
+      },
+      "zero": {
+        "protocol": {
+          "budget": {
+            "max_updates": null,
+            "max_wall_seconds": 60.0
+          },
+          "byte_counts": {
+            "dtype": "torch.int64",
+            "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+            "shape": [
+              256
+            ]
+          },
+          "candidates": [
+            "live"
+          ],
+          "claim": "diagnostic",
+          "data": {
+            "batch_size": 2,
+            "document_attention": true,
+            "document_shuffle": true,
+            "fim": null,
+            "format": "documents",
+            "r2l": null,
+            "train_tokens": 438,
+            "val_tokens": 144
+          },
+          "evaluation": {
+            "adaptation_lr": 0.001,
+            "adaptation_steps": 1,
+            "lora_rank": 8,
+            "mode": "standard",
+            "stride": 512
+          },
+          "global_tokens_per_update": 64,
+          "hardware": {
+            "amp_dtype": "torch.float32",
+            "device": "cpu",
+            "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+            "parameter_dtype": "torch.float32",
+            "platform": "Windows-11-10.0.26300-SP0",
+            "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+            "threads": 1,
+            "torch": "2.15.0+cpu",
+            "world_size": 1
+          },
+          "metrics": {
+            "primary": "next_token_ce_nats_per_token",
+            "secondary": "bits_per_byte"
+          },
+          "model": {
+            "block": {
+              "attention": {
+                "dropout": 0.0,
+                "head_mixing": null,
+                "heads": 4,
+                "key_shift": null,
+                "kv_heads": null,
+                "position": {
+                  "base": 10000.0,
+                  "cache_dtype": "float32",
+                  "rotary_fraction": 1.0,
+                  "type": "RoPE"
+                },
+                "post_attention": [],
+                "qk_norm": null,
+                "type": "Attention",
+                "value_residual": null,
+                "windows": null
+              },
+              "mlp": {
+                "bias": false,
+                "hidden_ratio": 4.0,
+                "round_to": 1,
+                "type": "SquaredReLU"
+              },
+              "norm": {
+                "affine": false,
+                "eps": null,
+                "type": "RMSNorm"
+              },
+              "residual": null,
+              "stochastic_depth": null,
+              "type": "Block"
+            },
+            "context_length": 16,
+            "depth": 2,
+            "final_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "initialization": {
+              "embedding_std": 1.0,
+              "kind": "tiny",
+              "readout_std": 0.001,
+              "type": "Initialization",
+              "zero_outputs": true
+            },
+            "input_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "pad_vocab_to": 64,
+            "softcap": 15.0,
+            "sparsity": {
+              "initialization": "uniform_fixed_count",
+              "layout": "unstructured",
+              "optimizer_policy": "post_polar_mask_v1",
+              "rate": 0,
+              "roles": [
+                "projection",
+                "value_projection",
+                "output_projection"
+              ],
+              "seed": 1729,
+              "type": "FixedSparsity"
+            },
+            "tie_embeddings": false,
+            "topology": {
+              "type": "Sequential"
+            },
+            "type": "GPT",
+            "vocab_size": 256,
+            "width": 32
+          },
+          "provenance": {
+            "package": {
+              "commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2",
+              "dirty": false,
+              "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+            },
+            "source_commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2"
+          },
+          "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; fixed sparsity v1 isolated CPU SHA256(seed,canonical parameter name,shape), exact per-matrix count; rate0 no masks/draws",
+          "runtime": {
+            "attention_backend": "sdpa",
+            "compile": false,
+            "device": "cpu",
+            "precision": "fp32"
+          },
+          "schema_version": 1,
+          "seed": 42,
+          "selection": {
+            "fixed_candidate": "live",
+            "kind": "fixed"
+          },
+          "soup": null,
+          "splits": {
+            "calibration": {
+              "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+              "file_sha256": null,
+              "start_token": 438,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+              "unique_tokens": 141
+            },
+            "report": {
+              "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+              "file_sha256": null,
+              "start_token": 579,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+              "unique_tokens": 144
+            },
+            "train": {
+              "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+              "file_sha256": null,
+              "start_token": 0,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+              "unique_tokens": 438
+            }
+          },
+          "training": {
+            "accumulation_steps": 2,
+            "attention_windows": null,
+            "corruption": null,
+            "ema_decay_per_epoch": 0.15,
+            "ema_every": 1,
+            "entropy_dropout": null,
+            "epochs": 6,
+            "grad_clip": null,
+            "meta": {
+              "distance": 0.5,
+              "every": 0,
+              "scope": "mlp"
+            },
+            "objective": {
+              "alignment": "upstream_flat",
+              "anneal_fraction": 0.66,
+              "backend": "torch",
+              "distillation": null,
+              "kind": "ce",
+              "mir": null,
+              "predict": 3,
+              "weights": [
+                1.0,
+                0.5,
+                0.25,
+                0.125
+              ]
+            },
+            "optimizer": {
+              "embedding_lr": 0.03,
+              "head_mix_lr": 0.02,
+              "lr_multiplier": 1.0,
+              "matrix_lr": 0.03,
+              "readout_lr": 0.02,
+              "row_equilibrate": false,
+              "scalar_lr": 0.01,
+              "weight_decay": 0.0
+            },
+            "recurrence_transition_fraction": 0.3,
+            "schedule": {
+              "final_fraction": 0.0,
+              "swa_last_epochs": 2,
+              "warmdown_ratio": 0.3,
+              "warmup_ratio": 0.0,
+              "wd_end": 0.93,
+              "wd_mid": 0.1,
+              "wd_phase1_epoch": 2.0,
+              "wd_phase2_epoch": 8.0,
+              "weight_decay_schedule": false
+            },
+            "step_strategy": null
+          },
+          "validation": {
+            "compilation": "none",
+            "curve_every_epochs": 0,
+            "decision_rule": "36 complete finite updates and decrease clean train CE; exact dense/zero parity; fixed inactive zeros/hash invariants; exact active-capacity dense counts. Publish all fixed reports without gain or sparse-speed claim.",
+            "stop_rules": [
+              "wall budget exceeded",
+              "nonfinite loss",
+              "OOM or exception"
+            ],
+            "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+            "tolerances": {
+              "atol": 1e-06,
+              "rtol": 1e-05
+            }
+          },
+          "world_size": 1
+        },
+        "protocol_sha256": "e1c18312d2d86c10ad3fc600527dead4589938ffb0a6dd51772defe6f6ef9b28"
+      },
+      "sparse25": {
+        "protocol": {
+          "budget": {
+            "max_updates": null,
+            "max_wall_seconds": 60.0
+          },
+          "byte_counts": {
+            "dtype": "torch.int64",
+            "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+            "shape": [
+              256
+            ]
+          },
+          "candidates": [
+            "live"
+          ],
+          "claim": "diagnostic",
+          "data": {
+            "batch_size": 2,
+            "document_attention": true,
+            "document_shuffle": true,
+            "fim": null,
+            "format": "documents",
+            "r2l": null,
+            "train_tokens": 438,
+            "val_tokens": 144
+          },
+          "evaluation": {
+            "adaptation_lr": 0.001,
+            "adaptation_steps": 1,
+            "lora_rank": 8,
+            "mode": "standard",
+            "stride": 512
+          },
+          "global_tokens_per_update": 64,
+          "hardware": {
+            "amp_dtype": "torch.float32",
+            "device": "cpu",
+            "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+            "parameter_dtype": "torch.float32",
+            "platform": "Windows-11-10.0.26300-SP0",
+            "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+            "threads": 1,
+            "torch": "2.15.0+cpu",
+            "world_size": 1
+          },
+          "metrics": {
+            "primary": "next_token_ce_nats_per_token",
+            "secondary": "bits_per_byte"
+          },
+          "model": {
+            "block": {
+              "attention": {
+                "dropout": 0.0,
+                "head_mixing": null,
+                "heads": 4,
+                "key_shift": null,
+                "kv_heads": null,
+                "position": {
+                  "base": 10000.0,
+                  "cache_dtype": "float32",
+                  "rotary_fraction": 1.0,
+                  "type": "RoPE"
+                },
+                "post_attention": [],
+                "qk_norm": null,
+                "type": "Attention",
+                "value_residual": null,
+                "windows": null
+              },
+              "mlp": {
+                "bias": false,
+                "hidden_ratio": 4.0,
+                "round_to": 1,
+                "type": "SquaredReLU"
+              },
+              "norm": {
+                "affine": false,
+                "eps": null,
+                "type": "RMSNorm"
+              },
+              "residual": null,
+              "stochastic_depth": null,
+              "type": "Block"
+            },
+            "context_length": 16,
+            "depth": 2,
+            "final_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "initialization": {
+              "embedding_std": 1.0,
+              "kind": "tiny",
+              "readout_std": 0.001,
+              "type": "Initialization",
+              "zero_outputs": true
+            },
+            "input_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "pad_vocab_to": 64,
+            "softcap": 15.0,
+            "sparsity": {
+              "initialization": "uniform_fixed_count",
+              "layout": "unstructured",
+              "optimizer_policy": "post_polar_mask_v1",
+              "rate": 0.25,
+              "roles": [
+                "projection",
+                "value_projection",
+                "output_projection"
+              ],
+              "seed": 1729,
+              "type": "FixedSparsity"
+            },
+            "tie_embeddings": false,
+            "topology": {
+              "type": "Sequential"
+            },
+            "type": "GPT",
+            "vocab_size": 256,
+            "width": 32
+          },
+          "provenance": {
+            "package": {
+              "commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2",
+              "dirty": false,
+              "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+            },
+            "source_commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2"
+          },
+          "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; fixed sparsity v1 isolated CPU SHA256(seed,canonical parameter name,shape), exact per-matrix count; rate0 no masks/draws",
+          "runtime": {
+            "attention_backend": "sdpa",
+            "compile": false,
+            "device": "cpu",
+            "precision": "fp32"
+          },
+          "schema_version": 1,
+          "seed": 42,
+          "selection": {
+            "fixed_candidate": "live",
+            "kind": "fixed"
+          },
+          "soup": null,
+          "splits": {
+            "calibration": {
+              "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+              "file_sha256": null,
+              "start_token": 438,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+              "unique_tokens": 141
+            },
+            "report": {
+              "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+              "file_sha256": null,
+              "start_token": 579,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+              "unique_tokens": 144
+            },
+            "train": {
+              "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+              "file_sha256": null,
+              "start_token": 0,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+              "unique_tokens": 438
+            }
+          },
+          "training": {
+            "accumulation_steps": 2,
+            "attention_windows": null,
+            "corruption": null,
+            "ema_decay_per_epoch": 0.15,
+            "ema_every": 1,
+            "entropy_dropout": null,
+            "epochs": 6,
+            "grad_clip": null,
+            "meta": {
+              "distance": 0.5,
+              "every": 0,
+              "scope": "mlp"
+            },
+            "objective": {
+              "alignment": "upstream_flat",
+              "anneal_fraction": 0.66,
+              "backend": "torch",
+              "distillation": null,
+              "kind": "ce",
+              "mir": null,
+              "predict": 3,
+              "weights": [
+                1.0,
+                0.5,
+                0.25,
+                0.125
+              ]
+            },
+            "optimizer": {
+              "embedding_lr": 0.03,
+              "head_mix_lr": 0.02,
+              "lr_multiplier": 1.0,
+              "matrix_lr": 0.03,
+              "readout_lr": 0.02,
+              "row_equilibrate": false,
+              "scalar_lr": 0.01,
+              "weight_decay": 0.0
+            },
+            "recurrence_transition_fraction": 0.3,
+            "schedule": {
+              "final_fraction": 0.0,
+              "swa_last_epochs": 2,
+              "warmdown_ratio": 0.3,
+              "warmup_ratio": 0.0,
+              "wd_end": 0.93,
+              "wd_mid": 0.1,
+              "wd_phase1_epoch": 2.0,
+              "wd_phase2_epoch": 8.0,
+              "weight_decay_schedule": false
+            },
+            "step_strategy": null
+          },
+          "validation": {
+            "compilation": "none",
+            "curve_every_epochs": 0,
+            "decision_rule": "36 complete finite updates and decrease clean train CE; exact dense/zero parity; fixed inactive zeros/hash invariants; exact active-capacity dense counts. Publish all fixed reports without gain or sparse-speed claim.",
+            "stop_rules": [
+              "wall budget exceeded",
+              "nonfinite loss",
+              "OOM or exception"
+            ],
+            "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+            "tolerances": {
+              "atol": 1e-06,
+              "rtol": 1e-05
+            }
+          },
+          "world_size": 1
+        },
+        "protocol_sha256": "60c2ce1402a80cd891266b836bce192394436b45c4f20e315020da0dbf745ee9"
+      },
+      "dense_match25": {
+        "protocol": {
+          "budget": {
+            "max_updates": null,
+            "max_wall_seconds": 60.0
+          },
+          "byte_counts": {
+            "dtype": "torch.int64",
+            "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+            "shape": [
+              256
+            ]
+          },
+          "candidates": [
+            "live"
+          ],
+          "claim": "diagnostic",
+          "data": {
+            "batch_size": 2,
+            "document_attention": true,
+            "document_shuffle": true,
+            "fim": null,
+            "format": "documents",
+            "r2l": null,
+            "train_tokens": 438,
+            "val_tokens": 144
+          },
+          "evaluation": {
+            "adaptation_lr": 0.001,
+            "adaptation_steps": 1,
+            "lora_rank": 8,
+            "mode": "standard",
+            "stride": 512
+          },
+          "global_tokens_per_update": 64,
+          "hardware": {
+            "amp_dtype": "torch.float32",
+            "device": "cpu",
+            "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+            "parameter_dtype": "torch.float32",
+            "platform": "Windows-11-10.0.26300-SP0",
+            "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+            "threads": 1,
+            "torch": "2.15.0+cpu",
+            "world_size": 1
+          },
+          "metrics": {
+            "primary": "next_token_ce_nats_per_token",
+            "secondary": "bits_per_byte"
+          },
+          "model": {
+            "block": {
+              "attention": {
+                "dropout": 0.0,
+                "head_mixing": null,
+                "heads": 4,
+                "key_shift": null,
+                "kv_heads": null,
+                "position": {
+                  "base": 10000.0,
+                  "cache_dtype": "float32",
+                  "rotary_fraction": 1.0,
+                  "type": "RoPE"
+                },
+                "post_attention": [],
+                "qk_norm": null,
+                "type": "Attention",
+                "value_residual": null,
+                "windows": null
+              },
+              "mlp": {
+                "bias": false,
+                "hidden_ratio": 2.5,
+                "round_to": 1,
+                "type": "SquaredReLU"
+              },
+              "norm": {
+                "affine": false,
+                "eps": null,
+                "type": "RMSNorm"
+              },
+              "residual": null,
+              "stochastic_depth": null,
+              "type": "Block"
+            },
+            "context_length": 16,
+            "depth": 2,
+            "final_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "initialization": {
+              "embedding_std": 1.0,
+              "kind": "tiny",
+              "readout_std": 0.001,
+              "type": "Initialization",
+              "zero_outputs": true
+            },
+            "input_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "pad_vocab_to": 64,
+            "softcap": 15.0,
+            "sparsity": null,
+            "tie_embeddings": false,
+            "topology": {
+              "type": "Sequential"
+            },
+            "type": "GPT",
+            "vocab_size": 256,
+            "width": 32
+          },
+          "provenance": {
+            "package": {
+              "commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2",
+              "dirty": false,
+              "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+            },
+            "source_commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2"
+          },
+          "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders",
+          "runtime": {
+            "attention_backend": "sdpa",
+            "compile": false,
+            "device": "cpu",
+            "precision": "fp32"
+          },
+          "schema_version": 1,
+          "seed": 42,
+          "selection": {
+            "fixed_candidate": "live",
+            "kind": "fixed"
+          },
+          "soup": null,
+          "splits": {
+            "calibration": {
+              "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+              "file_sha256": null,
+              "start_token": 438,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+              "unique_tokens": 141
+            },
+            "report": {
+              "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+              "file_sha256": null,
+              "start_token": 579,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+              "unique_tokens": 144
+            },
+            "train": {
+              "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+              "file_sha256": null,
+              "start_token": 0,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+              "unique_tokens": 438
+            }
+          },
+          "training": {
+            "accumulation_steps": 2,
+            "attention_windows": null,
+            "corruption": null,
+            "ema_decay_per_epoch": 0.15,
+            "ema_every": 1,
+            "entropy_dropout": null,
+            "epochs": 6,
+            "grad_clip": null,
+            "meta": {
+              "distance": 0.5,
+              "every": 0,
+              "scope": "mlp"
+            },
+            "objective": {
+              "alignment": "upstream_flat",
+              "anneal_fraction": 0.66,
+              "backend": "torch",
+              "distillation": null,
+              "kind": "ce",
+              "mir": null,
+              "predict": 3,
+              "weights": [
+                1.0,
+                0.5,
+                0.25,
+                0.125
+              ]
+            },
+            "optimizer": {
+              "embedding_lr": 0.03,
+              "head_mix_lr": 0.02,
+              "lr_multiplier": 1.0,
+              "matrix_lr": 0.03,
+              "readout_lr": 0.02,
+              "row_equilibrate": false,
+              "scalar_lr": 0.01,
+              "weight_decay": 0.0
+            },
+            "recurrence_transition_fraction": 0.3,
+            "schedule": {
+              "final_fraction": 0.0,
+              "swa_last_epochs": 2,
+              "warmdown_ratio": 0.3,
+              "warmup_ratio": 0.0,
+              "wd_end": 0.93,
+              "wd_mid": 0.1,
+              "wd_phase1_epoch": 2.0,
+              "wd_phase2_epoch": 8.0,
+              "weight_decay_schedule": false
+            },
+            "step_strategy": null
+          },
+          "validation": {
+            "compilation": "none",
+            "curve_every_epochs": 0,
+            "decision_rule": "36 complete finite updates and decrease clean train CE; exact dense/zero parity; fixed inactive zeros/hash invariants; exact active-capacity dense counts. Publish all fixed reports without gain or sparse-speed claim.",
+            "stop_rules": [
+              "wall budget exceeded",
+              "nonfinite loss",
+              "OOM or exception"
+            ],
+            "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+            "tolerances": {
+              "atol": 1e-06,
+              "rtol": 1e-05
+            }
+          },
+          "world_size": 1
+        },
+        "protocol_sha256": "e8e655a7ba548ff3419535423e2f9f6c8a8c1d797db6629c85b25d173e982d5d"
+      },
+      "sparse50": {
+        "protocol": {
+          "budget": {
+            "max_updates": null,
+            "max_wall_seconds": 60.0
+          },
+          "byte_counts": {
+            "dtype": "torch.int64",
+            "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+            "shape": [
+              256
+            ]
+          },
+          "candidates": [
+            "live"
+          ],
+          "claim": "diagnostic",
+          "data": {
+            "batch_size": 2,
+            "document_attention": true,
+            "document_shuffle": true,
+            "fim": null,
+            "format": "documents",
+            "r2l": null,
+            "train_tokens": 438,
+            "val_tokens": 144
+          },
+          "evaluation": {
+            "adaptation_lr": 0.001,
+            "adaptation_steps": 1,
+            "lora_rank": 8,
+            "mode": "standard",
+            "stride": 512
+          },
+          "global_tokens_per_update": 64,
+          "hardware": {
+            "amp_dtype": "torch.float32",
+            "device": "cpu",
+            "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+            "parameter_dtype": "torch.float32",
+            "platform": "Windows-11-10.0.26300-SP0",
+            "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+            "threads": 1,
+            "torch": "2.15.0+cpu",
+            "world_size": 1
+          },
+          "metrics": {
+            "primary": "next_token_ce_nats_per_token",
+            "secondary": "bits_per_byte"
+          },
+          "model": {
+            "block": {
+              "attention": {
+                "dropout": 0.0,
+                "head_mixing": null,
+                "heads": 4,
+                "key_shift": null,
+                "kv_heads": null,
+                "position": {
+                  "base": 10000.0,
+                  "cache_dtype": "float32",
+                  "rotary_fraction": 1.0,
+                  "type": "RoPE"
+                },
+                "post_attention": [],
+                "qk_norm": null,
+                "type": "Attention",
+                "value_residual": null,
+                "windows": null
+              },
+              "mlp": {
+                "bias": false,
+                "hidden_ratio": 4.0,
+                "round_to": 1,
+                "type": "SquaredReLU"
+              },
+              "norm": {
+                "affine": false,
+                "eps": null,
+                "type": "RMSNorm"
+              },
+              "residual": null,
+              "stochastic_depth": null,
+              "type": "Block"
+            },
+            "context_length": 16,
+            "depth": 2,
+            "final_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "initialization": {
+              "embedding_std": 1.0,
+              "kind": "tiny",
+              "readout_std": 0.001,
+              "type": "Initialization",
+              "zero_outputs": true
+            },
+            "input_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "pad_vocab_to": 64,
+            "softcap": 15.0,
+            "sparsity": {
+              "initialization": "uniform_fixed_count",
+              "layout": "unstructured",
+              "optimizer_policy": "post_polar_mask_v1",
+              "rate": 0.5,
+              "roles": [
+                "projection",
+                "value_projection",
+                "output_projection"
+              ],
+              "seed": 1729,
+              "type": "FixedSparsity"
+            },
+            "tie_embeddings": false,
+            "topology": {
+              "type": "Sequential"
+            },
+            "type": "GPT",
+            "vocab_size": 256,
+            "width": 32
+          },
+          "provenance": {
+            "package": {
+              "commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2",
+              "dirty": false,
+              "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+            },
+            "source_commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2"
+          },
+          "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders; fixed sparsity v1 isolated CPU SHA256(seed,canonical parameter name,shape), exact per-matrix count; rate0 no masks/draws",
+          "runtime": {
+            "attention_backend": "sdpa",
+            "compile": false,
+            "device": "cpu",
+            "precision": "fp32"
+          },
+          "schema_version": 1,
+          "seed": 42,
+          "selection": {
+            "fixed_candidate": "live",
+            "kind": "fixed"
+          },
+          "soup": null,
+          "splits": {
+            "calibration": {
+              "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+              "file_sha256": null,
+              "start_token": 438,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+              "unique_tokens": 141
+            },
+            "report": {
+              "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+              "file_sha256": null,
+              "start_token": 579,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+              "unique_tokens": 144
+            },
+            "train": {
+              "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+              "file_sha256": null,
+              "start_token": 0,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+              "unique_tokens": 438
+            }
+          },
+          "training": {
+            "accumulation_steps": 2,
+            "attention_windows": null,
+            "corruption": null,
+            "ema_decay_per_epoch": 0.15,
+            "ema_every": 1,
+            "entropy_dropout": null,
+            "epochs": 6,
+            "grad_clip": null,
+            "meta": {
+              "distance": 0.5,
+              "every": 0,
+              "scope": "mlp"
+            },
+            "objective": {
+              "alignment": "upstream_flat",
+              "anneal_fraction": 0.66,
+              "backend": "torch",
+              "distillation": null,
+              "kind": "ce",
+              "mir": null,
+              "predict": 3,
+              "weights": [
+                1.0,
+                0.5,
+                0.25,
+                0.125
+              ]
+            },
+            "optimizer": {
+              "embedding_lr": 0.03,
+              "head_mix_lr": 0.02,
+              "lr_multiplier": 1.0,
+              "matrix_lr": 0.03,
+              "readout_lr": 0.02,
+              "row_equilibrate": false,
+              "scalar_lr": 0.01,
+              "weight_decay": 0.0
+            },
+            "recurrence_transition_fraction": 0.3,
+            "schedule": {
+              "final_fraction": 0.0,
+              "swa_last_epochs": 2,
+              "warmdown_ratio": 0.3,
+              "warmup_ratio": 0.0,
+              "wd_end": 0.93,
+              "wd_mid": 0.1,
+              "wd_phase1_epoch": 2.0,
+              "wd_phase2_epoch": 8.0,
+              "weight_decay_schedule": false
+            },
+            "step_strategy": null
+          },
+          "validation": {
+            "compilation": "none",
+            "curve_every_epochs": 0,
+            "decision_rule": "36 complete finite updates and decrease clean train CE; exact dense/zero parity; fixed inactive zeros/hash invariants; exact active-capacity dense counts. Publish all fixed reports without gain or sparse-speed claim.",
+            "stop_rules": [
+              "wall budget exceeded",
+              "nonfinite loss",
+              "OOM or exception"
+            ],
+            "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+            "tolerances": {
+              "atol": 1e-06,
+              "rtol": 1e-05
+            }
+          },
+          "world_size": 1
+        },
+        "protocol_sha256": "18dc94945d91c64de5e4fc7e16a86fb7b962adce3cede759a42ebd807358ce2a"
+      },
+      "dense_match50": {
+        "protocol": {
+          "budget": {
+            "max_updates": null,
+            "max_wall_seconds": 60.0
+          },
+          "byte_counts": {
+            "dtype": "torch.int64",
+            "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f",
+            "shape": [
+              256
+            ]
+          },
+          "candidates": [
+            "live"
+          ],
+          "claim": "diagnostic",
+          "data": {
+            "batch_size": 2,
+            "document_attention": true,
+            "document_shuffle": true,
+            "fim": null,
+            "format": "documents",
+            "r2l": null,
+            "train_tokens": 438,
+            "val_tokens": 144
+          },
+          "evaluation": {
+            "adaptation_lr": 0.001,
+            "adaptation_steps": 1,
+            "lora_rank": 8,
+            "mode": "standard",
+            "stride": 512
+          },
+          "global_tokens_per_update": 64,
+          "hardware": {
+            "amp_dtype": "torch.float32",
+            "device": "cpu",
+            "device_name": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+            "parameter_dtype": "torch.float32",
+            "platform": "Windows-11-10.0.26300-SP0",
+            "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+            "threads": 1,
+            "torch": "2.15.0+cpu",
+            "world_size": 1
+          },
+          "metrics": {
+            "primary": "next_token_ce_nats_per_token",
+            "secondary": "bits_per_byte"
+          },
+          "model": {
+            "block": {
+              "attention": {
+                "dropout": 0.0,
+                "head_mixing": null,
+                "heads": 4,
+                "key_shift": null,
+                "kv_heads": null,
+                "position": {
+                  "base": 10000.0,
+                  "cache_dtype": "float32",
+                  "rotary_fraction": 1.0,
+                  "type": "RoPE"
+                },
+                "post_attention": [],
+                "qk_norm": null,
+                "type": "Attention",
+                "value_residual": null,
+                "windows": null
+              },
+              "mlp": {
+                "bias": false,
+                "hidden_ratio": 1.0,
+                "round_to": 1,
+                "type": "SquaredReLU"
+              },
+              "norm": {
+                "affine": false,
+                "eps": null,
+                "type": "RMSNorm"
+              },
+              "residual": null,
+              "stochastic_depth": null,
+              "type": "Block"
+            },
+            "context_length": 16,
+            "depth": 2,
+            "final_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "initialization": {
+              "embedding_std": 1.0,
+              "kind": "tiny",
+              "readout_std": 0.001,
+              "type": "Initialization",
+              "zero_outputs": true
+            },
+            "input_norm": {
+              "affine": false,
+              "eps": null,
+              "type": "RMSNorm"
+            },
+            "pad_vocab_to": 64,
+            "softcap": 15.0,
+            "sparsity": null,
+            "tie_embeddings": false,
+            "topology": {
+              "type": "Sequential"
+            },
+            "type": "GPT",
+            "vocab_size": 256,
+            "width": 32
+          },
+          "provenance": {
+            "package": {
+              "commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2",
+              "dirty": false,
+              "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3"
+            },
+            "source_commit": "263b4cb47798e8fe7074bec00818d8a64f649ca2"
+          },
+          "rng_policy": "seed_everything once before model construction; loader epoch seeds follow existing loaders",
+          "runtime": {
+            "attention_backend": "sdpa",
+            "compile": false,
+            "device": "cpu",
+            "precision": "fp32"
+          },
+          "schema_version": 1,
+          "seed": 42,
+          "selection": {
+            "fixed_candidate": "live",
+            "kind": "fixed"
+          },
+          "soup": null,
+          "splits": {
+            "calibration": {
+              "cache_sha256": "5b789aa5a663fd104a0ec2cdabb720af75e1cb9537565c024318f9fa9ab88f73",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "71e79704275baca266d314bee6ec59b7a10bb9084c09beaaa2908e00ba062b31",
+              "file_sha256": null,
+              "start_token": 438,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "21cf6384dabd807f2698fc25abbf17dddebd9bb9cb13c92c6b384f80c554b967",
+              "unique_tokens": 141
+            },
+            "report": {
+              "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+              "file_sha256": null,
+              "start_token": 579,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+              "unique_tokens": 144
+            },
+            "train": {
+              "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+              "corpus_id": "slowrun-authored-ascii-v1",
+              "dataset_revision": "authored-ascii-v1",
+              "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+              "file_sha256": null,
+              "start_token": 0,
+              "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+              "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+              "unique_tokens": 438
+            }
+          },
+          "training": {
+            "accumulation_steps": 2,
+            "attention_windows": null,
+            "corruption": null,
+            "ema_decay_per_epoch": 0.15,
+            "ema_every": 1,
+            "entropy_dropout": null,
+            "epochs": 6,
+            "grad_clip": null,
+            "meta": {
+              "distance": 0.5,
+              "every": 0,
+              "scope": "mlp"
+            },
+            "objective": {
+              "alignment": "upstream_flat",
+              "anneal_fraction": 0.66,
+              "backend": "torch",
+              "distillation": null,
+              "kind": "ce",
+              "mir": null,
+              "predict": 3,
+              "weights": [
+                1.0,
+                0.5,
+                0.25,
+                0.125
+              ]
+            },
+            "optimizer": {
+              "embedding_lr": 0.03,
+              "head_mix_lr": 0.02,
+              "lr_multiplier": 1.0,
+              "matrix_lr": 0.03,
+              "readout_lr": 0.02,
+              "row_equilibrate": false,
+              "scalar_lr": 0.01,
+              "weight_decay": 0.0
+            },
+            "recurrence_transition_fraction": 0.3,
+            "schedule": {
+              "final_fraction": 0.0,
+              "swa_last_epochs": 2,
+              "warmdown_ratio": 0.3,
+              "warmup_ratio": 0.0,
+              "wd_end": 0.93,
+              "wd_mid": 0.1,
+              "wd_phase1_epoch": 2.0,
+              "wd_phase2_epoch": 8.0,
+              "weight_decay_schedule": false
+            },
+            "step_strategy": null
+          },
+          "validation": {
+            "compilation": "none",
+            "curve_every_epochs": 0,
+            "decision_rule": "36 complete finite updates and decrease clean train CE; exact dense/zero parity; fixed inactive zeros/hash invariants; exact active-capacity dense counts. Publish all fixed reports without gain or sparse-speed claim.",
+            "stop_rules": [
+              "wall budget exceeded",
+              "nonfinite loss",
+              "OOM or exception"
+            ],
+            "timer": "wall starts before frozen-file validation and includes preflight, setup, training, selection, scoring and checkpoints; final artifact serialization/hashing separately recorded; supplied data preparation excluded",
+            "tolerances": {
+              "atol": 1e-06,
+              "rtol": 1e-05
+            }
+          },
+          "world_size": 1
+        },
+        "protocol_sha256": "5498b1060852893fb5dc84cf50bae3b53da000d65aee94094f6dc4a0f69b3abc"
+      }
+    },
+    "order": [
+      "dense",
+      "zero",
+      "sparse25",
+      "dense_match25",
+      "sparse50",
+      "dense_match50"
+    ],
+    "capacity": {
+      "dense": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 40960,
+        "eligible_parameters": 0,
+        "inactive_parameters": 0,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 0,
+        "metadata_only": true,
+        "actual_nonzero_parameters": null,
+        "masks": [],
+        "preparation_seconds": 0.0,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "zero": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 40960,
+        "eligible_parameters": 0,
+        "inactive_parameters": 0,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 0,
+        "metadata_only": true,
+        "actual_nonzero_parameters": null,
+        "masks": [],
+        "preparation_seconds": 0.0,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "sparse25": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 34816,
+        "eligible_parameters": 24576,
+        "inactive_parameters": 6144,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 24576,
+        "metadata_only": true,
+        "actual_nonzero_parameters": null,
+        "masks": [
+          {
+            "parameter": "blocks.0.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 1788048505727938109,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 3289307586430089696,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 7946984087785386820,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 9094958269663834350,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 3671797513231472556,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 1878948647397025643,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 2278941189380323067,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 1650475207377377018,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 2240787126283737275,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 4641184931905003353,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 4805774591465635461,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 3517062550093027253,
+            "sha256": null
+          }
+        ],
+        "preparation_seconds": 0.003756800200790167,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "dense_match25": {
+        "total_parameters": 34816,
+        "structural_active_parameters": 34816,
+        "eligible_parameters": 0,
+        "inactive_parameters": 0,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 0,
+        "metadata_only": true,
+        "actual_nonzero_parameters": null,
+        "masks": [],
+        "preparation_seconds": 0.0,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "sparse50": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 28672,
+        "eligible_parameters": 24576,
+        "inactive_parameters": 12288,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 24576,
+        "metadata_only": true,
+        "actual_nonzero_parameters": null,
+        "masks": [
+          {
+            "parameter": "blocks.0.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 1788048505727938109,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 3289307586430089696,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 7946984087785386820,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 9094958269663834350,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 3671797513231472556,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.0.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 1878948647397025643,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 2278941189380323067,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 1650475207377377018,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 2240787126283737275,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 4641184931905003353,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 4805774591465635461,
+            "sha256": null
+          },
+          {
+            "parameter": "blocks.1.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 3517062550093027253,
+            "sha256": null
+          }
+        ],
+        "preparation_seconds": 0.0019356999546289444,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "dense_match50": {
+        "total_parameters": 28672,
+        "structural_active_parameters": 28672,
+        "eligible_parameters": 0,
+        "inactive_parameters": 0,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 0,
+        "metadata_only": true,
+        "actual_nonzero_parameters": null,
+        "masks": [],
+        "preparation_seconds": 0.0,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      }
+    },
+    "total_workflow_seconds": 420,
+    "max_run_seconds": 60,
+    "training_launched": false,
+    "source": "https://arxiv.org/html/2606.01155v1",
+    "source_code_commit": "94414a83665d80bf15d3e081bbdf02c1a64118c1",
+    "comparison": "Same-shape dense/zero/sparse25/sparse50 and exactly structural-active-capacity matched dense controls. Dense kernels/full storage; neither equal capacity nor masks imply equal compute or speed.",
+    "costs": "Initial preparation and final serialization separately timed; model mask construction, verification, optimizer and dense matmuls included in child/workflow wall."
+  },
+  "plan_sha256": "1e99fa4637e2f88140e7fe937acf3862058b7c99b43ffdf3f4571e522a3fe6fe",
+  "matrix_sha256": "ff10c44122cb762909122c627da6efc3006fdae38c5c945f6429806bace51024",
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m unittest discover -s tests -v",
+    "passed": 209,
+    "seconds": 130.361,
+    "local_log": "runs\\fixed_sparsity_tests.log",
+    "log_sha256": "1754fa9c4679d1890275f6625dc97e58a7e4cc658f5f01afdf5d351bde086c79",
+    "initial_full_suite": {
+      "tests": 208,
+      "errors": 14,
+      "seconds": 137.585,
+      "local_log": "runs/fixed_sparsity_tests_initial_failure.log",
+      "log_sha256": "ece9538dcc47036de7e86ae4a9768dbee603b3c6b91cb9211ed82c2193aa0061",
+      "cause": "Fused head-mixing guard rejected RoleLinear forward after mask support.",
+      "resolved": true
+    },
+    "intermediate_full_pass": {
+      "passed": 209,
+      "seconds": 128.76,
+      "note": "Before explicit device=meta construction safeguard; final full suite above includes that guard."
+    }
+  },
+  "verification": {
+    "all_learning": true,
+    "matched_original_counts": true,
+    "zero_loss_state_reports_exact": true,
+    "fixed_masks_preserved": true,
+    "checkpoint_inactive_weights_zero": true,
+    "all_six_epoch_source_counts_replayed": true,
+    "same_seed_active_initial_values_exact": true,
+    "structural_capacity_matches_exact": true,
+    "all_recorded_hashes_verified": true
+  },
+  "cells": {
+    "dense": {
+      "status": "complete",
+      "initial_train_ce": 5.546032334407816,
+      "final_train_ce": 0.30433508244956414,
+      "report_ce": 0.5017127758119164,
+      "report_bpb": 0.7238185336144881,
+      "protocol_sha256": "7323d385b697532b0292fd5ca62d769678222a22e294c5eb98331819dd5ba256",
+      "checkpoint_sha256": "a5a92d82014ffb25e5798170802bfed21f972fe9521354e7c4d5b89458cb4459",
+      "wall_seconds": 1.038705499842763,
+      "serialization_seconds": 0.007426699623465538,
+      "sparsity": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 40960,
+        "eligible_parameters": 0,
+        "inactive_parameters": 0,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 0,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 40960,
+        "masks": [],
+        "preparation_seconds": 0.0,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "training_mask_preparation_seconds": 0,
+      "checkpoint_reload_mask_preparation_seconds": 0.0,
+      "work": {
+        "unique_training_tokens": 438,
+        "input_token_presentations": 2304,
+        "valid_training_targets": 2210,
+        "microbatches": 72,
+        "objective_calls": 72,
+        "applied_updates": 36,
+        "forward_input_tokens": 2304,
+        "recurrent_forward_token_visits": 2304,
+        "backprop_token_visits": 2304
+      }
+    },
+    "zero": {
+      "status": "complete",
+      "initial_train_ce": 5.546032334407816,
+      "final_train_ce": 0.30433508244956414,
+      "report_ce": 0.5017127758119164,
+      "report_bpb": 0.7238185336144881,
+      "protocol_sha256": "e1c18312d2d86c10ad3fc600527dead4589938ffb0a6dd51772defe6f6ef9b28",
+      "checkpoint_sha256": "4713129d5999a0c917310974b5560722931912cc9a2e58dc3141a0768ab565dd",
+      "wall_seconds": 0.9345910996198654,
+      "serialization_seconds": 0.005984699819236994,
+      "sparsity": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 40960,
+        "eligible_parameters": 0,
+        "inactive_parameters": 0,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 0,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 40960,
+        "masks": [],
+        "preparation_seconds": 0.0,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "training_mask_preparation_seconds": 0.0,
+      "checkpoint_reload_mask_preparation_seconds": 0.0,
+      "work": {
+        "unique_training_tokens": 438,
+        "input_token_presentations": 2304,
+        "valid_training_targets": 2210,
+        "microbatches": 72,
+        "objective_calls": 72,
+        "applied_updates": 36,
+        "forward_input_tokens": 2304,
+        "recurrent_forward_token_visits": 2304,
+        "backprop_token_visits": 2304
+      }
+    },
+    "sparse25": {
+      "status": "complete",
+      "initial_train_ce": 5.546032334407816,
+      "final_train_ce": 0.376531991209118,
+      "report_ce": 0.6443743356844274,
+      "report_bpb": 0.9296356585680436,
+      "protocol_sha256": "60c2ce1402a80cd891266b836bce192394436b45c4f20e315020da0dbf745ee9",
+      "checkpoint_sha256": "e1c1c24550ae51d0915d5d024930fba055ef44234296a6d200df0d47b938106a",
+      "wall_seconds": 1.0122354999184608,
+      "serialization_seconds": 0.008248799946159124,
+      "sparsity": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 34816,
+        "eligible_parameters": 24576,
+        "inactive_parameters": 6144,
+        "mask_buffer_bytes": 24576,
+        "logical_mask_buffer_bytes": 24576,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 34816,
+        "masks": [
+          {
+            "parameter": "blocks.0.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 1788048505727938109,
+            "sha256": "2a98cffc089be8001c416c8ddeb93facb09514030d4da6c8f18d0e808ebeebb0"
+          },
+          {
+            "parameter": "blocks.0.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 3289307586430089696,
+            "sha256": "8f76c03081d287c6d23688928f3cbf866586b928e928d7c38b4b701f17290c08"
+          },
+          {
+            "parameter": "blocks.0.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 7946984087785386820,
+            "sha256": "38391b14442e278f38fdea5c1e5a3833c18d93bfd37224027e4c6961a09db1f1"
+          },
+          {
+            "parameter": "blocks.0.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 9094958269663834350,
+            "sha256": "831fc4f649b3bb461ccf145899a13b8efe6c398176fcd060484bdf66bcab6252"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 3671797513231472556,
+            "sha256": "cc15a1b999f8af9fc4eda513813d0680652cab32570b8b74e26538f31635724f"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 1878948647397025643,
+            "sha256": "7b8574588d7b652fa5c6644ae6ae02e3f460d52626c38ce2e02bf690170621eb"
+          },
+          {
+            "parameter": "blocks.1.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 2278941189380323067,
+            "sha256": "baeede92794f0277573635b59cafc9e372c0180ce97c85c997f7996edbdbbe47"
+          },
+          {
+            "parameter": "blocks.1.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 1650475207377377018,
+            "sha256": "b0fd57550b1bfd3a47e7e35e3463d381d500add448d27c848d159509d637d01e"
+          },
+          {
+            "parameter": "blocks.1.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 2240787126283737275,
+            "sha256": "3f3fce7780b1ca25d0bf1c2e6b4e97db323dce1ffff99a7b4ec9603bfdc57e3c"
+          },
+          {
+            "parameter": "blocks.1.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 4641184931905003353,
+            "sha256": "9ef84c9d231770f1017f6cb1aa4b70e0f25d37a86db939c80aa29755235c0ef5"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 4805774591465635461,
+            "sha256": "eadbb14f447388552a59fa54bbbe60f9ca66f43ccfe70d9b6b0ca45617c1c892"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 3517062550093027253,
+            "sha256": "a704004b294c3578c5349cca2cba30505f8ca1705bb04f40c1ef2d16ae2c4ada"
+          }
+        ],
+        "preparation_seconds": 0.0018326998688280582,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "training_mask_preparation_seconds": 0.001848599873483181,
+      "checkpoint_reload_mask_preparation_seconds": 0.0018326998688280582,
+      "work": {
+        "unique_training_tokens": 438,
+        "input_token_presentations": 2304,
+        "valid_training_targets": 2210,
+        "microbatches": 72,
+        "objective_calls": 72,
+        "applied_updates": 36,
+        "forward_input_tokens": 2304,
+        "recurrent_forward_token_visits": 2304,
+        "backprop_token_visits": 2304
+      }
+    },
+    "dense_match25": {
+      "status": "complete",
+      "initial_train_ce": 5.54500846552655,
+      "final_train_ce": 0.2905927105001641,
+      "report_ce": 0.5556749405899668,
+      "report_bpb": 0.8016694811354145,
+      "protocol_sha256": "e8e655a7ba548ff3419535423e2f9f6c8a8c1d797db6629c85b25d173e982d5d",
+      "checkpoint_sha256": "239d207e88f9ec0052870cf4510c0cbd9409c125db9c1e8d19fd620a29b26879",
+      "wall_seconds": 1.0007357001304626,
+      "serialization_seconds": 0.007024500053375959,
+      "sparsity": {
+        "total_parameters": 34816,
+        "structural_active_parameters": 34816,
+        "eligible_parameters": 0,
+        "inactive_parameters": 0,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 0,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 34816,
+        "masks": [],
+        "preparation_seconds": 0.0,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "training_mask_preparation_seconds": 0,
+      "checkpoint_reload_mask_preparation_seconds": 0.0,
+      "work": {
+        "unique_training_tokens": 438,
+        "input_token_presentations": 2304,
+        "valid_training_targets": 2210,
+        "microbatches": 72,
+        "objective_calls": 72,
+        "applied_updates": 36,
+        "forward_input_tokens": 2304,
+        "recurrent_forward_token_visits": 2304,
+        "backprop_token_visits": 2304
+      }
+    },
+    "sparse50": {
+      "status": "complete",
+      "initial_train_ce": 5.546032334407816,
+      "final_train_ce": 0.48224644286199636,
+      "report_ce": 0.7203266795088605,
+      "report_bpb": 1.0392117283474467,
+      "protocol_sha256": "18dc94945d91c64de5e4fc7e16a86fb7b962adce3cede759a42ebd807358ce2a",
+      "checkpoint_sha256": "ac7454bb2bc13975238b1c2daec4e0279c755812a5a0893f2075aa917a17681e",
+      "wall_seconds": 1.0596770998090506,
+      "serialization_seconds": 0.008014800027012825,
+      "sparsity": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 28672,
+        "eligible_parameters": 24576,
+        "inactive_parameters": 12288,
+        "mask_buffer_bytes": 24576,
+        "logical_mask_buffer_bytes": 24576,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 28672,
+        "masks": [
+          {
+            "parameter": "blocks.0.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 1788048505727938109,
+            "sha256": "33cfd143ece8b7e8f7ebb8d89d8810b4d2abdc6e41176edb61aceb27b663280d"
+          },
+          {
+            "parameter": "blocks.0.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 3289307586430089696,
+            "sha256": "ed4a468b8bc3f5f097e86af8854b20bf33ac5a93d4ab1d594f169aaaeea9f8ae"
+          },
+          {
+            "parameter": "blocks.0.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 7946984087785386820,
+            "sha256": "736fb45e5d2d5690c37f11f59831e8191658f3aa9db3e2389140b50315f2471a"
+          },
+          {
+            "parameter": "blocks.0.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 9094958269663834350,
+            "sha256": "12ca4969fda36bc69d668f50f9ce0c1ab2a8fbd9b0ed28882e53f5667392171e"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 3671797513231472556,
+            "sha256": "5fc16b37410b694725a6604526c6c9798ff61e8fafe79209f63f5c68a3ef8ad1"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 1878948647397025643,
+            "sha256": "690ce14468262d89fd8c561730cd02b0d2253d0ca3feea216281964fe0eb807d"
+          },
+          {
+            "parameter": "blocks.1.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 2278941189380323067,
+            "sha256": "77c6768de860ff401a1dc659b99eba507a0fe0b88bb586e62489c800b30a7883"
+          },
+          {
+            "parameter": "blocks.1.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 1650475207377377018,
+            "sha256": "cec2b752feae5647fb054e7ed9c689316d7727bb0b3f8d09980a236bb02c9da1"
+          },
+          {
+            "parameter": "blocks.1.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 2240787126283737275,
+            "sha256": "649f20d3189e9d78bd98a8995422f2ee9cfe27386f198b256fb6c0c4a57dbaa3"
+          },
+          {
+            "parameter": "blocks.1.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 4641184931905003353,
+            "sha256": "30d8c92981dedbd950c182f884583e86b9538acdc514f2da4d3c453453957c21"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 4805774591465635461,
+            "sha256": "43817e69c31d6737d356d10bb3a56903c74d158201a8a097f74e41daed417f3b"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 3517062550093027253,
+            "sha256": "72fcfe1bff23d3e933da63127e838f80929587c1b751d444b89632b84d9618a0"
+          }
+        ],
+        "preparation_seconds": 0.0021262001246213913,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "training_mask_preparation_seconds": 0.0015855003148317337,
+      "checkpoint_reload_mask_preparation_seconds": 0.0021262001246213913,
+      "work": {
+        "unique_training_tokens": 438,
+        "input_token_presentations": 2304,
+        "valid_training_targets": 2210,
+        "microbatches": 72,
+        "objective_calls": 72,
+        "applied_updates": 36,
+        "forward_input_tokens": 2304,
+        "recurrent_forward_token_visits": 2304,
+        "backprop_token_visits": 2304
+      }
+    },
+    "dense_match50": {
+      "status": "complete",
+      "initial_train_ce": 5.544091284113525,
+      "final_train_ce": 0.27495917653649804,
+      "report_ce": 0.49813810208948645,
+      "report_bpb": 0.7186613695623423,
+      "protocol_sha256": "5498b1060852893fb5dc84cf50bae3b53da000d65aee94094f6dc4a0f69b3abc",
+      "checkpoint_sha256": "8d09884b12d0c4a0fe8660e4bf2cd4cd3d457600d04f83ae88f2649e1af78319",
+      "wall_seconds": 0.8699592999182642,
+      "serialization_seconds": 0.006777200382202864,
+      "sparsity": {
+        "total_parameters": 28672,
+        "structural_active_parameters": 28672,
+        "eligible_parameters": 0,
+        "inactive_parameters": 0,
+        "mask_buffer_bytes": 0,
+        "logical_mask_buffer_bytes": 0,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 28672,
+        "masks": [],
+        "preparation_seconds": 0.0,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "training_mask_preparation_seconds": 0,
+      "checkpoint_reload_mask_preparation_seconds": 0.0,
+      "work": {
+        "unique_training_tokens": 438,
+        "input_token_presentations": 2304,
+        "valid_training_targets": 2210,
+        "microbatches": 72,
+        "objective_calls": 72,
+        "applied_updates": 36,
+        "forward_input_tokens": 2304,
+        "recurrent_forward_token_visits": 2304,
+        "backprop_token_visits": 2304
+      }
+    }
+  },
+  "state_audits": {
+    "sparse25": {
+      "mask_hashes_match_initial_and_checkpoint": true,
+      "raw_inactive_weights_exactly_zero": true,
+      "active_initial_values_match_same_seed_dense": true,
+      "completed_invariant_checks": 36,
+      "initial_sparsity": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 34816,
+        "eligible_parameters": 24576,
+        "inactive_parameters": 6144,
+        "mask_buffer_bytes": 24576,
+        "logical_mask_buffer_bytes": 24576,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 27136,
+        "masks": [
+          {
+            "parameter": "blocks.0.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 1788048505727938109,
+            "sha256": "2a98cffc089be8001c416c8ddeb93facb09514030d4da6c8f18d0e808ebeebb0"
+          },
+          {
+            "parameter": "blocks.0.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 3289307586430089696,
+            "sha256": "8f76c03081d287c6d23688928f3cbf866586b928e928d7c38b4b701f17290c08"
+          },
+          {
+            "parameter": "blocks.0.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 7946984087785386820,
+            "sha256": "38391b14442e278f38fdea5c1e5a3833c18d93bfd37224027e4c6961a09db1f1"
+          },
+          {
+            "parameter": "blocks.0.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 9094958269663834350,
+            "sha256": "831fc4f649b3bb461ccf145899a13b8efe6c398176fcd060484bdf66bcab6252"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 3671797513231472556,
+            "sha256": "cc15a1b999f8af9fc4eda513813d0680652cab32570b8b74e26538f31635724f"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 1878948647397025643,
+            "sha256": "7b8574588d7b652fa5c6644ae6ae02e3f460d52626c38ce2e02bf690170621eb"
+          },
+          {
+            "parameter": "blocks.1.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 2278941189380323067,
+            "sha256": "baeede92794f0277573635b59cafc9e372c0180ce97c85c997f7996edbdbbe47"
+          },
+          {
+            "parameter": "blocks.1.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 1650475207377377018,
+            "sha256": "b0fd57550b1bfd3a47e7e35e3463d381d500add448d27c848d159509d637d01e"
+          },
+          {
+            "parameter": "blocks.1.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 2240787126283737275,
+            "sha256": "3f3fce7780b1ca25d0bf1c2e6b4e97db323dce1ffff99a7b4ec9603bfdc57e3c"
+          },
+          {
+            "parameter": "blocks.1.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 4641184931905003353,
+            "sha256": "9ef84c9d231770f1017f6cb1aa4b70e0f25d37a86db939c80aa29755235c0ef5"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 4805774591465635461,
+            "sha256": "eadbb14f447388552a59fa54bbbe60f9ca66f43ccfe70d9b6b0ca45617c1c892"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 3517062550093027253,
+            "sha256": "a704004b294c3578c5349cca2cba30505f8ca1705bb04f40c1ef2d16ae2c4ada"
+          }
+        ],
+        "preparation_seconds": 0.0017071999609470367,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "final_sparsity": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 34816,
+        "eligible_parameters": 24576,
+        "inactive_parameters": 6144,
+        "mask_buffer_bytes": 24576,
+        "logical_mask_buffer_bytes": 24576,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 34816,
+        "masks": [
+          {
+            "parameter": "blocks.0.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 1788048505727938109,
+            "sha256": "2a98cffc089be8001c416c8ddeb93facb09514030d4da6c8f18d0e808ebeebb0"
+          },
+          {
+            "parameter": "blocks.0.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 3289307586430089696,
+            "sha256": "8f76c03081d287c6d23688928f3cbf866586b928e928d7c38b4b701f17290c08"
+          },
+          {
+            "parameter": "blocks.0.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 7946984087785386820,
+            "sha256": "38391b14442e278f38fdea5c1e5a3833c18d93bfd37224027e4c6961a09db1f1"
+          },
+          {
+            "parameter": "blocks.0.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 9094958269663834350,
+            "sha256": "831fc4f649b3bb461ccf145899a13b8efe6c398176fcd060484bdf66bcab6252"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 3671797513231472556,
+            "sha256": "cc15a1b999f8af9fc4eda513813d0680652cab32570b8b74e26538f31635724f"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 1878948647397025643,
+            "sha256": "7b8574588d7b652fa5c6644ae6ae02e3f460d52626c38ce2e02bf690170621eb"
+          },
+          {
+            "parameter": "blocks.1.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 2278941189380323067,
+            "sha256": "baeede92794f0277573635b59cafc9e372c0180ce97c85c997f7996edbdbbe47"
+          },
+          {
+            "parameter": "blocks.1.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 1650475207377377018,
+            "sha256": "b0fd57550b1bfd3a47e7e35e3463d381d500add448d27c848d159509d637d01e"
+          },
+          {
+            "parameter": "blocks.1.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 2240787126283737275,
+            "sha256": "3f3fce7780b1ca25d0bf1c2e6b4e97db323dce1ffff99a7b4ec9603bfdc57e3c"
+          },
+          {
+            "parameter": "blocks.1.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 256,
+            "active": 768,
+            "seed": 4641184931905003353,
+            "sha256": "9ef84c9d231770f1017f6cb1aa4b70e0f25d37a86db939c80aa29755235c0ef5"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 4805774591465635461,
+            "sha256": "eadbb14f447388552a59fa54bbbe60f9ca66f43ccfe70d9b6b0ca45617c1c892"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 1024,
+            "active": 3072,
+            "seed": 3517062550093027253,
+            "sha256": "a704004b294c3578c5349cca2cba30505f8ca1705bb04f40c1ef2d16ae2c4ada"
+          }
+        ],
+        "preparation_seconds": 0.0018326998688280582,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      }
+    },
+    "sparse50": {
+      "mask_hashes_match_initial_and_checkpoint": true,
+      "raw_inactive_weights_exactly_zero": true,
+      "active_initial_values_match_same_seed_dense": true,
+      "completed_invariant_checks": 36,
+      "initial_sparsity": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 28672,
+        "eligible_parameters": 24576,
+        "inactive_parameters": 12288,
+        "mask_buffer_bytes": 24576,
+        "logical_mask_buffer_bytes": 24576,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 23552,
+        "masks": [
+          {
+            "parameter": "blocks.0.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 1788048505727938109,
+            "sha256": "33cfd143ece8b7e8f7ebb8d89d8810b4d2abdc6e41176edb61aceb27b663280d"
+          },
+          {
+            "parameter": "blocks.0.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 3289307586430089696,
+            "sha256": "ed4a468b8bc3f5f097e86af8854b20bf33ac5a93d4ab1d594f169aaaeea9f8ae"
+          },
+          {
+            "parameter": "blocks.0.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 7946984087785386820,
+            "sha256": "736fb45e5d2d5690c37f11f59831e8191658f3aa9db3e2389140b50315f2471a"
+          },
+          {
+            "parameter": "blocks.0.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 9094958269663834350,
+            "sha256": "12ca4969fda36bc69d668f50f9ce0c1ab2a8fbd9b0ed28882e53f5667392171e"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 3671797513231472556,
+            "sha256": "5fc16b37410b694725a6604526c6c9798ff61e8fafe79209f63f5c68a3ef8ad1"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 1878948647397025643,
+            "sha256": "690ce14468262d89fd8c561730cd02b0d2253d0ca3feea216281964fe0eb807d"
+          },
+          {
+            "parameter": "blocks.1.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 2278941189380323067,
+            "sha256": "77c6768de860ff401a1dc659b99eba507a0fe0b88bb586e62489c800b30a7883"
+          },
+          {
+            "parameter": "blocks.1.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 1650475207377377018,
+            "sha256": "cec2b752feae5647fb054e7ed9c689316d7727bb0b3f8d09980a236bb02c9da1"
+          },
+          {
+            "parameter": "blocks.1.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 2240787126283737275,
+            "sha256": "649f20d3189e9d78bd98a8995422f2ee9cfe27386f198b256fb6c0c4a57dbaa3"
+          },
+          {
+            "parameter": "blocks.1.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 4641184931905003353,
+            "sha256": "30d8c92981dedbd950c182f884583e86b9538acdc514f2da4d3c453453957c21"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 4805774591465635461,
+            "sha256": "43817e69c31d6737d356d10bb3a56903c74d158201a8a097f74e41daed417f3b"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 3517062550093027253,
+            "sha256": "72fcfe1bff23d3e933da63127e838f80929587c1b751d444b89632b84d9618a0"
+          }
+        ],
+        "preparation_seconds": 0.0010806000791490078,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      },
+      "final_sparsity": {
+        "total_parameters": 40960,
+        "structural_active_parameters": 28672,
+        "eligible_parameters": 24576,
+        "inactive_parameters": 12288,
+        "mask_buffer_bytes": 24576,
+        "logical_mask_buffer_bytes": 24576,
+        "metadata_only": false,
+        "actual_nonzero_parameters": 28672,
+        "masks": [
+          {
+            "parameter": "blocks.0.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 1788048505727938109,
+            "sha256": "33cfd143ece8b7e8f7ebb8d89d8810b4d2abdc6e41176edb61aceb27b663280d"
+          },
+          {
+            "parameter": "blocks.0.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 3289307586430089696,
+            "sha256": "ed4a468b8bc3f5f097e86af8854b20bf33ac5a93d4ab1d594f169aaaeea9f8ae"
+          },
+          {
+            "parameter": "blocks.0.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 7946984087785386820,
+            "sha256": "736fb45e5d2d5690c37f11f59831e8191658f3aa9db3e2389140b50315f2471a"
+          },
+          {
+            "parameter": "blocks.0.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 9094958269663834350,
+            "sha256": "12ca4969fda36bc69d668f50f9ce0c1ab2a8fbd9b0ed28882e53f5667392171e"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 3671797513231472556,
+            "sha256": "5fc16b37410b694725a6604526c6c9798ff61e8fafe79209f63f5c68a3ef8ad1"
+          },
+          {
+            "parameter": "blocks.0.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 1878948647397025643,
+            "sha256": "690ce14468262d89fd8c561730cd02b0d2253d0ca3feea216281964fe0eb807d"
+          },
+          {
+            "parameter": "blocks.1.attention.c_q.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 2278941189380323067,
+            "sha256": "77c6768de860ff401a1dc659b99eba507a0fe0b88bb586e62489c800b30a7883"
+          },
+          {
+            "parameter": "blocks.1.attention.c_k.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 1650475207377377018,
+            "sha256": "cec2b752feae5647fb054e7ed9c689316d7727bb0b3f8d09980a236bb02c9da1"
+          },
+          {
+            "parameter": "blocks.1.attention.c_v.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 2240787126283737275,
+            "sha256": "649f20d3189e9d78bd98a8995422f2ee9cfe27386f198b256fb6c0c4a57dbaa3"
+          },
+          {
+            "parameter": "blocks.1.attention.c_proj.weight",
+            "shape": [
+              32,
+              32
+            ],
+            "inactive": 512,
+            "active": 512,
+            "seed": 4641184931905003353,
+            "sha256": "30d8c92981dedbd950c182f884583e86b9538acdc514f2da4d3c453453957c21"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_fc.weight",
+            "shape": [
+              128,
+              32
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 4805774591465635461,
+            "sha256": "43817e69c31d6737d356d10bb3a56903c74d158201a8a097f74e41daed417f3b"
+          },
+          {
+            "parameter": "blocks.1.mlp.c_proj.weight",
+            "shape": [
+              32,
+              128
+            ],
+            "inactive": 2048,
+            "active": 2048,
+            "seed": 3517062550093027253,
+            "sha256": "72fcfe1bff23d3e933da63127e838f80929587c1b751d444b89632b84d9618a0"
+          }
+        ],
+        "preparation_seconds": 0.0021262001246213913,
+        "execution": "dense kernels and full-shaped parameter/optimizer storage; active capacity is not FLOP/time savings"
+      }
+    }
+  },
+  "local_artifact_root": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\fixed_sparsity_validation_v1",
+  "artifact_hashes": {
+    "dense/protocol.json": "8156323859ef39749d4c52ba5b3c463e3023c990e3fe62553f093bbbda4b98db",
+    "dense/run/artifacts.json": "1d8651df2f21a4a8a20a955db23d42fdb4c409e12e6e4e5af154d33916310f20",
+    "dense/run/config.json": "8156323859ef39749d4c52ba5b3c463e3023c990e3fe62553f093bbbda4b98db",
+    "dense/run/history.json": "44f56aa291e6896d0207077d54ec2dca6c427fa55ff1c8d3dd207049790700d0",
+    "dense/run/history.jsonl": "5fe6c8ad1555c747aed377e0d740650c56ffa9182c008d4787adbacbcaf5f087",
+    "dense/run/live.pt": "a5a92d82014ffb25e5798170802bfed21f972fe9521354e7c4d5b89458cb4459",
+    "dense/run/result.json": "25a5db59c7d8e0bcc8be1a9d5bd502957488374c6617bf5eab75b9b8652cb0c5",
+    "dense_match25/protocol.json": "8d23efe0b01b4f47e9541415be7294b8e8c81eaef9c81eb0eada0d324afe79d0",
+    "dense_match25/run/artifacts.json": "44fa7462875f50003baf996707d6dd4d8fd11a277fa690e760836d8e935509d0",
+    "dense_match25/run/config.json": "8d23efe0b01b4f47e9541415be7294b8e8c81eaef9c81eb0eada0d324afe79d0",
+    "dense_match25/run/history.json": "c53eadbb1a8acd9866ad5a4c8bbe40ff3342444392a3d24d02d7410013e1a893",
+    "dense_match25/run/history.jsonl": "bfa67c5241f62dc9898d499241a7b7442d210705043e5ca5d53541c39c775585",
+    "dense_match25/run/live.pt": "239d207e88f9ec0052870cf4510c0cbd9409c125db9c1e8d19fd620a29b26879",
+    "dense_match25/run/result.json": "da0d267c5e34d021d6a923c2ad38a0e86f477303b63a2e0a58155d2557d6f00b",
+    "dense_match50/protocol.json": "54574d16ecf630fc24d828105c0ea37d7bdd80ce269a2e4ef1ff08745bdc23a8",
+    "dense_match50/run/artifacts.json": "8ca1972acac21e9a451f0c4bc81504343337df0866c65e494ee24ea0a3e48ed3",
+    "dense_match50/run/config.json": "54574d16ecf630fc24d828105c0ea37d7bdd80ce269a2e4ef1ff08745bdc23a8",
+    "dense_match50/run/history.json": "0f4c7962398b87a6816a03c0424899e9ca8ba817cfbb47ef7d8632770380656f",
+    "dense_match50/run/history.jsonl": "dde70340ed8073da14008e6a75beb1a92c66bd19c33e9e7a17f47c701756b0a1",
+    "dense_match50/run/live.pt": "8d09884b12d0c4a0fe8660e4bf2cd4cd3d457600d04f83ae88f2649e1af78319",
+    "dense_match50/run/result.json": "4323c8e540fa6c97d0bcde42f791cd3213c05753db9043a589630b5e9ec81fbd",
+    "plan.json": "659736b4c00430bef4cecc52ee8436defa8c1d58515568b2c89429bc105b8fb4",
+    "preparation.json": "627fa2c3567dd7e396e288387baea398e09b593dea7f22ea64da568fb0e19907",
+    "result.json": "d138c74a8e193227a7f38256594fdc10224fda03153b0cdf4fcd2cfc1b86cb51",
+    "sparse25/protocol.json": "4590c558b637877e119f2b457dfe271afe66a68e7d2453a98d3d8e478cbf88e5",
+    "sparse25/run/artifacts.json": "c27890fd5063fd0434965216abf3ca7a988a367fb8a52f89a409f389dee4e6ed",
+    "sparse25/run/config.json": "4590c558b637877e119f2b457dfe271afe66a68e7d2453a98d3d8e478cbf88e5",
+    "sparse25/run/history.json": "d71719be62cb14c92deca3c0ecb62a88688d864cd8445317c0cc5ad3ccdcc929",
+    "sparse25/run/history.jsonl": "41a7156ec1f2516775b03e3a47e87c83406e5f8e94fd4051164a2245b95f43f8",
+    "sparse25/run/live.pt": "e1c1c24550ae51d0915d5d024930fba055ef44234296a6d200df0d47b938106a",
+    "sparse25/run/result.json": "60cb3fcf013806a901d9af06b7ee6201cd470a642d1b48dde14836963d92403e",
+    "sparse50/protocol.json": "ab3fc1892b27d76cb20ee7714bbb69f2c080c577855bf4723006a64cecf0bd78",
+    "sparse50/run/artifacts.json": "4c71b976d61aa01def156b046728c523905028c1781c8457dde5f246f6b1d4cb",
+    "sparse50/run/config.json": "ab3fc1892b27d76cb20ee7714bbb69f2c080c577855bf4723006a64cecf0bd78",
+    "sparse50/run/history.json": "d86f74dda0d2d0abe28a1ae65354a1101488232f13fdff5a2931bc5e99533ec1",
+    "sparse50/run/history.jsonl": "cac682fa34403f5d4f4412a05c71827ca4b5bb01c709eb22297a54747ec9e436",
+    "sparse50/run/live.pt": "ac7454bb2bc13975238b1c2daec4e0279c755812a5a0893f2075aa917a17681e",
+    "sparse50/run/result.json": "1cc022f2662c6fd3b5a12e3a6eef92933218bce2844e20377b0fef2574a7e0cd",
+    "zero/protocol.json": "bd1658020532815adebcc709a6809418b8f0d0a2ea74b2ff571b79dc67dd195a",
+    "zero/run/artifacts.json": "5bf7a67ae8466091f385f14f069b6eecf050f4acadd3c2a58c5506a252e71117",
+    "zero/run/config.json": "bd1658020532815adebcc709a6809418b8f0d0a2ea74b2ff571b79dc67dd195a",
+    "zero/run/history.json": "5aedc8b8cbd764cb4621c08ea47a57e17672aac011de5e31f6d8763f6343cdf7",
+    "zero/run/history.jsonl": "a70b276b5dddf4f24ba2c638dd1a7ea5f9098d11c3b27943f9fac71f74b11df0",
+    "zero/run/live.pt": "4713129d5999a0c917310974b5560722931912cc9a2e58dc3141a0768ab565dd",
+    "zero/run/result.json": "2a2984aba25b710cfee5f597de03833c494b0c4894d6a22c2e9b817f5908c199"
+  },
+  "verified_artifact_count": 45,
+  "costs": {
+    "initial_plan_preparation_seconds": 3.3490828000940382,
+    "workflow_seconds": 6.58311210013926,
+    "workflow_serialization_seconds": 0.032262499909847975,
+    "postprocessing_seconds": 0.780322500038892,
+    "note": "Mask construction, hashes, checks, optimizer and dense kernels are inside child/workflow wall. Component timers overlap. Preparation/final serialization/audit separate; process startup/preparation-record writing/publication excluded. Counts do not establish equal FLOPs, memory or speed."
+  },
+  "postprocessing_cost_clarification": {
+    "initial_successful_audit_seconds": 0.6913082003593445,
+    "change": "Separate original child model mask-preparation timing from fresh checkpoint-reload construction timing; no library/protocol/results changed.",
+    "training_rerun": false
+  },
+  "exclusions": [
+    "One authored corpus and paired seed; no transferable gain established.",
+    "Fixed unstructured masks with masked Muon, not paper dynamic Adam/prune-regrow reproduction.",
+    "Eager CPU FP32 SDPA CE only; unsupported modes reject.",
+    "Dense kernels/full tensor and optimizer storage plus boolean buffers; no sparse-speed or peak-memory claim.",
+    "No complete training resume or atomic rollback of partially applied active optimizer updates."
+  ]
+}

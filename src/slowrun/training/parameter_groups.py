@@ -51,4 +51,6 @@ def build_optimizer(model, spec=None):
     expected = {id(p) for p in model.parameters() if p.requires_grad}
     if len(assigned) != len(set(assigned)) or set(assigned) != expected:
         raise ValueError("Optimizer roles must assign each trainable parameter exactly once")
-    return MuonAdamW(groups, row_equilibrate=spec.row_equilibrate)
+    from slowrun.models.sparsity import masked_parameters,validate_fixed_masks
+    validate_fixed_masks(model)
+    return MuonAdamW(groups, row_equilibrate=spec.row_equilibrate,parameter_masks=masked_parameters(model))

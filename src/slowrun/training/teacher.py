@@ -79,6 +79,7 @@ class TeacherArtifact:
                 or p['splits']['train']['cache_sha256']!=self.training_cache_sha256):
             raise ValueError('Teacher protocol/source/tokenizer/cache declaration differs from actual evidence')
         if (objective['kind']!='ce' or objective['backend']!='torch' or objective.get('mir') is not None
+                or (p['model'].get('sparsity') is not None and p['model']['sparsity']['rate']>0)
                 or training.get('entropy_dropout') is not None
                 or training.get('step_strategy') is not None
                 or training.get('corruption') is not None or training.get('attention_windows') is not None

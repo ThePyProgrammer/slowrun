@@ -92,6 +92,7 @@ class AllocationCell:
         # The generic proxy accepts explicit extra work; this convenience adapter
         # deliberately supports only work that the saved plain-CE example measures.
         if (training.objective.kind != 'ce' or training.objective.mir is not None or training.objective.distillation is not None
+                or (spec.sparsity is not None and spec.sparsity.rate>0)
                 or training.meta.every or training.corruption is not None or training.attention_windows is not None
                 or training.step_strategy is not None or data.transform_specs
                 or p['runtime']['device'] != 'cpu' or p['runtime']['precision'] != 'fp32'

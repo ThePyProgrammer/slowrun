@@ -40,6 +40,8 @@ def load_parameters(model, values):
     parameters = dict(model.named_parameters())
     if parameters.keys() != values.keys() or any(p.shape != values[n].shape for n, p in parameters.items()):
         raise ValueError("Snapshot parameter names and shapes must match the model")
+    from slowrun.models.sparsity import validate_fixed_masks
+    validate_fixed_masks(model,values)
     for name, p in parameters.items():
         p.copy_(values[name].to(p.device, p.dtype))
 

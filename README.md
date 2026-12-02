@@ -122,6 +122,9 @@ python -m slowrun.studies --output runs/baseline_plan
 python -m slowrun.studies --output runs/baseline_diagnostic --run
 ```
 
+For fixed projection masks, explicit masked-Muon semantics and dense controls
+with matched active capacity, see the [fixed sparsity guide](docs/fixed_sparsity.md).
+
 For a Jupyter/Colab workflow that installs and imports the public package, use
 the **[composable Tiny Track notebook](notebooks/tiny_track_composable.ipynb)**.
 It includes a synthetic smoke run, FineWeb study presets, a memory/time probe,

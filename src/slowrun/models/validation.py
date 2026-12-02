@@ -53,6 +53,9 @@ def _norm(value):
 def validate_spec(spec):
     if not isinstance(spec, S.GPT):
         raise TypeError("build_gpt expects specs.GPT")
+    if spec.sparsity is not None:
+        if not isinstance(spec.sparsity,S.FixedSparsity): raise ValueError('sparsity must be a FixedSparsity spec or None')
+        spec.sparsity.validate()
     dimensions = (spec.vocab_size, spec.width, spec.depth, spec.context_length, spec.pad_vocab_to)
     if any(type(value) is not int or value < 1 for value in dimensions):
         raise ValueError("Model dimensions must be positive")

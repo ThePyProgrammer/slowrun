@@ -48,6 +48,9 @@ class GPT(nn.Module):
         if spec.tie_embeddings:
             self.head.weight = self.embedding.weight
         self.reset_parameters()
+        if spec.sparsity is not None:
+            from .sparsity import install_fixed_masks
+            install_fixed_masks(self,spec.sparsity)
 
     @torch.no_grad()
     def reset_parameters(self):
@@ -73,6 +76,15 @@ class GPT(nn.Module):
                 nn.init.eye_(p)
         # Gates, XSA coefficients, residual scales, and skip weights initialize
         # in their own components, so replacing one does not require GPT edits.
+        from .sparsity import enforce_fixed_masks
+        enforce_fixed_masks(self)
+
+    def load_state_dict(self,state_dict,strict=True,assign=False):
+        from .sparsity import enabled,validate_fixed_masks
+        if enabled(self.spec):
+            if assign: raise ValueError('Fixed masks require ownership-preserving assign=False loading')
+            validate_fixed_masks(self,state_dict,state_dict=True)
+        return super().load_state_dict(state_dict,strict=strict,assign=assign)
 
     def parameter_info(self):
         return parameter_info(self)
@@ -135,7 +147,11 @@ class GPT(nn.Module):
                                    mask="scalar_per_invocation", rescale=False, rng="torch_device")
                                    if layer_specs(self.spec)[index].stochastic_depth is not None else None),
                                post_attention=[type(op).__name__ for op in attention.post_attention]))
-        return dict(width=self.spec.width, depth=self.spec.depth, context_length=self.spec.context_length,
+        result=dict(width=self.spec.width, depth=self.spec.depth, context_length=self.spec.context_length,
                     backend=self.backend_name, parameters=sum(roles.values()), parameter_roles=dict(roles),
                     skip_pairs=self.execution.pairs, passes=self.execution.passes,
                     backprop_passes=self.execution.backprop_passes, layers=layers)
+        if self.spec.sparsity is not None:
+            from .sparsity import sparsity_report
+            result['fixed_sparsity']=sparsity_report(self)
+        return result
