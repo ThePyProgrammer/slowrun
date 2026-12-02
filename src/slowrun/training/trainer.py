@@ -45,6 +45,7 @@ def normalise_batch(batch):
 
 
 def loss_tokens(batch):
+    # Count valid [batch, time] target slots after both ignore labels and caller masks.
     valid = batch["targets"] != -1
     if batch.get("loss_mask") is not None:
         valid = valid & batch["loss_mask"].bool()
@@ -192,6 +193,8 @@ class Trainer:
         for group in self.optimizer.param_groups:
             group.setdefault("initial_lr", group["lr"])
             group.setdefault("initial_wd", group.get("weight_decay", 0.0))
+
+        # Construct execution/scaler state only after policy and optimizer ownership checks.
         self.runner = torch.compile(model) if self.runtime.compile else model
         self.scaler = torch.amp.GradScaler(
             "cuda", enabled=self.device.type == "cuda" and self.dtype == torch.float16
@@ -281,9 +284,12 @@ class Trainer:
                     stream_seeds=[r.seed for r in prepared]
                 )
             )
+
+        # Normalize against the whole accumulation group, including support/query splits below.
         total_tokens = sum(loss_tokens(batch) for batch in batches)
         if not total_tokens:
             raise ValueError("An optimizer step needs valid targets")
+
         lr, wd = schedule_values(self.training, step, total_steps, steps_per_epoch)
         for group in self.optimizer.param_groups:
             group["lr"] = group["initial_lr"] * lr
@@ -371,10 +377,12 @@ class Trainer:
                         loss = objective(
                             self.runner, batch["tokens"], batch["targets"], passes=passes, **kwargs
                         )
+                # Weight each mean loss by its valid targets, not by microbatch count.
                 fraction = count / total_tokens
                 self.scaler.scale(loss * fraction).backward()
                 loss_sum += float(loss.detach()) * fraction
 
+        # Choose one gradient strategy; meta splits sequence rows across microbatch boundaries.
         meta = self.training.meta
         sequence_count = sum(batch["tokens"].size(0) for batch in batches)
         applied = False
@@ -421,6 +429,8 @@ class Trainer:
                 backward(query)
         else:
             backward(batches)
+
+        # Unscale before clipping. Averaging/soup advance only after a real optimizer update.
         self.scaler.unscale_(self.optimizer)
         if self.training.grad_clip is not None:
             torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.training.grad_clip)
@@ -437,6 +447,8 @@ class Trainer:
                 self.soup.update(step + 1)
         elif self.soup is not None:
             raise RuntimeError("A skipped optimizer update invalidates the frozen soup trajectory")
+
+        # Record actual branch work separately from the target-weighted objective value.
         if mir_calls:
             weighted = lambda key: sum(
                 call[key] * call["valid_targets"] / total_tokens for call in mir_calls
@@ -577,6 +589,8 @@ class Trainer:
             steps_per_epoch = math.ceil(count / self.training.accumulation_steps)
         if steps_per_epoch < 1 or (max_steps is not None and max_steps < 1):
             raise ValueError("Step counts must be positive")
+
+        # Keep schedules on the original horizon even when max_steps limits this invocation.
         total = steps_per_epoch * self.training.epochs
         distillation = self.training.objective.distillation
         if distillation is not None and distillation.perturbation is not None:
@@ -594,6 +608,7 @@ class Trainer:
             data, "num_steps"
         ) and not callable(data) and iter(data) is data and self.training.epochs > 1:
             raise ValueError("Multiple epochs require a reusable iterable or a callable(epoch)")
+
         result = FitResult()
         for epoch in range(1, self.training.epochs + 1):
             if hasattr(data, "batches"):
