@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import math
 
 from .windows import AttentionWindowSchedule
-from .teacher import TeacherArtifact,require_sha
+from .teacher import TeacherArtifact, require_sha
 from .entropy_cache import EntropyCacheArtifact
 
 
@@ -24,20 +24,28 @@ class CorruptionSpec:
 
     def validate(self, *, model_vocab_size=None):
         if type(self.vocab_size) is not int or self.vocab_size < 1:
-            raise ValueError("Corruption vocab_size must be the positive real tokenizer vocabulary size")
+            raise ValueError(
+                "Corruption vocab_size must be the positive real tokenizer vocabulary size"
+            )
         if model_vocab_size is not None and self.vocab_size != model_vocab_size:
-            raise ValueError("Corruption vocabulary must equal the model's logical vocabulary, not its padded head")
-        if type(self.rate) not in (int, float) or not math.isfinite(self.rate) or not 0 <= self.rate <= 1:
+            raise ValueError(
+                "Corruption vocabulary must equal the model's logical vocabulary, not its padded head"
+            )
+        if type(self.rate
+                ) not in (int, float) or not math.isfinite(self.rate) or not 0 <= self.rate <= 1:
             raise ValueError("Corruption rate must be finite and in [0, 1]")
         if self.kind not in ("replace", "mask"):
             raise ValueError("Corruption kind must be replace or mask")
-        if (any(type(i) is not int or not 0 <= i < self.vocab_size for i in self.protected_ids)
-                or len(set(self.protected_ids)) != len(self.protected_ids)):
+        if (
+            any(type(i) is not int or not 0 <= i < self.vocab_size for i in self.protected_ids)
+            or len(set(self.protected_ids)) != len(self.protected_ids)
+        ):
             raise ValueError("Protected IDs must be unique real tokenizer IDs")
-        if type(self.seed) is not int or not 0 <= self.seed < 2**63:
+        if type(self.seed) is not int or not 0 <= self.seed < 2 ** 63:
             raise ValueError("Corruption seed must be a nonnegative 63-bit integer")
-        if self.mask_token_id is not None and (type(self.mask_token_id) is not int or
-                self.mask_token_id not in self.protected_ids):
+        if self.mask_token_id is not None and (
+            type(self.mask_token_id) is not int or self.mask_token_id not in self.protected_ids
+        ):
             raise ValueError("Mask token must be an existing declared protected tokenizer ID")
         if self.kind == "mask" and self.mask_token_id is None:
             raise ValueError("Mask corruption requires an existing mask_token_id")
@@ -62,15 +70,26 @@ class MIRSpec:
         object.__setattr__(self, "protected_ids", tuple(self.protected_ids))
 
     def masking_spec(self):
-        return CorruptionSpec(self.vocab_size, self.protected_ids, rate=1, kind="mask",
-                              mask_token_id=self.mask_token_id, seed=self.seed)
+        return CorruptionSpec(
+            self.vocab_size,
+            self.protected_ids,
+            rate=1,
+            kind="mask",
+            mask_token_id=self.mask_token_id,
+            seed=self.seed
+        )
 
     def validate(self, *, model_vocab_size=None):
         self.masking_spec().validate(model_vocab_size=model_vocab_size)
-        if type(self.weight) not in (int, float) or not math.isfinite(self.weight) or self.weight < 0:
+        if type(self.weight
+                ) not in (int, float) or not math.isfinite(self.weight) or self.weight < 0:
             raise ValueError("MIR weight must be finite and nonnegative")
-        if (any(type(p) not in (int, float) or not math.isfinite(p) for p in (self.min_rate, self.max_rate))
-                or not 0 <= self.min_rate <= self.max_rate <= 1):
+        if (
+            any(
+                type(p) not in (int, float) or not math.isfinite(p)
+                for p in (self.min_rate, self.max_rate)
+            ) or not 0 <= self.min_rate <= self.max_rate <= 1
+        ):
             raise ValueError("MIR rates require finite 0 <= min_rate <= max_rate <= 1")
         return self
 
@@ -103,25 +122,36 @@ class TokenNoiseSpec:
         object.__setattr__(self, 'protected_ids', tuple(self.protected_ids))
 
     def validate(self, *, vocab_size=None, total_steps=None):
-        if (self.mode not in ('none','teacher','student','both')
-                or type(self.sigma) not in (int,float) or not math.isfinite(self.sigma) or self.sigma < 0
-                or type(self.k) is not int or self.k < 1
-                or type(self.until_update) is not int or self.until_update < 0
-                or type(self.seed) is not int or not 0 <= self.seed < 2**63):
+        if (
+            self.mode not in ('none', 'teacher', 'student', 'both')
+            or type(self.sigma) not in (int, float) or not math.isfinite(self.sigma)
+            or self.sigma < 0 or type(self.k) is not int or self.k < 1
+            or type(self.until_update) is not int or self.until_update < 0
+            or type(self.seed) is not int or not 0 <= self.seed < 2 ** 63
+        ):
             raise ValueError('Invalid token-noise side, sigma, k, transition or seed')
-        if (any(type(i) is not int or i < 0 for i in self.protected_ids)
-                or len(set(self.protected_ids)) != len(self.protected_ids)):
+        if (
+            any(type(i) is not int or i < 0 for i in self.protected_ids)
+            or len(set(self.protected_ids)) != len(self.protected_ids)
+        ):
             raise ValueError('Token-noise protected IDs must be unique nonnegative integers')
-        if vocab_size is not None and (any(i >= vocab_size for i in self.protected_ids)
-                or len(self.protected_ids) >= vocab_size):
-            raise ValueError('Token noise needs real protected IDs and at least one unprotected vocabulary ID')
-        if total_steps is not None and (type(total_steps) is not int or total_steps < 1
-                or self.until_update >= total_steps):
-            raise ValueError('Token-noise transition must leave a clean stage inside the original planned horizon')
+        if vocab_size is not None and (
+            any(i >= vocab_size
+                for i in self.protected_ids) or len(self.protected_ids) >= vocab_size
+        ):
+            raise ValueError(
+                'Token noise needs real protected IDs and at least one unprotected vocabulary ID'
+            )
+        if total_steps is not None and (
+            type(total_steps) is not int or total_steps < 1 or self.until_update >= total_steps
+        ):
+            raise ValueError(
+                'Token-noise transition must leave a clean stage inside the original planned horizon'
+            )
         return self
 
     def active(self, side, step):
-        return self.sigma > 0 and self.mode in (side,'both') and 0 <= step < self.until_update
+        return self.sigma > 0 and self.mode in (side, 'both') and 0 <= step < self.until_update
 
 
 @dataclass(frozen=True)
@@ -136,34 +166,48 @@ class DistillationSpec:
     perturbation: TokenNoiseSpec | None = None
 
     def __post_init__(self):
-        if isinstance(self.teacher,dict): object.__setattr__(self,'teacher',TeacherArtifact(**self.teacher))
-        if isinstance(self.perturbation,dict): object.__setattr__(self,'perturbation',TokenNoiseSpec(**self.perturbation))
+        if isinstance(self.teacher, dict):
+            object.__setattr__(self, 'teacher', TeacherArtifact(**self.teacher))
+        if isinstance(self.perturbation, dict):
+            object.__setattr__(self, 'perturbation', TokenNoiseSpec(**self.perturbation))
 
     def validate(self):
-        if (type(self.alpha) not in (int,float) or not math.isfinite(self.alpha) or not 0<=self.alpha<=1
-                or type(self.temperature) not in (int,float) or not math.isfinite(self.temperature) or self.temperature<=0
-                or type(self.temperature_squared) is not bool or self.anneal not in ('constant','linear')):
+        if (
+            type(self.alpha) not in (int, float) or not math.isfinite(self.alpha)
+            or not 0 <= self.alpha <= 1 or type(self.temperature) not in (int, float)
+            or not math.isfinite(self.temperature) or self.temperature <= 0
+            or type(self.temperature_squared) is not bool
+            or self.anneal not in ('constant', 'linear')
+        ):
             raise ValueError('Invalid distillation alpha, temperature or annealing convention')
         if self.perturbation is not None:
-            if not isinstance(self.perturbation,TokenNoiseSpec): raise ValueError('Invalid token-noise config')
+            if not isinstance(self.perturbation, TokenNoiseSpec):
+                raise ValueError('Invalid token-noise config')
             self.perturbation.validate()
             if self.alpha == 0 and self.perturbation.sigma > 0 and self.perturbation.mode != 'none':
                 raise ValueError('Positive token noise requires a positive base distillation alpha')
         if self.teacher is not None:
-            if not isinstance(self.teacher,TeacherArtifact): raise ValueError('Teacher must be a TeacherArtifact')
+            if not isinstance(self.teacher, TeacherArtifact):
+                raise ValueError('Teacher must be a TeacherArtifact')
             self.teacher.validate()
-        if self.alpha>0:
-            if self.teacher is None: raise ValueError('Positive distillation requires a verified same-corpus teacher artifact')
-            require_sha(self.tokenizer_sha256); require_sha(self.training_cache_sha256)
-            if self.tokenizer_sha256!=self.teacher.tokenizer_sha256 or self.training_cache_sha256!=self.teacher.training_cache_sha256:
+        if self.alpha > 0:
+            if self.teacher is None:
+                raise ValueError(
+                    'Positive distillation requires a verified same-corpus teacher artifact'
+                )
+            require_sha(self.tokenizer_sha256)
+            require_sha(self.training_cache_sha256)
+            if self.tokenizer_sha256 != self.teacher.tokenizer_sha256 or self.training_cache_sha256 != self.teacher.training_cache_sha256:
                 raise ValueError('Student tokenizer/cache declarations differ from teacher')
         return self
 
-    def effective_alpha(self,step,total_steps):
+    def effective_alpha(self, step, total_steps):
         self.validate()
-        if type(step) is not int or type(total_steps) is not int or not 0<=step<total_steps:
+        if type(step) is not int or type(total_steps) is not int or not 0 <= step < total_steps:
             raise ValueError('Distillation index must be inside original planned horizon')
-        return self.alpha*(1-step/(total_steps-1)) if self.anneal=='linear' and total_steps>1 else self.alpha
+        return self.alpha * (
+            1 - step / (total_steps - 1)
+        ) if self.anneal == 'linear' and total_steps > 1 else self.alpha
 
 
 @dataclass(frozen=True)
@@ -178,7 +222,8 @@ class ObjectiveSpec:
     distillation: DistillationSpec | None = None
 
     def __post_init__(self):
-        if isinstance(self.distillation,dict): object.__setattr__(self,'distillation',DistillationSpec(**self.distillation))
+        if isinstance(self.distillation, dict):
+            object.__setattr__(self, 'distillation', DistillationSpec(**self.distillation))
         if isinstance(self.mir, dict):
             object.__setattr__(self, "mir", MIRSpec(**self.mir))
 
@@ -215,28 +260,38 @@ class EntropyDropoutSpec:
     cache: EntropyCacheArtifact | None = None
 
     def __post_init__(self):
-        object.__setattr__(self,'protected_ids',tuple(self.protected_ids))
-        if isinstance(self.cache,dict): object.__setattr__(self,'cache',EntropyCacheArtifact(**self.cache))
+        object.__setattr__(self, 'protected_ids', tuple(self.protected_ids))
+        if isinstance(self.cache, dict):
+            object.__setattr__(self, 'cache', EntropyCacheArtifact(**self.cache))
 
-    def validate(self,*,vocab_size=None):
-        if (self.mode not in ('targeted','random')
-                or any(type(x) not in (int,float) or not math.isfinite(x) for x in (self.max_rate,self.fraction,self.midpoint,self.sharpness))
-                or not 0<=self.max_rate<=1 or not 0<=self.fraction<=1 or not 0<=self.midpoint<=1 or self.sharpness<=0
-                or type(self.seed) is not int or not 0<=self.seed<2**63):
+    def validate(self, *, vocab_size=None):
+        if (
+            self.mode not in ('targeted', 'random') or any(
+                type(x) not in (int, float) or not math.isfinite(x)
+                for x in (self.max_rate, self.fraction, self.midpoint, self.sharpness)
+            ) or not 0 <= self.max_rate <= 1 or not 0 <= self.fraction <= 1
+            or not 0 <= self.midpoint <= 1 or self.sharpness <= 0 or type(self.seed) is not int
+            or not 0 <= self.seed < 2 ** 63
+        ):
             raise ValueError('Invalid entropy dropout rates, mode, schedule or seed')
-        if (len(set(self.protected_ids))!=len(self.protected_ids) or any(type(i) is not int or i<0
-                or (vocab_size is not None and i>=vocab_size) for i in self.protected_ids)):
+        if (
+            len(set(self.protected_ids)) != len(self.protected_ids) or any(
+                type(i) is not int or i < 0 or (vocab_size is not None and i >= vocab_size)
+                for i in self.protected_ids
+            )
+        ):
             raise ValueError('Invalid entropy dropout protected IDs')
-        if self.max_rate>0:
-            if not isinstance(self.cache,EntropyCacheArtifact): raise ValueError('Positive entropy dropout needs a cache artifact')
+        if self.max_rate > 0:
+            if not isinstance(self.cache, EntropyCacheArtifact):
+                raise ValueError('Positive entropy dropout needs a cache artifact')
             self.cache.validate()
         return self
 
-    def upper(self,step,total_steps):
-        if type(step) is not int or type(total_steps) is not int or not 0<=step<total_steps:
+    def upper(self, step, total_steps):
+        if type(step) is not int or type(total_steps) is not int or not 0 <= step < total_steps:
             raise ValueError('Entropy dropout index must be inside original planned horizon')
-        f=step/(total_steps-1) if total_steps>1 else 0
-        return self.max_rate*0.5*(1+math.tanh(0.5*self.sharpness*(f-self.midpoint)))
+        f = step / (total_steps - 1) if total_steps > 1 else 0
+        return self.max_rate * 0.5 * (1 + math.tanh(0.5 * self.sharpness * (f - self.midpoint)))
 
 
 @dataclass(frozen=True)
@@ -252,12 +307,17 @@ class SharpnessSpec:
     rng_policy: str = 'replay_clean'
 
     def validate(self):
-        if (self.kind not in ('functional_sam','sam') or type(self.rho) not in (int,float)
-                or not math.isfinite(self.rho) or self.rho<0 or type(self.epsilon) not in (int,float)
-                or not math.isfinite(self.epsilon) or self.epsilon<=0
-                or (self.norm,self.preconditioner,self.parameter_scope,self.rng_policy)
-                    !=('global_l2','identity','all_trainable','replay_clean')):
-            raise ValueError('Invalid sharpness strategy/radius/epsilon or unsupported geometry/RNG policy')
+        if (
+            self.kind not in ('functional_sam', 'sam') or type(self.rho) not in (int, float)
+            or not math.isfinite(self.rho) or self.rho < 0
+            or type(self.epsilon) not in (int, float) or not math.isfinite(self.epsilon)
+            or self.epsilon <= 0
+            or (self.norm, self.preconditioner, self.parameter_scope,
+                self.rng_policy) != ('global_l2', 'identity', 'all_trainable', 'replay_clean')
+        ):
+            raise ValueError(
+                'Invalid sharpness strategy/radius/epsilon or unsupported geometry/RNG policy'
+            )
         return self
 
 
@@ -280,27 +340,45 @@ class TrainingSpec:
 
     def validate(self):
         if self.step_strategy is not None:
-            if not isinstance(self.step_strategy,SharpnessSpec): raise ValueError('Invalid training step strategy')
+            if not isinstance(self.step_strategy, SharpnessSpec):
+                raise ValueError('Invalid training step strategy')
             self.step_strategy.validate()
-            if (self.objective.kind!='ce' or self.objective.backend!='torch' or self.objective.mir is not None
-                    or self.objective.distillation is not None or self.meta.every or self.corruption is not None
-                    or self.attention_windows is not None or self.entropy_dropout is not None):
-                raise ValueError('Sharpness strategies require plain Torch CE without meta/MTP/FP8 or other policies')
+            if (
+                self.objective.kind != 'ce' or self.objective.backend != 'torch'
+                or self.objective.mir is not None or self.objective.distillation is not None
+                or self.meta.every or self.corruption is not None
+                or self.attention_windows is not None or self.entropy_dropout is not None
+            ):
+                raise ValueError(
+                    'Sharpness strategies require plain Torch CE without meta/MTP/FP8 or other policies'
+                )
         if self.entropy_dropout is not None:
-            if not isinstance(self.entropy_dropout,EntropyDropoutSpec): raise ValueError('Invalid entropy dropout config')
+            if not isinstance(self.entropy_dropout, EntropyDropoutSpec):
+                raise ValueError('Invalid entropy dropout config')
             self.entropy_dropout.validate()
-            if (self.objective.kind!='ce' or self.objective.backend!='torch' or self.objective.mir is not None
-                    or self.objective.distillation is not None or self.meta.every or self.corruption is not None
-                    or self.attention_windows is not None):
-                raise ValueError('Entropy dropout requires plain Torch CE without other training policies')
+            if (
+                self.objective.kind != 'ce' or self.objective.backend != 'torch'
+                or self.objective.mir is not None or self.objective.distillation is not None
+                or self.meta.every or self.corruption is not None
+                or self.attention_windows is not None
+            ):
+                raise ValueError(
+                    'Entropy dropout requires plain Torch CE without other training policies'
+                )
         if self.objective.distillation is not None:
-            if not isinstance(self.objective.distillation,DistillationSpec): raise ValueError('Invalid distillation config')
+            if not isinstance(self.objective.distillation, DistillationSpec):
+                raise ValueError('Invalid distillation config')
             self.objective.distillation.validate()
-            if (self.objective.kind!='ce' or self.objective.backend!='torch' or self.objective.mir is not None
-                    or self.meta.every or self.corruption is not None or self.attention_windows is not None):
-                raise ValueError('Distillation requires plain Torch CE without MTP/MIR/meta/corruption/window schedules')
+            if (
+                self.objective.kind != 'ce' or self.objective.backend != 'torch'
+                or self.objective.mir is not None or self.meta.every or self.corruption is not None
+                or self.attention_windows is not None
+            ):
+                raise ValueError(
+                    'Distillation requires plain Torch CE without MTP/MIR/meta/corruption/window schedules'
+                )
         if self.attention_windows is not None:
-            if not isinstance(self.attention_windows,AttentionWindowSchedule):
+            if not isinstance(self.attention_windows, AttentionWindowSchedule):
                 raise ValueError('attention_windows must be an AttentionWindowSchedule or None')
             self.attention_windows.validate()
             if self.objective.backend != 'torch':
@@ -312,13 +390,17 @@ class TrainingSpec:
             if self.objective.kind != "ce" or self.objective.backend != "torch":
                 raise ValueError("MIR supports only the Torch CE objective")
             if self.corruption is not None or self.meta.every:
-                raise ValueError("MIR cannot combine with single-pass corruption or meta-gradient training")
+                raise ValueError(
+                    "MIR cannot combine with single-pass corruption or meta-gradient training"
+                )
         if self.corruption is not None:
             if not isinstance(self.corruption, CorruptionSpec):
                 raise ValueError("corruption must be a CorruptionSpec or None")
             self.corruption.validate()
             if self.objective.backend != "torch":
-                raise ValueError("Input corruption supports only the Torch objective backend; no FP8 fallback")
+                raise ValueError(
+                    "Input corruption supports only the Torch objective backend; no FP8 fallback"
+                )
         if self.epochs < 1 or self.accumulation_steps < 1 or self.ema_every < 0:
             raise ValueError("Epochs/accumulation must be positive and EMA frequency nonnegative")
         if not 0 < self.ema_decay_per_epoch < 1 or not 0 <= self.recurrence_transition_fraction <= 1:

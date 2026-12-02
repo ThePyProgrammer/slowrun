@@ -11,11 +11,15 @@ from slowrun.data.io import load_tensors
 
 
 class ParameterEMA:
+
     def __init__(self, model, beta, device="cpu"):
         if not 0 <= beta < 1:
             raise ValueError("EMA beta must be in [0, 1)")
         self.beta, self.updates = beta, 0
-        self.values = {n: torch.zeros_like(p, device=device, dtype=torch.float32) for n, p in model.named_parameters()}
+        self.values = {
+            n: torch.zeros_like(p, device=device, dtype=torch.float32)
+            for n, p in model.named_parameters()
+        }
 
     @torch.no_grad()
     def update(self, model):
@@ -38,10 +42,12 @@ def parameter_snapshot(model):
 def load_parameters(model, values):
     """Load a parameter-only snapshot, checking compatibility before any writes."""
     parameters = dict(model.named_parameters())
-    if parameters.keys() != values.keys() or any(p.shape != values[n].shape for n, p in parameters.items()):
+    if parameters.keys() != values.keys() or any(
+        p.shape != values[n].shape for n, p in parameters.items()
+    ):
         raise ValueError("Snapshot parameter names and shapes must match the model")
     from slowrun.models.sparsity import validate_fixed_masks
-    validate_fixed_masks(model,values)
+    validate_fixed_masks(model, values)
     for name, p in parameters.items():
         p.copy_(values[name].to(p.device, p.dtype))
 
@@ -58,7 +64,9 @@ def average_checkpoints(paths):
         if average is None:
             average = {n: p.float() * (weight / sum(weights)) for n, p in state.items()}
         else:
-            if state.keys() != average.keys() or any(state[n].shape != p.shape for n, p in average.items()):
+            if state.keys() != average.keys() or any(
+                state[n].shape != p.shape for n, p in average.items()
+            ):
                 raise ValueError("Checkpoint parameter names and shapes must match")
             for name in average:
                 average[name].add_(state[name].float(), alpha=weight / sum(weights))
