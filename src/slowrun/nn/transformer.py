@@ -23,6 +23,7 @@ class Attention(nn.Module):
         self.kv_heads = spec.heads if spec.kv_heads is None else spec.kv_heads
         self.head_dim = width // self.heads
         self.backend = backend
+
         self.c_q = RoleLinear(width, width)
         self.c_k = RoleLinear(width, self.kv_heads * self.head_dim)
         self.c_v = RoleLinear(width, self.kv_heads * self.head_dim)
@@ -57,14 +58,21 @@ class Attention(nn.Module):
         self.dropout = nn.Dropout(spec.dropout)
 
     def forward(self, x, anchor, positions, document_ids=None):
+        # x/anchor: [batch, time, model_width]. Query and KV head counts can
+        # differ; each head still has head_dim = model_width / query_heads.
         b, t, _ = x.shape
         if self.head_mixing is None:
             q, k, v = self.c_q(x), self.c_k(x), self.c_v(x)
         else:
             q, k, v = self.head_mixing(x, self.c_q, self.c_k, self.c_v)
+
+        # Split projection rows into heads: q has model_width outputs, while
+        # k/v have kv_heads * head_dim outputs. No head axis is expanded here.
         q = q.view(b, t, self.heads, self.head_dim)
         k = k.view(b, t, self.kv_heads, self.head_dim)
         v = v.view(b, t, self.kv_heads, self.head_dim)
+
+        # Value residuals/RoPE/norm/shift preserve these explicit head layouts.
         if self.value_residual is not None:
             v = self.value_residual(v, x, anchor)
         if self.position is not None:
@@ -72,11 +80,15 @@ class Attention(nn.Module):
         q, k = self.q_norm(q), self.k_norm(k)
         if self.key_shift is not None and t > 1:
             k = shift_keys(k, self.key_shift, document_ids)
+
         active = self.training_window if self.training and self.training_window is not None else self.window
         window = (-1, -1) if active >= t else (active, 0)
         y = self.backend(q, k, v, window_size=window, document_ids=document_ids)
+
         for operation in self.post_attention:
             y = operation(y, v, x)
+
+        # [batch, time, query_heads, head_dim] -> [batch, time, model_width].
         return self.dropout(self.c_proj(y.reshape(b, t, -1)))
 
 
@@ -109,12 +121,17 @@ class DecoderBlock(nn.Module):
     def forward(self, x, anchor, positions, document_ids=None):
         if self.residual is not None:
             x = self.residual(x, anchor)
+
         # Upstream mixes the embedding anchor outside Block. Preserve that
         # boundary here: only the combined attention/MLP update can be dropped.
         identity = x
         keep = None
         if self.training and self.drop_prob > 0:
+            # One scalar decision per invocation broadcasts over batch, time
+            # and width; attention and MLP share the same residual-delta mask.
             keep = (torch.rand((), device=x.device) >= self.drop_prob).to(x.dtype)
+
         x = x + self.attention(self.attention_norm(x), anchor, positions, document_ids)
         x = x + self.mlp(self.mlp_norm(x))
+
         return identity + keep * (x - identity) if keep is not None else x

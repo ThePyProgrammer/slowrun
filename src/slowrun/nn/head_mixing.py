@@ -29,6 +29,10 @@ class HeadMixing(nn.Module):
 
     @staticmethod
     def fuse(weight, mix):
+        # Projection rows encode heads: [heads * head_width, input_width]
+        # -> [heads, head_width * input_width]. mix[output_head, input_head]
+        # contracts input_head while preserving head_channel/input_channel.
+        # The square mix retains the number of heads; reshape restores weight.
         heads = mix.size(0)
         return (mix @ weight.reshape(heads, -1)).reshape_as(weight)
 
@@ -46,12 +50,17 @@ class HeadMixing(nn.Module):
             raise ValueError(
                 "Fused head mixing requires bias-free standard Linear projections without adapters or hooks"
             )
+        # Mask raw projection coordinates before mixing heads. The fused matrix
+        # can be dense even though disabled raw weights/gradients remain zero.
         weight = projection.weight
         if role and projection.weight_mask is not None:
             weight = weight.masked_fill(~projection.weight_mask, 0)
+
+        # [..., input_width] @ fused_weight.T -> [..., heads * head_width].
         return F.linear(x, cls.fuse(weight, mix))
 
     def forward(self, x, query, key, value):
+        # Query and KV projections keep their own head counts (possibly GQA).
         q = self.project(x, query, self.q_mix)
         k = self.project(x, key, self.k_mix)
         v = self.project(x, value, self.v_mix) if self.v_mix is not None else value(x)
