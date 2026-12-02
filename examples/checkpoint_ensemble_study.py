@@ -131,8 +131,10 @@ def run_ensemble(output, repository, protocols, datasets, byte_counts, training_
         loaded = json.loads(protocol_path.read_text(encoding='utf-8'))
         if loaded['protocol_sha256'] != content_hash(loaded['protocol']):
             raise ValueError('Ensemble protocol changed')
-        if code_identity(repository) != frozen['code'] or hardware_identity(RuntimeSpec()
-                                                                            ) != frozen['hardware']:
+        if (
+            code_identity(repository) != frozen['code']
+            or hardware_identity(RuntimeSpec()) != frozen['hardware']
+        ):
             raise ValueError('Ensemble code/hardware changed after freezing')
         if any(
             datasets[role].identity() != identity for role, identity in frozen['splits'].items()

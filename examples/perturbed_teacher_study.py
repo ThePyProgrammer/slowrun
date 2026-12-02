@@ -53,8 +53,9 @@ def verify_saved_controls(output, results):
         torch.load(output / name / 'run/live.pt', weights_only=True)['state_dict']
         for name in ('clean', 'zero_sigma')
     ]
-    if set(weights[0]) != set(weights[1]) or any(
-        not torch.equal(value, weights[1][key]) for key, value in weights[0].items()
+    if (
+        set(weights[0]) != set(weights[1])
+        or any(not torch.equal(value, weights[1][key]) for key, value in weights[0].items())
     ):
         raise ValueError('Clean/zero-noise checkpoint weights differ')
     for name, history in histories.items():
@@ -189,8 +190,10 @@ def execute(output, repository, plan, teacher, datasets, counts):
 
     try:
         saved = json.loads((output / 'plan.json').read_text())
-        if saved != dict(plan=plan, plan_sha256=content_hash(plan)
-                         ) or code_identity(repository) != plan['code']:
+        if (
+            saved != dict(plan=plan, plan_sha256=content_hash(plan))
+            or code_identity(repository) != plan['code']
+        ):
             raise ValueError('Frozen perturbation plan or source changed')
         if StudyProtocol.load(output / 'teacher/protocol.json'
                               ).sha256 != plan['teacher_protocol_sha256']:

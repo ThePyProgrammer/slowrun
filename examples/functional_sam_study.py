@@ -149,10 +149,11 @@ def execute(output, repository, plan, protocols, datasets, counts):
     )
 
     try:
-        if json.loads(
-            (output / 'plan.json').read_text()
-        ) != dict(plan=plan,
-                  plan_sha256=content_hash(plan)) or code_identity(repository) != plan['code']:
+        if (
+            json.loads((output / 'plan.json').read_text()
+                       ) != dict(plan=plan, plan_sha256=content_hash(plan))
+            or code_identity(repository) != plan['code']
+        ):
             raise ValueError('Frozen sharpness plan or source changed')
         for name in plan['order']:
             budget.check()

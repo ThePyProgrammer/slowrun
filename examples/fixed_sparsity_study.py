@@ -137,8 +137,9 @@ def verify_saved_controls(output, results):
         torch.load(output / n / 'run/live.pt', weights_only=True)['state_dict']
         for n in ('dense', 'zero')
     ]
-    if weights[0].keys() != weights[1].keys() or any(
-        not torch.equal(v, weights[1][k]) for k, v in weights[0].items()
+    if (
+        weights[0].keys() != weights[1].keys()
+        or any(not torch.equal(v, weights[1][k]) for k, v in weights[0].items())
     ):
         raise ValueError('Dense/zero tensor states differ')
     return dict(
@@ -163,10 +164,11 @@ def execute(output, repository, plan, protocols, datasets, counts):
     )
 
     try:
-        if json.loads(
-            (output / 'plan.json').read_text()
-        ) != dict(plan=plan,
-                  plan_sha256=content_hash(plan)) or code_identity(repository) != plan['code']:
+        if (
+            json.loads((output / 'plan.json').read_text()
+                       ) != dict(plan=plan, plan_sha256=content_hash(plan))
+            or code_identity(repository) != plan['code']
+        ):
             raise ValueError('Frozen sparse plan or source changed')
         for name in plan['order']:
             budget.check()

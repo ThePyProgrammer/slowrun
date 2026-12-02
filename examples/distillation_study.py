@@ -93,10 +93,10 @@ def execute(output, repository, plan, protocols, datasets, byte_counts):
 
     try:
         envelope = json.loads((output / 'plan.json').read_text())
-        if content_hash(
-            envelope['plan']
-        ) != envelope['plan_sha256'] or envelope['plan'] != plan or code_identity(repository
-                                                                                  ) != plan['code']:
+        if (
+            content_hash(envelope['plan']) != envelope['plan_sha256'] or envelope['plan'] != plan
+            or code_identity(repository) != plan['code']
+        ):
             raise ValueError('Frozen distillation plan or source changed')
         for name, entry in plan['protocols'].items():
             if StudyProtocol.load(output / name / 'protocol.json'
