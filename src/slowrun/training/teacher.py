@@ -199,6 +199,8 @@ class FrozenTeacher:
             or any(p.dtype != torch.float32 for p in self.model.parameters())
         ):
             raise ValueError('Teacher/student vocabulary, context or FP32 parameters disagree')
+
+        # Keep teacher parameters outside student ownership and snapshot all persistent tensors.
         self.model.eval().requires_grad_(False)
         self.tensors = list(self.model.parameters()) + list(self.model.buffers())
         self.snapshot = [tensor.detach().clone() for tensor in self.tensors]
@@ -265,6 +267,8 @@ class FrozenTeacher:
         start = perf_counter()
         failed = True
         self.last_noise = None
+
+        # Inference returns [batch, time, logical_vocab]; caller owns the returned storage.
         try:
             self.model.eval()
             with torch.random.fork_rng(devices=[]):

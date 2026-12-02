@@ -72,6 +72,7 @@ def sample_token_noise(
         name: torch.Generator(device='cpu').manual_seed(value)
         for name, value in seeds.items()
     }
+    # Each [batch, time] position draws k token IDs and Gaussian coefficients independently.
     shape = (*tokens.shape, spec.k)
     ids = allowed[torch.randint(len(allowed), shape, generator=generators['ids'])]
     coefficients = torch.randn(shape,
@@ -101,6 +102,8 @@ def project_token_noise(model, tokens, draw):
     """
     start = perf_counter()
     base = model.embedding(tokens)
+    # Gather [eligible_positions, k, width], scale by [eligible_positions, k, 1],
+    # then sum k to write [eligible_positions, width] into the [batch, time, width] delta.
     delta = torch.zeros_like(base)
     delta[
         draw.eligible

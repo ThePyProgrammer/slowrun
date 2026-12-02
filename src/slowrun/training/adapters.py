@@ -45,6 +45,7 @@ class LoRALinear(nn.Module):
         return self.base.softcap
 
     def forward(self, x, *, padded=False):
+        # [..., in_features] -> [..., rank] -> [..., out_features]; no dense delta is formed.
         delta = F.linear(F.linear(x, self.A), self.B)
         if hasattr(self.base, "vocab_size"):
             # The readout must add its adapter before softcapping and slicing.
@@ -72,6 +73,7 @@ def lora_adapters(model, rank=8, *, seed=42, roles=("projection", "output_projec
                       nn.Linear) and isinstance(declarations,
                                                 dict) and declarations.get("weight") in roles:
             candidates.append((name, module))
+    # Discover replacements before mutation; finally restores modules and requires_grad flags.
     try:
         model._adapters_active = True
         for parameter, _ in flags:

@@ -49,11 +49,14 @@ def distillation_loss(
         raise ValueError(
             'Teacher/student logits must align with original targets and logical vocabulary'
         )
+
+    # [...target axes, padded_vocab] -> [valid_target_count, logical_vocab].
     student = student_logits[..., :vocab_size].float()[valid]
     teacher = teacher_logits[..., :vocab_size].detach().float()[valid]
     if not torch.isfinite(student).all() or not torch.isfinite(teacher).all():
         raise FloatingPointError('Nonfinite real-vocabulary teacher/student logits')
     ce = F.cross_entropy(student, targets[valid].long())
+    # Forward KL sums vocabulary probabilities per target, then averages valid targets.
     log_teacher = (teacher / temperature).log_softmax(-1)
     log_student = (student / temperature).log_softmax(-1)
     kl = (log_teacher.exp() * (log_teacher - log_student)).sum(-1).mean()
@@ -107,6 +110,8 @@ class DistillationObjective:
         )
         if draws['teacher'] is not None:
             teacher_kwargs['noise_draw'] = draws['teacher']
+
+        # Teacher and student may use independent input noise; original labels stay aligned.
         teacher_logits = self.teacher.logits(tokens, **teacher_kwargs)
         teacher_seconds = perf_counter() - start
         start = perf_counter()
