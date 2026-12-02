@@ -260,8 +260,10 @@ class FIMTests(unittest.TestCase):
                             target = col + offset
                             if target >= 8 or labels[0, target] < 0:
                                 continue
-                            if len(weights
-                                   ) > 1 and (ids[0, col] < 0 or ids[0, col] != ids[0, target]):
+                            if (
+                                len(weights) > 1
+                                and (ids[0, col] < 0 or ids[0, col] != ids[0, target])
+                            ):
                                 continue
                             value = value - weight * F.log_softmax(reference[0, col],
                                                                    dim=-1)[labels[0, target]]

@@ -270,8 +270,9 @@ class CorruptionTests(unittest.TestCase):
                                         6) if alignment == 'upstream_flat' else (row, col + offset)
                         if rr >= 2 or cc >= 6 or labels[rr, cc] < 0:
                             continue
-                        if alignment == 'document' and (
-                            docs[row, col] < 0 or docs[row, col] != docs[rr, cc]
+                        if (
+                            alignment == 'document'
+                            and (docs[row, col] < 0 or docs[row, col] != docs[rr, cc])
                         ):
                             continue
                         term = term - weight * F.log_softmax(reference[row, col],
