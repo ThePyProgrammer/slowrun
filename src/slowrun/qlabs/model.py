@@ -16,6 +16,7 @@ from slowrun.training.losses import shared_mtp_loss
 
 
 class Attention(nn.Module):
+
     def __init__(self, cfg, index):
         super().__init__()
 
@@ -30,15 +31,17 @@ class Attention(nn.Module):
         self.c_proj = nn.Linear(cfg.n_embd, cfg.n_embd, bias=False)
 
         # what does this do?
-        # 
-        self.ve_gate = nn.Linear(32, cfg.n_head, bias=False) if index % 2 == (cfg.n_layer - 1) % 2 else None
-        
+        #
+        self.ve_gate = nn.Linear(32, cfg.n_head,
+                                 bias=False) if index % 2 == (cfg.n_layer - 1) % 2 else None
+
         self.attn_gate = nn.Linear(12, cfg.n_head, bias=False)
 
         # dropout layer (only run after attention is computed)
         self.dropout = nn.Dropout(cfg.dropout)
 
-        long = cfg.window_pattern[index % len(cfg.window_pattern)] == "L" or index == cfg.n_layer - 1
+        long = cfg.window_pattern[index % len(cfg.window_pattern)
+                                  ] == "L" or index == cfg.n_layer - 1
         self.window = cfg.sequence_len if long else cfg.sequence_len // 2
         self.key_offset = long
 
@@ -46,45 +49,55 @@ class Attention(nn.Module):
         b, t, c = x.shape
 
         # project x into query, key, value and reshape to (batch, time, heads, dim)
-        q, k, v = [layer(x).view(b, t, self.heads, self.dim) for layer in (self.c_q, self.c_k, self.c_v)]
+        q, k, v = [
+            layer(x).view(b, t, self.heads, self.dim) for layer in (self.c_q, self.c_k, self.c_v)
+        ]
 
         if ve is not None:
             # add visual embeddings to the value vector
             gate = 2 * torch.sigmoid(self.ve_gate(x[..., :32]))
             v = v + gate.unsqueeze(-1) * ve.view(b, t, self.heads, self.dim)
-        
+
         cos, sin = cos.to(q.dtype), sin.to(q.dtype)
 
         # apply rotary positional embeddings to query and key
         q, k = norm(apply_rotary(q, cos, sin)), norm(apply_rotary(k, cos, sin))
 
         if self.key_offset and t > 1:
-            # shift the key vector to the right by one position, 
+            # shift the key vector to the right by one position,
             # and fill the first position with the last half of the key vector
-            stationary = torch.cat((
-                k[:, :1, :, self.dim // 2:], # (batch, 1, heads, dim/2)
-                k[:, :-1, :, self.dim // 2:] # (batch, time-1, heads, dim/2)
-            ), dim=1) # (batch, time, heads, dim/2)
+            stationary = torch.cat(
+                (
+                    k[:, :1, :, self.dim // 2:],  # (batch, 1, heads, dim/2)
+                    k[:, :-1, :, self.dim // 2:]  # (batch, time-1, heads, dim/2)
+                ),
+                dim=1
+            )  # (batch, time, heads, dim/2)
             # above line just gets rid of the the last timestamp element
             # and repeats the last half of the key vector at the first timestamp
             # TODO: figure out if this is expected behaviour or a bug
-            k = torch.cat((
-                k[..., :self.dim // 2], # (batch, time, heads, dim/2)
-                stationary # (batch, time, heads, dim/2)
-            ), dim=-1) # (batch, time, heads, dim)
-        
+            k = torch.cat(
+                (
+                    k[..., :self.dim // 2],  # (batch, time, heads, dim/2)
+                    stationary  # (batch, time, heads, dim/2)
+                ),
+                dim=-1
+            )  # (batch, time, heads, dim)
+
         window = (-1, -1) if self.window >= t else (self.window, 0)
         y = flash_attn_func(q, k, v, causal=True, window_size=window)
-        
+
         if alpha is not None:
             # apply a directional bias to the attention output based on the alpha parameter
             # normalizes the value vector
             unit_v = v / v.square().sum(-1, keepdim=True).sqrt().clamp_min(1e-4)
             # computes dot product of the attention output and normalized value vector
             # then scales it by tanh(alpha)
-            coefficient = (y * unit_v).sum(-1, keepdim=True) * alpha.tanh().to(y.dtype).view(1, 1, self.heads, 1)
+            coefficient = (y * unit_v).sum(-1, keepdim=True) * alpha.tanh().to(
+                y.dtype
+            ).view(1, 1, self.heads, 1)
             y = y - coefficient * unit_v
-        
+
         y = y * torch.sigmoid(self.attn_gate(x[..., :12])).unsqueeze(-1)
 
         # project output of attention to embedding dimention + apply dropout
@@ -92,6 +105,7 @@ class Attention(nn.Module):
 
 
 class MLP(nn.Module):
+
     def __init__(self, cfg):
         super().__init__()
         hidden = 256 * ((8 * cfg.n_embd // 3 + 255) // 256)
@@ -104,6 +118,7 @@ class MLP(nn.Module):
 
 
 class Block(nn.Module):
+
     def __init__(self, cfg, index):
         super().__init__()
         self.attn, self.mlp = Attention(cfg, index), MLP(cfg)
@@ -114,6 +129,7 @@ class Block(nn.Module):
 
 
 class LinearT(nn.Module):
+
     def __init__(self, width, vocab):
         super().__init__()
         self.weight = nn.Parameter(torch.empty(width, vocab))
@@ -123,6 +139,7 @@ class LinearT(nn.Module):
 
 
 class GPT(nn.Module):
+
     def __init__(self, cfg):
         super().__init__()
         self.config = cfg.validate()
@@ -133,10 +150,16 @@ class GPT(nn.Module):
         self.resid_lambdas = nn.Parameter(torch.ones(cfg.n_layer))
         self.x0_lambdas = nn.Parameter(torch.zeros(cfg.n_layer))
         self.skip_weights = nn.Parameter(torch.ones(cfg.n_layer // 2))
-        self.xsa_alphas = nn.Parameter(torch.zeros(cfg.n_layer, cfg.n_head), requires_grad=cfg.xsa_mode != "off")
-        self.ve_projs = nn.ModuleDict({str(i): nn.Linear(cfg.n_embd, cfg.n_embd, bias=False)
-                                    for i in range(cfg.n_layer) if i % 2 == (cfg.n_layer - 1) % 2})
-        
+        self.xsa_alphas = nn.Parameter(
+            torch.zeros(cfg.n_layer, cfg.n_head), requires_grad=cfg.xsa_mode != "off"
+        )
+        self.ve_projs = nn.ModuleDict(
+            {
+                str(i): nn.Linear(cfg.n_embd, cfg.n_embd, bias=False)
+                for i in range(cfg.n_layer) if i % 2 == (cfg.n_layer - 1) % 2
+            }
+        )
+
         dim = cfg.n_embd // cfg.n_head
         half = dim // 4
         inv = 1 / (10000 ** (torch.arange(0, half * 2, 2).float() / (half * 2)))
@@ -152,7 +175,9 @@ class GPT(nn.Module):
         nn.init.normal_(self.lm_head.weight, std=0.001)
         scale = math.sqrt(3 / self.config.n_embd)
         for block in self.blocks:
-            for layer in (block.attn.c_q, block.attn.c_k, block.attn.c_v, block.mlp.c_gate, block.mlp.c_fc):
+            for layer in (
+                block.attn.c_q, block.attn.c_k, block.attn.c_v, block.mlp.c_gate, block.mlp.c_fc
+            ):
                 nn.init.uniform_(layer.weight, -scale, scale)
             nn.init.zeros_(block.attn.c_proj.weight)
             nn.init.zeros_(block.mlp.c_proj.weight)
@@ -180,12 +205,16 @@ class GPT(nn.Module):
         return x
 
     def forward(self, idx, targets=None, *, iterations=1, mtp_weights=None, reduction="mean"):
-        if not 1 <= iterations <= self.config.num_iterations or idx.size(1) > self.config.sequence_len:
+        if not 1 <= iterations <= self.config.num_iterations or idx.size(
+            1
+        ) > self.config.sequence_len:
             raise ValueError("Invalid recurrence / sequence length")
         x = norm(self.wte(idx))
         anchor = x
         cos, sin = self.cos[:, :idx.size(1)], self.sin[:, :idx.size(1)]
-        grad_start = max(0, iterations - self.config.train_backprop_iterations) if self.training else 0
+        grad_start = max(
+            0, iterations - self.config.train_backprop_iterations
+        ) if self.training else 0
         for i in range(iterations):
             if self.training and i < grad_start:
                 with torch.no_grad():
@@ -201,5 +230,7 @@ class GPT(nn.Module):
         if self.training and mtp_weights is not None:
             return shared_mtp_loss(logits, targets, mtp_weights, reduction)
         logits = logits[..., :self.config.vocab_size]
-        loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1), reduction="none")
+        loss = F.cross_entropy(
+            logits.reshape(-1, logits.size(-1)), targets.reshape(-1), reduction="none"
+        )
         return loss if reduction == "none" else loss.mean()
