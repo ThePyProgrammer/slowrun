@@ -34,17 +34,28 @@ def tearDownModule():
 
 
 def model_spec(**kwargs):
-    return S.GPT(vocab_size=17, width=16, depth=2, context_length=8,
-                 block=S.Block(attention=S.Attention(heads=2)), **kwargs)
+    return S.GPT(
+        vocab_size=17,
+        width=16,
+        depth=2,
+        context_length=8,
+        block=S.Block(attention=S.Attention(heads=2)),
+        **kwargs
+    )
 
 
 def toy_soup():
-    return dict(horizon=2, blocks=[dict(start=1, stop=2, basis=[[1., 0.], [0., 1.]])],
-                members=[dict(name='first', coef=[[1., 0.]]), dict(name='second', coef=[[0., 1.]])],
-                weights=[0.25, 0.75])
+    return dict(
+        horizon=2,
+        blocks=[dict(start=1, stop=2, basis=[[1., 0.], [0., 1.]])],
+        members=[dict(name='first', coef=[[1., 0.]]),
+                 dict(name='second', coef=[[0., 1.]])],
+        weights=[0.25, 0.75]
+    )
 
 
 class PersistenceTests(unittest.TestCase):
+
     def test_model_checkpoint_reconstructs_spec_weights_and_ties(self):
         model = build_gpt(model_spec(tie_embeddings=True)).eval()
         x = torch.randint(17, (2, 8))
@@ -86,6 +97,7 @@ class PersistenceTests(unittest.TestCase):
 
 
 class AdapterTests(unittest.TestCase):
+
     def test_adapters_use_the_normal_forward_and_restore_modules_after_error(self):
         model = build_gpt(model_spec()).eval()
         x = torch.randint(17, (2, 8))
@@ -112,8 +124,10 @@ class AdapterTests(unittest.TestCase):
         documents = [torch.arange(12) % 17, torch.arange(7) % 17]
         before = parameter_snapshot(model)
         for mode in ('strided', 'ttt'):
-            result = evaluate_documents(model, documents, torch.ones(17, dtype=torch.long),
-                                        EvaluationSpec(mode=mode, stride=3, lora_rank=2))
+            result = evaluate_documents(
+                model, documents, torch.ones(17, dtype=torch.long),
+                EvaluationSpec(mode=mode, stride=3, lora_rank=2)
+            )
             self.assertEqual(result['evaluated_tokens'], 17)
             self.assertEqual(result['evaluation_mode'], mode)
             self.assertTrue(model.training)
@@ -125,12 +139,15 @@ class AdapterTests(unittest.TestCase):
         documents = [torch.arange(12) % 17, (torch.arange(9) + 5) % 17]
         policy = EvaluationSpec(mode='ttt', stride=3, lora_rank=2)
         first = evaluate_documents(model, documents, torch.ones(17, dtype=torch.long), policy)
-        second = evaluate_documents(model, reversed(documents), torch.ones(17, dtype=torch.long), policy)
+        second = evaluate_documents(
+            model, reversed(documents), torch.ones(17, dtype=torch.long), policy
+        )
         self.assertAlmostEqual(first['val_loss'], second['val_loss'], places=6)
         self.assertFalse(model.training)
 
 
 class MixtureTests(unittest.TestCase):
+
     def test_block_sketch_matches_direct_parameters_and_probability_mixture(self):
         torch.manual_seed(42)
         model = build_gpt(model_spec()).eval()
@@ -141,12 +158,16 @@ class MixtureTests(unittest.TestCase):
             if step == 2:
                 with torch.no_grad():
                     model.head.weight.normal_(std=0.1)
-            losses.append(F.cross_entropy(model(x).flatten(0, 1), y.flatten(), reduction='none').detach())
+            losses.append(
+                F.cross_entropy(model(x).flatten(0, 1), y.flatten(), reduction='none').detach()
+            )
             soup.update(step)
         live = parameter_snapshot(model)
         model.train()
         result = evaluate_soup(model, soup, [(x, y)], torch.ones(17, dtype=torch.long))
-        expected = -torch.logsumexp(torch.log(torch.tensor([0.25, 0.75]))[:, None] - torch.stack(losses), dim=0)
+        expected = -torch.logsumexp(
+            torch.log(torch.tensor([0.25, 0.75]))[:, None] - torch.stack(losses), dim=0
+        )
         self.assertAlmostEqual(result['val_loss'], expected.mean().item(), places=6)
         self.assertEqual(result['evaluation_mode'], 'probability_mixture')
         self.assertTrue(model.training)
@@ -166,14 +187,19 @@ class MixtureTests(unittest.TestCase):
 
     def test_validation_passes_metadata_and_restores_training_mode(self):
         model = build_gpt(model_spec())
-        batch = dict(tokens=torch.zeros(1, 8, dtype=torch.long), targets=torch.ones(1, 8, dtype=torch.long),
-                     document_ids=torch.zeros(1, 8, dtype=torch.long), loss_mask=torch.tensor([[1, 1, 0, 0, 0, 0, 0, 0]]))
+        batch = dict(
+            tokens=torch.zeros(1, 8, dtype=torch.long),
+            targets=torch.ones(1, 8, dtype=torch.long),
+            document_ids=torch.zeros(1, 8, dtype=torch.long),
+            loss_mask=torch.tensor([[1, 1, 0, 0, 0, 0, 0, 0]])
+        )
         result = evaluate_model(model, [batch], torch.ones(17, dtype=torch.long))
         self.assertEqual(result['evaluated_tokens'], 2)
         self.assertTrue(model.training)
 
 
 class IntegrationTests(unittest.TestCase):
+
     def test_legacy_infinite_loader_is_bounded_at_each_training_epoch(self):
         rows = torch.arange(45).view(9, 5) % 17
         cache = dict(chunks=[rows.flatten()], valid_counts=[9], batch_size=9, sequence_size=5)
@@ -190,8 +216,9 @@ class IntegrationTests(unittest.TestCase):
     def test_validation_accepts_reusable_list_batches(self):
         model = build_gpt(model_spec())
         batches = [(torch.zeros(1, 8, dtype=torch.long), torch.ones(1, 8, dtype=torch.long))]
-        result = Trainer(model, TrainingSpec(epochs=1)).fit(batches, validation=batches,
-                                                         byte_counts=torch.ones(17, dtype=torch.long))
+        result = Trainer(model, TrainingSpec(
+            epochs=1
+        )).fit(batches, validation=batches, byte_counts=torch.ones(17, dtype=torch.long))
         self.assertEqual(len(result.validation), 1)
 
 
