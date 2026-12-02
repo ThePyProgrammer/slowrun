@@ -48,6 +48,8 @@ class TrajectorySoup:
             or dist.get_rank() != rank
         ):
             raise ValueError("Sharded soup requires a matching initialized process group")
+
+        # Flatten logical parameter storage into contiguous rank-owned coordinate intervals.
         self.params, self.world_size = list(model.parameters()), world_size
         self.total = sum(p.numel() for p in self.params)
         self.chunk = math.ceil(self.total / world_size)
@@ -61,6 +63,8 @@ class TrajectorySoup:
                     (parameter, low - offset, high - offset, low - self.start, high - self.start)
                 )
             offset += parameter.numel()
+
+        # Each basis/member is a vector of this rank's owned coordinates, not a model copy.
         self.live = torch.zeros(self.end - self.start, dtype=torch.float32, device=device)
         self.sketch = [torch.zeros_like(self.live) for _ in range(self.basis_size)]
         self.members = [torch.zeros_like(self.live) for _ in self.names]
@@ -80,6 +84,8 @@ class TrajectorySoup:
         for basis, weight in zip(self.sketch, block["basis"][self.position]):
             basis.add_(self.live, alpha=weight)
         self.position += 1
+
+        # Fold the completed block's basis into members, then reuse zeroed sketch storage.
         if step == block["stop"]:
             for member, coefficients in zip(self.members, self.coefficients):
                 for basis, weight in zip(self.sketch, coefficients[self.block]):
@@ -100,6 +106,8 @@ class TrajectorySoup:
             full = torch.cat(parts)[:self.total]
         else:
             full = padded[:self.total]
+
+        # Remove rank padding before restoring every parameter's physical shape.
         offset = 0
         for parameter in self.params:
             parameter.copy_(full[offset:offset + parameter.numel()].view_as(parameter))

@@ -103,6 +103,8 @@ def sharpness_gradients(model, batches, spec, *, passes=None, observer=None, sta
     total = sum(counts)
     if total < 1:
         raise ValueError('Sharpness requires valid original targets')
+
+    # Shadow tensors retain physical parameter shapes; live weights/buffers remain untouched.
     clean = {name: p.detach().clone().requires_grad_(p.requires_grad) for name, p in params.items()}
     accumulated = {name: None for name in trainable}
     residuals = []
@@ -161,6 +163,9 @@ def sharpness_gradients(model, batches, spec, *, passes=None, observer=None, sta
                     clean_rng_sha256=tensor_hash(rngs[-1])
                 )
             )
+
+        # Each residual is d(weighted CE)/d(logits): [batch, time, logical_vocab].
+        # The direction norm reduces every trainable parameter coordinate to one scalar.
         state['clean_seconds'] = perf_counter() - clean_start
         state['phase'] = 'direction'
         norm = torch.stack(
@@ -189,6 +194,9 @@ def sharpness_gradients(model, batches, spec, *, passes=None, observer=None, sta
         state['shadow_parameter_bytes'] = 2 * sum(
             p.numel() * p.element_size() for p in params.values()
         )
+
+        # Replay each clean RNG stream at perturbed shadow weights. Functional SAM uses
+        # the fixed clean residual as a vector-Jacobian product; SAM differentiates probe CE.
         outer = {name: None for name in trainable}
         probe_ce = 0.0
         probe_start = perf_counter()
@@ -219,6 +227,8 @@ def sharpness_gradients(model, batches, spec, *, passes=None, observer=None, sta
                         outer[name] = g.detach().clone(
                         ) if outer[name] is None else outer[name] + g.detach()
         state['probe_seconds'] = perf_counter() - probe_start
+
+        # Publish detached gradients only after every probe succeeded and passed finite checks.
         _finite(outer.values(), 'accumulated outer gradients')
         for name in trainable:
             params[name].grad = outer[name]
