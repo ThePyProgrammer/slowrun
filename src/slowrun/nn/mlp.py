@@ -18,6 +18,7 @@ class SquaredReLU(nn.Module):
         self.c_proj = RoleLinear(hidden, width, role="output_projection", bias=bias)
 
     def forward(self, x):
+        # Each token independently maps [..., width] -> [..., hidden] -> [..., width].
         return self.c_proj(F.relu(self.c_fc(x)).square())
 
 
@@ -31,6 +32,7 @@ class SwiGLU(nn.Module):
         self.c_proj = RoleLinear(hidden, width, role="output_projection", bias=bias)
 
     def forward(self, x):
+        # Both projections are [..., hidden]; the gate multiplies features elementwise.
         return self.c_proj(F.silu(self.c_gate(x)) * self.c_fc(x))
 
 

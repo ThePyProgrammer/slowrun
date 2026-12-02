@@ -16,6 +16,7 @@ class RMSNorm(nn.Module):
         self.parameter_roles = {"weight": "norm"}
 
     def forward(self, x):
+        # Normalize only the last width axis; optional [width] weights broadcast over tokens.
         return F.rms_norm(x, (self.width, ), self.weight, self.eps)
 
 
