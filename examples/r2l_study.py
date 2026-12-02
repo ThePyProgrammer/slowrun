@@ -45,6 +45,7 @@ def freeze_matrix(output, repository):
     model = replace(S.from_dict(base['model']), vocab_size=259)
     training = training_from_dict(base['training'])
     data = DataSpec(**base['data'])
+
     protocols = {}
     for kind in ('ce', 'mtp'):
         for policy in ('off', 'r2l50'):
@@ -75,12 +76,14 @@ def freeze_matrix(output, repository):
             )
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
+
     entries = []
     for name, protocol in protocols.items():
         protocol.freeze(output / name / 'protocol.json')
         entries.append(
             dict(name=name, protocol_file=f'{name}/protocol.json', protocol_sha256=protocol.sha256)
         )
+
     manifest = dict(
         schema_version=1,
         purpose='R2L implementation readiness; not a matched-packing efficacy comparison',

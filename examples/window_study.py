@@ -37,6 +37,7 @@ def freeze_matrix(output, repository):
     )
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
+
     protocols = {}
     for name, schedule in schedules.items():
         protocols[name] = StudyProtocol.create(
@@ -57,6 +58,7 @@ def freeze_matrix(output, repository):
         )
     for name, protocol in protocols.items():
         protocol.freeze(output / name / 'protocol.json')
+
     manifest = dict(
         schema_version=1,
         cells={

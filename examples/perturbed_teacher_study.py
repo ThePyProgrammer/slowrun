@@ -143,6 +143,7 @@ def freeze_workflow(output, repository):
                 'rng_policy'
             ] += '; token noise v1 isolated CPU SHA256(seed,rank,step,microbatch,side,substream); zero/disabled/late bypass; independent teacher/student streams'
         templates[name] = raw
+
     plan = dict(
         schema_version=1,
         code=code_identity(repository),
@@ -178,12 +179,14 @@ def execute(output, repository, plan, teacher, datasets, counts):
     output = Path(output)
     budget = WallBudget(plan['total_workflow_seconds'])
     results = {}
+
     summary = dict(
         schema_version=1,
         status='running',
         validated_revision=plan['code']['commit'],
         plan_sha256=content_hash(plan)
     )
+
     try:
         saved = json.loads((output / 'plan.json').read_text())
         if saved != dict(plan=plan, plan_sha256=content_hash(plan)

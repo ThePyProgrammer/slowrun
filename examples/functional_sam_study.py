@@ -34,6 +34,7 @@ def freeze_workflow(output, repository):
     raw['validation'][
         'decision_rule'
     ] = 'Complete finite horizon and decrease clean training CE; exact baseline/zero parity; unchanged strategy tensors before outer step; verify counted 144-forward/reverse work proxy; publish all fixed reports without gain selection.'
+
     protocols = {}
     for name in CELLS:
         cell = copy.deepcopy(raw)
@@ -51,6 +52,7 @@ def freeze_workflow(output, repository):
             cell['training']['epochs'] = 12
         protocols[name] = StudyProtocol.from_dict(cell)
         protocols[name].freeze(output / name / 'protocol.json')
+
     plan = dict(
         schema_version=1,
         code=code_identity(repository),
@@ -138,12 +140,14 @@ def execute(output, repository, plan, protocols, datasets, counts):
     output = Path(output)
     budget = WallBudget(plan['total_workflow_seconds'])
     results = {}
+
     summary = dict(
         schema_version=1,
         status='running',
         validated_revision=plan['code']['commit'],
         plan_sha256=content_hash(plan)
     )
+
     try:
         if json.loads(
             (output / 'plan.json').read_text()
