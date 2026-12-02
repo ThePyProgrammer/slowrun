@@ -215,6 +215,8 @@ def _observations(observations):
 
 
 def _regress(x, y):
+    # x: [observations, features]; y: [observations] or [observations, outputs].
+    # Least squares contracts features with coefficients, leaving observation residuals.
     x = torch.tensor(x, dtype=torch.float64)
     y = torch.tensor(y, dtype=torch.float64)
     if x.size(0) <= x.size(1) or int(torch.linalg.matrix_rank(x)) != x.size(1):
@@ -361,6 +363,7 @@ def predict_hyperparameters(fit, parameters, epochs):
 
 
 def fit_runtime(observations):
+    # Fit [intercept, normalized work] using only nonnegative coefficient candidates.
     _observations(observations)
     work = [o.cell.work_flops for o in observations]
     scale = min(work)
@@ -524,6 +527,8 @@ def suggest_allocation(
         raise ValueError('Fit recipe contracts differ')
     if transfer.to_dict()['split_sha256'] != loss.to_dict()['split_sha256']:
         raise ValueError('Fit calibration splits differ')
+
+    # Enumerate every declared option before choosing by predicted CE/cost; no run is launched.
     ledger = []
     for cell, members in product(cells, member_counts):
         cell.validate()

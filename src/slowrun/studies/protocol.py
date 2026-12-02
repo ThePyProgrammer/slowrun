@@ -189,6 +189,8 @@ class StudyProtocol:
             if byte_counts.ndim != 1 or byte_counts.numel() != model.vocab_size or byte_counts[
                 mir.mask_token_id] != 0:
                 raise ValueError("MIR mask token must have zero tokenizer byte count")
+
+        # Bind resolved policy choices to actual input/code identities before canonicalization.
         splits = {name: dataset.identity() for name, dataset in datasets.items()}
         payload = dict(
             schema_version=1,
@@ -394,6 +396,8 @@ class StudyProtocol:
         if p["data"]["train_tokens"] != p["splits"]["train"]["unique_tokens"] or p["data"][
             "val_tokens"] != p["splits"]["report"]["unique_tokens"]:
             raise ValueError("Data token budgets must match the declared split positions")
+
+        # Candidate selection is declared separately from disjoint final report scoring.
         candidates = p["candidates"]
         if not candidates or len(set(candidates)) != len(candidates) or set(candidates) - {
             "live", "ema", "recency_average", "probability_mixture"

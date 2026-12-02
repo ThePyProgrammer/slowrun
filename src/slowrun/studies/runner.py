@@ -63,6 +63,8 @@ def _auxiliary_targets(batch, objective):
     if batch.get("loss_mask") is not None:
         valid = valid & batch["loss_mask"].bool()
     count = 0
+    # Mirror the objective's actual alignment: flattened B*T anchors may cross rows;
+    # document mode shifts time within each row and excludes mismatched document IDs.
     for offset, weight in enumerate(objective.weights[1:], 1):
         if not weight:
             continue
@@ -177,6 +179,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
     if training.objective.mir is not None and byte_counts[training.objective.mir.mask_token_id
                                                           ] != 0:
         raise ValueError("MIR mask token must have zero tokenizer byte count")
+
+    # Enter recording only after frozen code/hardware/input identities pass preflight.
     preflight_seconds = perf_counter() - wall_start
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
@@ -329,6 +333,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
             claimed_status=report["status"]
         )
         budget.check()
+
+        # Final candidates are scored only after the entire planned update horizon completes.
         if report["status"] == "complete":
             stage = "candidate_selection_and_scoring"
             start = perf_counter()
@@ -576,6 +582,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
         report[
             "accounting_scope"
         ] = "Completed objective/update records; a failed in-flight attempt may have consumed additional uncounted work. Timings are empirical."
+
+        # Preserve partial/failure work honestly, then hash the published artifacts separately.
         start = perf_counter()
         _write_json(directory / "history.json", rows)
         if curve_interval:

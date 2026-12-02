@@ -68,6 +68,8 @@ class Recipe:
             post_attention=tuple(operations),
             dropout=defaults.get("--dropout", 0.1),
         )
+
+        # Assemble the execution graph independently of attention/MLP component choices.
         topology = S.UNet() if stage >= 3 else S.Sequential()
         if stage in (12, 14, 15):
             topology = S.Recurrent(topology, passes=defaults.get("--num-iterations", 2))

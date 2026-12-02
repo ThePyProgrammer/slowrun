@@ -197,6 +197,8 @@ def build_batches(
         or data_spec.transform_specs
     ):
         raise ValueError('Source indices require untransformed document-aware training batches')
+
+    # Enabled training transforms have their own loaders; zero/off and evaluation bypass them.
     if training and data_spec.fim is not None and data_spec.fim.probability > 0:
         from .data.fim import FIMBatches
         return FIMBatches(data, model_spec, data_spec, rank=rank, world_size=world_size)
