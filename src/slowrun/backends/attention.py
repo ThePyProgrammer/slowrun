@@ -24,8 +24,11 @@ class SDPA:
         mask = mask[None] & (document_ids[:, :, None] == document_ids[:, None, :])
         mask = mask & (document_ids[:, :, None] >= 0) & (document_ids[:, None, :] >= 0)
         result = F.scaled_dot_product_attention(
-            q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
-            attn_mask=mask[:, None], enable_gqa=q.size(2) != k.size(2),
+            q.transpose(1, 2),
+            k.transpose(1, 2),
+            v.transpose(1, 2),
+            attn_mask=mask[:, None],
+            enable_gqa=q.size(2) != k.size(2),
         )
         return result.transpose(1, 2)
 
@@ -69,9 +72,12 @@ class FlashAttention3:
         maximum = int((cu[1:] - cu[:-1]).max())
         result = kernel.flash_attn_varlen_func(
             *(tensor.flatten(0, 1) for tensor in (q, k, v)),
-            cu_seqlens_q=cu, cu_seqlens_k=cu,
-            max_seqlen_q=maximum, max_seqlen_k=maximum,
-            causal=True, window_size=window_size,
+            cu_seqlens_q=cu,
+            cu_seqlens_k=cu,
+            max_seqlen_q=maximum,
+            max_seqlen_k=maximum,
+            causal=True,
+            window_size=window_size,
         )
         return result.reshape(q.shape)
 
