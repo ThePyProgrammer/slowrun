@@ -56,6 +56,7 @@ def fim_permutation(tokens, spec, *, a, b, mode="psm"):
         or not 0 <= a <= b <= hi - lo
     ):
         raise ValueError("Invalid FIM mode/cuts or internal protected delimiter")
+    # All pieces are 1D token spans; cuts apply only to the body inside protected edges.
     prefix, middle, suffix = tokens[lo:lo + a], tokens[lo + a:lo + b], tokens[lo + b:hi]
     first, second = (prefix, suffix) if mode == "psm" else (suffix, prefix)
     pieces = (
@@ -229,6 +230,9 @@ class FIMBatches:
                 modes.append(choice.mode)
         record["choice_sha256"] = digest.hexdigest()
         self.epoch_records.append(record)
+
+        # Stack [retained_rows, sequence_len + 1]; score only natural targets with
+        # matching nonnegative document IDs, excluding inserted controls and padding.
         rows, docs, roles = map(torch.stack, (rows, docs, roles))
         targets = rows[:, 1:].clone()
         valid = (roles[:, 1:] == 1) & (docs[:, :-1] == docs[:, 1:]) & (docs[:, 1:] >= 0)

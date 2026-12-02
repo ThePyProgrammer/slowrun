@@ -20,6 +20,8 @@ def reverse_document(tokens, protected_ids=()):
         return tokens.flip(0)
     protected = torch.tensor(tuple(protected_ids), dtype=tokens.dtype, device=tokens.device)
     stops = torch.nonzero(torch.isin(tokens, protected), as_tuple=False).flatten().tolist()
+
+    # Reverse each 1D span independently; protected delimiter indices stay fixed.
     start = 0
     for stop in (*stops, tokens.numel()):
         output[start:stop] = tokens[start:stop].flip(0)
@@ -151,10 +153,14 @@ class R2LBatches:
 
         stream, ids, roles = payload(stream, self.spec.padding_id), payload(ids,
                                                                             -1), payload(roles, 0)
+        # Add one direction token per [retained_rows, sequence_len] payload row.
+        # The resulting [rows, sequence_len + 1] matrices shift into inputs/targets.
         headers = torch.tensor(direction, dtype=torch.int64)[ids[:, 0]]
         rows = torch.cat((headers[:, None], stream), dim=1)
         documents = torch.cat((ids[:, :1], ids), dim=1)
         row_roles = torch.cat((torch.full_like(roles[:, :1], 3), roles), dim=1)
+
+        # Controls and padding are inputs only; targets must stay within the same document.
         targets = rows[:, 1:].clone()
         valid = (
             (row_roles[:, 1:] == 1) & (documents[:, :-1] == documents[:, 1:])

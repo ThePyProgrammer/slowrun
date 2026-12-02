@@ -60,6 +60,9 @@ class DocumentBatches:
                 )
                 self.order = [self.order[i] for i in permutation.tolist()]
             self.next_epoch += 1
+
+        # Pack tokens, document IDs and optional original source offsets in identical row order.
+        # Every packed matrix has [rows, sequence_len + 1] before next-token shifting.
         tokens = torch.cat([self.docs[i] for i in self.order])
         ids = torch.cat([torch.full_like(self.docs[i], i) for i in self.order])
         source = torch.cat(
@@ -74,6 +77,8 @@ class DocumentBatches:
             torch.randperm(rows, generator=torch.Generator().manual_seed(epoch + 1000))
             if self.shuffle else torch.arange(rows)
         )
+
+        # Adjacent input/target document IDs must match; ignore cross-document predictions.
         for index in range(self.num_batches):
             start = (index * self.world_size + self.rank) * self.batch_size
             selected = order[start:start + self.batch_size]

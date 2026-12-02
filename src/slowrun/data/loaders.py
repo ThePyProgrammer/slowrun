@@ -61,6 +61,8 @@ class PackedData:
                 )
                 self.order = [self.order[i] for i in permutation.tolist()]
             self.next_epoch += 1
+
+        # Pack [sequence_count, T + 1] rows after document ordering; discard the short tail.
         tokens = torch.cat([self.docs[i] for i in self.order]) if self.shuffle else self.tokens
         count = tokens.numel() // (self.cfg.sequence_len + 1)
         seqs = tokens[:count * (self.cfg.sequence_len + 1)].view(count, self.cfg.sequence_len + 1)
@@ -71,6 +73,8 @@ class PackedData:
                 np.random.RandomState(int(self.data.get("seq_shuffle_seed",
                                                         42))).permutation(count)
             )
+
+        # Slice the common row permutation into disjoint [batch, T + 1] rank batches.
         global_batch_size = self.cfg.device_batch_size * self.world_size
         for batch_index in range(self.num_batches):
             start = batch_index * global_batch_size + self.rank * self.cfg.device_batch_size
@@ -99,7 +103,7 @@ class ChunkedDataLoader:
             all_seqs.append(rows)
         all_seqs = torch.cat(all_seqs, dim=0).long()  # (N, T+1)
 
-        # DDP sharding: each rank gets every world_size-th batch
+        # Rank sharding: each rank gets every world_size-th batch (no DDP wrapper required).
         seqs_per_step = B * world_size
         num_steps = len(all_seqs) // seqs_per_step
         if num_steps == 0:
