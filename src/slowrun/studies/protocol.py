@@ -116,6 +116,10 @@ class StudyProtocol:
             count=datasets['train'].batches(model,data,training=True).num_batches
             total=math.ceil(count/training.accumulation_steps)*training.epochs
             validate_window_runtime(training.attention_windows,model,runtime,total_steps=total)
+        if training.objective.distillation is not None and training.objective.distillation.perturbation is not None:
+            count=datasets['train'].batches(model,data,training=True).num_batches
+            total=math.ceil(count/training.accumulation_steps)*training.epochs
+            training.objective.distillation.perturbation.validate(vocab_size=model.vocab_size,total_steps=total)
         for transform in data.transform_specs:
             if (byte_counts.ndim != 1 or byte_counts.numel() != model.vocab_size
                     or torch.any(byte_counts[list(transform.reserved_ids)] != 0)):
@@ -150,6 +154,8 @@ class StudyProtocol:
             payload["rng_policy"] += "; MIR v1 isolated CPU per-row rate/mask streams keyed by seed/rank/epoch/step/microbatch; lambda0 skips noise"
         if training.objective.distillation is not None:
             payload['rng_policy']+='; distillation v1 alpha0 skips teacher loading/inference; private eval/no-grad teacher load/inference preserves CPU RNG'
+            if training.objective.distillation.perturbation is not None:
+                payload['rng_policy']+='; token noise v1 isolated CPU SHA256(seed,rank,step,microbatch,side,substream); zero/disabled/late bypass; independent teacher/student streams'
         return cls.from_dict(payload)
 
     @classmethod
@@ -185,6 +191,7 @@ class StudyProtocol:
         if training.objective.distillation is not None:
             if data.transform_specs: raise ValueError('Distillation does not support data transforms')
             config=training.objective.distillation
+            if config.perturbation is not None: config.perturbation.validate(vocab_size=model.vocab_size)
             if config.alpha>0:
                 if (config.tokenizer_sha256!=p['splits']['train']['tokenizer_sha256']
                         or config.training_cache_sha256!=p['splits']['train']['cache_sha256']):

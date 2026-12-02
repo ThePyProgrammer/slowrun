@@ -92,7 +92,7 @@ def build_objective(spec=None, *, step=0, total_steps=1, teacher=None):
         alpha=spec.distillation.effective_alpha(step,total_steps)
         if alpha==0: return CrossEntropy()
         from .distillation import DistillationObjective
-        return DistillationObjective(spec.distillation,teacher,alpha)
+        return DistillationObjective(spec.distillation,teacher,alpha,step=step,total_steps=total_steps)
     if spec.mir is not None:
         if not isinstance(spec.mir, MIRSpec):
             raise ValueError("mir must be an MIRSpec or None")

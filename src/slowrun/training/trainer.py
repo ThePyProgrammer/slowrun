@@ -97,6 +97,8 @@ class Trainer:
         self.model.to(self.device)
         self.teacher=None
         distillation=self.training.objective.distillation
+        if distillation is not None and distillation.perturbation is not None:
+            distillation.perturbation.validate(vocab_size=model.spec.vocab_size)
         if distillation is not None and distillation.alpha>0:
             self.teacher=teacher or FrozenTeacher(distillation.teacher,model.spec,
                 tokenizer_sha256=distillation.tokenizer_sha256,training_cache_sha256=distillation.training_cache_sha256)
@@ -142,6 +144,9 @@ class Trainer:
         return row
 
     def _step(self, batches, *, step=0, total_steps=1, steps_per_epoch=1, epoch=None):
+        distillation=self.training.objective.distillation
+        if distillation is not None and distillation.perturbation is not None:
+            distillation.perturbation.validate(total_steps=total_steps)
         batches = [normalise_batch(batch) for batch in batches]
         batches = [{key: tensor.to(self.device) for key, tensor in batch.items() if tensor is not None} for batch in batches]
         corruption_record = {}
@@ -190,10 +195,12 @@ class Trainer:
                         loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes,
                                          identity=identity, branch_observer=self.batch_observer, **kwargs)
                         mir_calls.append(dict(stream=stream, valid_targets=count, identity=identity, **objective.last_metrics))
+                    elif isinstance(objective,DistillationObjective):
+                        loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes,
+                            noise_identity=dict(rank=self.corruption_rank,stream=stream), **kwargs)
+                        distillation_calls.append(dict(stream=stream,**objective.last_metrics))
                     else:
                         loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes, **kwargs)
-                        if isinstance(objective,DistillationObjective):
-                            distillation_calls.append(dict(stream=stream,**objective.last_metrics))
                 fraction = count / total_tokens
                 self.scaler.scale(loss * fraction).backward()
                 loss_sum += float(loss.detach()) * fraction
@@ -252,6 +259,12 @@ class Trainer:
                 weighted_kl=weighted('weighted_kl') if distillation_calls else 0.0,total_loss=loss_sum,
                 **{key:sum(call[key] for call in distillation_calls) for key in ('teacher_forward_calls','teacher_input_tokens',
                     'teacher_recurrent_token_visits','teacher_inference_seconds','student_forward_loss_seconds')},calls=distillation_calls)
+            if spec.perturbation is not None:
+                corruption_record['distillation']['perturbation']=dict(
+                    stage='early' if step < spec.perturbation.until_update else 'clean',
+                    hard_target_ce_input='perturbed' if any(call.get('perturbation',{}).get('student') is not None for call in distillation_calls) else 'clean',
+                    **{key:sum(call.get('perturbation',{}).get(key,0) for call in distillation_calls)
+                        for key in ('preparation_seconds','extra_embedding_lookups')})
         return dict(step=step + 1, loss=loss_sum, tokens=total_tokens, passes=passes,
                     lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated,
                     **corruption_record)
@@ -271,6 +284,9 @@ class Trainer:
         if steps_per_epoch < 1 or (max_steps is not None and max_steps < 1):
             raise ValueError("Step counts must be positive")
         total = steps_per_epoch * self.training.epochs
+        distillation=self.training.objective.distillation
+        if distillation is not None and distillation.perturbation is not None:
+            distillation.perturbation.validate(total_steps=total)
         validate_window_runtime(self.training.attention_windows,self.model.spec,self.runtime,total_steps=total)
         target = min(total, max_steps) if max_steps is not None else total
         if self.soup is not None and (target != self.soup.horizon or total != target):

@@ -54,6 +54,8 @@ look-back bounds at planned update stages while keeping batch sizes and final
 evaluation fixed.
 Optional [same-corpus distillation](docs/distillation.md) combines original labels
 with a verified frozen teacher's probabilities and records the teacher's costs.
+Optional [early perturbed-teacher distillation](docs/perturbed_teacher.md) adds
+independent token-space noise with teacher-only, student-only and clean controls.
 
 ```python
 import torch
