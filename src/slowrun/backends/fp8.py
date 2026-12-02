@@ -59,6 +59,9 @@ class FP8SharedHeadMTP(SharedHeadMTP):
             raise ValueError("The source FP8 objective requires a 50304-entry softcapped readout")
         if (targets < 0).any():
             raise ValueError("The source FP8 objective does not support ignored labels")
+
+        # [B, T, width] -> [B*T, width]; the mirror contracts [width, 50304] weights.
+        # Its shared-head offsets follow flattened anchor order, including row boundaries.
         hidden = model.forward_features(tokens, **kwargs)
         try:
             kernel = _load_kernel(tokens.device.index)
