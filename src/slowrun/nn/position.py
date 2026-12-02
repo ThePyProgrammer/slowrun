@@ -7,6 +7,7 @@ from .rotary import apply_rotary
 
 
 class RotaryEmbedding(nn.Module):
+
     def __init__(self, head_dim, context_length, spec):
         super().__init__()
         rotated = int(head_dim * spec.rotary_fraction)
@@ -23,5 +24,7 @@ class RotaryEmbedding(nn.Module):
             cos, sin = cos[None, :, None], sin[None, :, None]
         else:
             cos, sin = cos[:, :, None], sin[:, :, None]
-        return (apply_rotary(q, cos.to(q.dtype), sin.to(q.dtype)),
-                apply_rotary(k, cos.to(k.dtype), sin.to(k.dtype)))
+        return (
+            apply_rotary(q, cos.to(q.dtype),
+                         sin.to(q.dtype)), apply_rotary(k, cos.to(k.dtype), sin.to(k.dtype))
+        )

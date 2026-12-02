@@ -13,5 +13,7 @@ from .mlp import SquaredReLU, SwiGLU
 from .position import RotaryEmbedding
 from .head_mixing import HeadMixing
 
-__all__ = ["apply_rotary", "flash_attn_func", "rms_norm", "RMSNorm",
-           "RotaryEmbedding", "SquaredReLU", "SwiGLU", "HeadMixing"]
+__all__ = [
+    "apply_rotary", "flash_attn_func", "rms_norm", "RMSNorm", "RotaryEmbedding", "SquaredReLU",
+    "SwiGLU", "HeadMixing"
+]

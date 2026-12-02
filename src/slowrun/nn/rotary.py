@@ -1,5 +1,6 @@
 import torch
 
+
 def apply_rotary(x: torch.Tensor, cos, sin):
     # breaks x into halves along the last dimension
     left, right = x.chunk(2, dim=-1)

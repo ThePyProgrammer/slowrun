@@ -11,6 +11,7 @@ from slowrun.models.parameters import RoleLinear
 
 
 class ValueResidual(nn.Module):
+
     def __init__(self, width, kv_heads, head_dim, spec):
         super().__init__()
         self.channels, self.kv_heads, self.head_dim = spec.channels, kv_heads, head_dim
@@ -20,7 +21,8 @@ class ValueResidual(nn.Module):
 
     def forward(self, v, x, anchor):
         gate = 2 * torch.sigmoid(self.gate(x[..., :self.channels]))
-        return v + gate[..., None] * self.projection(anchor).view(*x.shape[:2], self.kv_heads, self.head_dim)
+        return v + gate[
+            ..., None] * self.projection(anchor).view(*x.shape[:2], self.kv_heads, self.head_dim)
 
 
 def shift_keys(k, start, document_ids=None):
@@ -34,9 +36,10 @@ def shift_keys(k, start, document_ids=None):
 
 
 class LearnableXSA(nn.Module):
+
     def __init__(self, heads, spec):
         super().__init__()
-        self.alpha = nn.Parameter(torch.full((heads,), float(spec.initial)))
+        self.alpha = nn.Parameter(torch.full((heads, ), float(spec.initial)))
         self.parameter_roles = {"alpha": "xsa"}
         self.eps, self.stable = spec.eps, spec.stable
 
@@ -44,14 +47,18 @@ class LearnableXSA(nn.Module):
         if y.size(2) != v.size(2):
             v = v.repeat_interleave(y.size(2) // v.size(2), dim=2)
         squared_norm = v.square().sum(-1, keepdim=True)
-        denominator = (squared_norm.clamp_min(self.eps ** 2).sqrt() if self.stable
-                       else squared_norm.sqrt().clamp_min(self.eps))
+        denominator = (
+            squared_norm.clamp_min(self.eps ** 2).sqrt()
+            if self.stable else squared_norm.sqrt().clamp_min(self.eps)
+        )
         unit = v / denominator
-        coefficient = (y * unit).sum(-1, keepdim=True) * self.alpha.tanh().to(y.dtype)[None, None, :, None]
+        coefficient = (y * unit).sum(-1, keepdim=True) * self.alpha.tanh().to(y.dtype
+                                                                              )[None, None, :, None]
         return y - coefficient * unit
 
 
 class HeadGate(nn.Module):
+
     def __init__(self, heads, spec):
         super().__init__()
         self.channels = spec.channels
