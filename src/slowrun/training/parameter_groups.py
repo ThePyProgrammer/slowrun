@@ -17,6 +17,7 @@ def build_parameter_groups(model, spec=None):
         raise ValueError(
             "Learning rates/weight decay must be nonnegative and LR multiplier positive"
         )
+
     buckets = defaultdict(list)
     for info in model.parameter_info():
         p, role = info.parameter, info.role
@@ -52,6 +53,8 @@ def build_parameter_groups(model, spec=None):
         buckets[
             (kind, rate, wd, betas, tuple(p.shape) if kind == "muon" else
              (), role == "head_mix")].append(p)
+    # Group Muon matrices by physical shape; parameter objects/role ownership
+    # remain unchanged for both portable and distributed optimizer consumers.
     groups = [
         dict(
             kind=kind,

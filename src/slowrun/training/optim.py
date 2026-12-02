@@ -19,33 +19,47 @@ POLAR_COEFFS = (
 def muon_direction(
     grads, momentum_buffer, variance_buffer, momentum, row_equilibrate=False, mask=None
 ):
+    # grads/momentum/mask use [rows, columns], one physical parameter matrix.
+    # The coordinate mask is applied before momentum and again after polar.
     if mask is not None:
         grads = grads.masked_fill(~mask, 0)
         momentum_buffer.masked_fill_(~mask, 0)
+
     momentum_buffer.lerp_(grads, 1 - momentum)
     g = grads.lerp(momentum_buffer, momentum)
     if row_equilibrate:
+        # [rows, 1] row norms broadcast over columns; dtype follows the gradient.
         g = g / g.float().norm(dim=-1, keepdim=True).clamp_min(1e-7).to(g.dtype)
+
     native_bf16 = g.device.type == "cuda" and torch.cuda.is_bf16_supported()
     x = g.to(torch.bfloat16 if native_bf16 else torch.float32)
     x = x / (x.norm(dim=(-2, -1), keepdim=True) * 1.02 + 1e-6)
     for a, b, c in POLAR_COEFFS:
         if x.size(-2) > x.size(-1):
+            # Tall: [columns, rows] @ [rows, columns] -> [columns, columns].
             gram = x.mT @ x
             x = a * x + x @ (b * gram + c * (gram @ gram))
         else:
+            # Wide/square: use [rows, rows] and multiply from the left instead.
             gram = x @ x.mT
             x = a * x + (b * gram + c * (gram @ gram)) @ x
+
+    # Variance uses the FP32 masked direction, including disabled zeros.
     g = x.float()
     if mask is not None:
         g.masked_fill_(~mask, 0)
     dim = -1 if g.size(-2) >= g.size(-1) else -2
+    # Tall/square -> [rows, 1]; wide -> [1, columns]. keepdim retains the
+    # broadcast axis, so variance is an aggregate rather than a coordinate mask.
     v = g.square().mean(dim=dim, keepdim=True)
     count = g.size(dim)
     old_norm = (v.sum((-2, -1), keepdim=True) * count).sqrt()
     variance_buffer.lerp_(v, 0.05)
     scale = variance_buffer.clamp_min(1e-10).rsqrt()
     new_norm = (v * count * scale.square()).sum((-2, -1), keepdim=True).sqrt()
+
+    # Broadcast the reduced scale back over the matrix, then preserve its
+    # pre-scaling Frobenius norm. Both norms have shape [1, 1].
     return g * scale * old_norm / new_norm.clamp_min(1e-10)
 
 
@@ -66,11 +80,16 @@ class MuonAdamW(torch.optim.Optimizer):
         if self.parameter_masks:
             from slowrun.models.sparsity import mask_hash
             owned = [id(p) for group in self.param_groups for p in group['params']]
-            if len(owned) != len(set(owned)
-                                 ) or any(id(p) not in owned for p in self.parameter_masks):
+            if (
+                len(owned) != len(set(owned))
+                or any(id(p) not in owned for p in self.parameter_masks)
+            ):
                 raise ValueError('Masked optimizer parameters must have one original owner')
             for p, mask in self.parameter_masks.items():
-                if mask.dtype != torch.bool or mask.shape != p.shape or mask.device != p.device or p.device.type != 'cpu' or p.dtype != torch.float32:
+                if (
+                    mask.dtype != torch.bool or mask.shape != p.shape or mask.device != p.device
+                    or p.device.type != 'cpu' or p.dtype != torch.float32
+                ):
                     raise ValueError(
                         'Masked optimizer needs matching CPU boolean masks and FP32 parameters'
                     )
@@ -87,6 +106,9 @@ class MuonAdamW(torch.optim.Optimizer):
                 mask
             ) != self._mask_hashes[p]:
                 raise ValueError('Optimizer fixed mask changed shape, dtype or topology')
+
+        # Full-shaped coordinate states are masked; reduced Muon variance is
+        # deliberately absent because it summarizes whole rows/columns.
         for p, mask in self.parameter_masks.items():
             p.masked_fill_(~mask, 0)
             if p.grad is not None:
@@ -116,6 +138,7 @@ class MuonAdamW(torch.optim.Optimizer):
             with torch.enable_grad():
                 loss = closure()
             self.enforce_masks()
+
         for group in self.param_groups:
             active = [p for p in group["params"] if p.grad is not None]
             if not active:
@@ -124,6 +147,8 @@ class MuonAdamW(torch.optim.Optimizer):
             if group["kind"] == "adamw":
                 beta1, beta2 = group["betas"]
                 for p in active:
+                    # Adam moments match p's full shape; the clock advances
+                    # only for parameters with a gradient in this update.
                     state = self.state[p]
                     if not state:
                         state.update(
@@ -132,10 +157,12 @@ class MuonAdamW(torch.optim.Optimizer):
                             v=torch.zeros_like(p, dtype=torch.float32)
                         )
                     state["step"] += 1
+
                     grad = p.grad.float()
                     state["m"].lerp_(grad, 1 - beta1)
                     state["v"].lerp_(grad.square(), 1 - beta2)
                     denom = (state["v"] / (1 - beta2 ** state["step"])).sqrt().add_(1e-10)
+
                     p.mul_(1 - lr * wd)
                     p.addcdiv_(state["m"], denom, value=-lr / (1 - beta1 ** state["step"]))
             else:
@@ -143,6 +170,8 @@ class MuonAdamW(torch.optim.Optimizer):
                 for p in active:
                     state = self.state[p]
                     if not state:
+                        # Momentum is [rows, columns]. Variance keeps the
+                        # reduced axis length one for later broadcasting.
                         dim = -1 if p.size(-2) >= p.size(-1) else -2
                         shape = list(p.shape)
                         shape[dim] = 1
@@ -150,6 +179,7 @@ class MuonAdamW(torch.optim.Optimizer):
                             momentum=torch.zeros_like(p, dtype=torch.float32),
                             variance=torch.zeros(shape, device=p.device)
                         )
+
                     mask = self.parameter_masks.get(p)
                     g = muon_direction(
                         p.grad.float(),
@@ -159,6 +189,7 @@ class MuonAdamW(torch.optim.Optimizer):
                         group["row_equilibrate"],
                         mask=mask
                     )
+
                     rate = lr * max(1, p.size(-2) / p.size(-1)) ** 0.5
                     cautious = (g * p) >= 0
                     p.sub_(rate * g + rate * wd * p * cautious)
