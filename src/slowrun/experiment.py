@@ -145,13 +145,15 @@ class RuntimeSpec:
     compile: bool = False
 
 
-def build_batches(data, model_spec, data_spec=None, *, training=True, rank=0, world_size=1):
+def build_batches(data, model_spec, data_spec=None, *, training=True, rank=0, world_size=1, include_source_indices=False):
     """Bridge data choices to existing loaders without a model-specific config."""
     from types import SimpleNamespace
     from .data import ChunkedDataLoader, PackedData
 
     data_spec = data_spec or DataSpec()
     data_spec.validate(vocab_size=model_spec.vocab_size, context_length=model_spec.context_length)
+    if include_source_indices and (not training or not data_spec.document_attention or data_spec.format!='documents' or data_spec.transform_specs):
+        raise ValueError('Source indices require untransformed document-aware training batches')
     if training and data_spec.fim is not None and data_spec.fim.probability > 0:
         from .data.fim import FIMBatches
         return FIMBatches(data, model_spec, data_spec, rank=rank, world_size=world_size)
@@ -165,7 +167,7 @@ def build_batches(data, model_spec, data_spec=None, *, training=True, rank=0, wo
         raise ValueError("Data format must be documents or chunks")
     if data_spec.document_attention:
         from .data.document_batches import DocumentBatches
-        return DocumentBatches(data, model_spec, data_spec, training=training, rank=rank, world_size=world_size)
+        return DocumentBatches(data, model_spec, data_spec, training=training, rank=rank, world_size=world_size,include_source_indices=include_source_indices)
     cfg = SimpleNamespace(device_batch_size=data_spec.batch_size, sequence_len=model_spec.context_length,
                           vocab_size=model_spec.vocab_size)
     return PackedData(data, cfg, training and data_spec.document_shuffle, rank=rank, world_size=world_size)

@@ -24,6 +24,7 @@ from .meta import temporary_adaptation
 from .mir import MaskedInputRegularization
 from .distillation import DistillationObjective,validate_distillation_runtime
 from .teacher import FrozenTeacher
+from .entropy_dropout import EntropyInputDropout,validate_entropy_runtime
 from .objectives import build_objective
 from .parameter_groups import build_optimizer
 from .schedules import learning_rate_multiplier, muon_momentum
@@ -32,7 +33,7 @@ from .windows import resolve_attention_windows, temporary_attention_windows, val
 
 def normalise_batch(batch):
     if isinstance(batch, dict):
-        if set(batch) - {"tokens", "targets", "document_ids", "positions", "loss_mask"}:
+        if set(batch) - {"tokens", "targets", "document_ids", "positions", "loss_mask", "source_indices"}:
             raise ValueError("Unknown batch metadata")
         return dict(batch)
     return dict(tokens=batch[0], targets=batch[1])
@@ -87,6 +88,7 @@ class Trainer:
                            if self.training.corruption is not None else None)
         self.runtime = runtime or RuntimeSpec()
         validate_distillation_runtime(self.training,self.runtime)
+        validate_entropy_runtime(self.training,self.runtime)
         validate_window_runtime(self.training.attention_windows,model.spec,self.runtime)
         self.attention_window_state = None
         self.device, self.dtype = resolve_device(self.runtime)
@@ -95,6 +97,7 @@ class Trainer:
             if self.dtype != torch.float32 or any(p.is_floating_point() and p.dtype != torch.float32 for p in model.parameters()):
                 raise ValueError("MIR's initial contract requires FP32 parameters and runtime precision")
         self.model.to(self.device)
+        self.entropy_dropout=(EntropyInputDropout(self.training.entropy_dropout,model) if self.training.entropy_dropout is not None else None)
         self.teacher=None
         distillation=self.training.objective.distillation
         if distillation is not None and distillation.perturbation is not None:
@@ -177,6 +180,7 @@ class Trainer:
         loss_sum = 0.0
         mir_calls = []
         distillation_calls=[]
+        entropy_calls=[]
         if isinstance(objective, MaskedInputRegularization):
             epoch = step // steps_per_epoch+1 if epoch is None else epoch
 
@@ -188,9 +192,13 @@ class Trainer:
                     continue
                 if self.batch_observer is not None and not isinstance(objective, MaskedInputRegularization):
                     self.batch_observer(batch, objective, passes)
-                kwargs = {key: value for key, value in batch.items() if key not in ("tokens", "targets")}
+                kwargs = {key: value for key, value in batch.items() if key not in ("tokens", "targets", "source_indices")}
                 with amp_context(self.device, self.dtype):
-                    if isinstance(objective, MaskedInputRegularization):
+                    if self.entropy_dropout is not None:
+                        loss=self.entropy_dropout.loss(objective,self.runner,batch,step=step,total_steps=total_steps,
+                            rank=self.corruption_rank,stream=stream,passes=passes)
+                        entropy_calls.append(dict(stream=stream,**self.entropy_dropout.last_metrics))
+                    elif isinstance(objective, MaskedInputRegularization):
                         identity = dict(rank=self.corruption_rank, epoch=epoch, step=step, stream=stream)
                         loss = objective(self.runner, batch["tokens"], batch["targets"], passes=passes,
                                          identity=identity, branch_observer=self.batch_observer, **kwargs)
@@ -265,6 +273,9 @@ class Trainer:
                     hard_target_ce_input='perturbed' if any(call.get('perturbation',{}).get('student') is not None for call in distillation_calls) else 'clean',
                     **{key:sum(call.get('perturbation',{}).get(key,0) for call in distillation_calls)
                         for key in ('preparation_seconds','extra_embedding_lookups')})
+        if entropy_calls:
+            corruption_record['entropy_dropout']=dict(mode=self.training.entropy_dropout.mode,
+                **{key:sum(call[key] for call in entropy_calls) for key in ('eligible_positions','gated_positions','selected_positions','preparation_seconds')},calls=entropy_calls)
         return dict(step=step + 1, loss=loss_sum, tokens=total_tokens, passes=passes,
                     lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated,
                     **corruption_record)
@@ -272,6 +283,7 @@ class Trainer:
     def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None, epoch_observer=None):
         from slowrun.experiment import validate_transform_training
         if getattr(data, "transform_spec", None) is not None:
+            if self.entropy_dropout is not None: raise ValueError('Entropy dropout does not support data transforms')
             if self.training.objective.distillation is not None:
                 raise ValueError('Distillation does not support transformed training batches')
             validate_transform_training(data.transform_spec, self.training)
