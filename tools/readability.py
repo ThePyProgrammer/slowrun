@@ -65,10 +65,17 @@ def requirements():
 def formatted(source):
     from yapf.yapflib.yapf_api import FormatCode
 
-    result, _ = FormatCode(source, style_config=str(ROOT / "pyproject.toml"))
-    if ast_identity(source) != ast_identity(result):
-        raise ValueError("Formatter changed the Python AST; review separately before writing")
-    return result
+    original_ast = ast_identity(source)
+    result = source
+    # Some long expressions settle on a second pass. Require stable output before writing.
+    for _ in range(5):
+        candidate, _ = FormatCode(result, style_config=str(ROOT / "pyproject.toml"))
+        if original_ast != ast_identity(candidate):
+            raise ValueError("Formatter changed the Python AST; review separately before writing")
+        if candidate == result:
+            return candidate
+        result = candidate
+    raise ValueError("Formatter did not stabilize in five passes; review before writing")
 
 
 def selected_paths(arguments):
