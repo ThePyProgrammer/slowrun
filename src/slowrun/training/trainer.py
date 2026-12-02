@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from itertools import islice
 import math
+import os
 from time import perf_counter
 from types import SimpleNamespace
 
@@ -81,6 +82,8 @@ class FitResult:
 class Trainer:
     def __init__(self, model, training=None, runtime=None, *, optimizer=None, soup=None, batch_observer=None,
                  corruption_rank=0, teacher=None):
+        if int(os.environ.get('WORLD_SIZE','1'))>1 or (torch.distributed.is_initialized() and torch.distributed.get_world_size()>1):
+            raise ValueError('Trainer is single-device; use slowrun.distributed.DistributedTrainer inside a multi-rank process group')
         self.model = model
         self.training = (training or TrainingSpec()).validate()
         if type(corruption_rank) is not int or not 0 <= corruption_rank < 2**63:

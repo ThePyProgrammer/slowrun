@@ -11,6 +11,7 @@ small local test to a meaningful Tiny Track comparison. Read the
 [source collection](../scripts/README.md) for pinned originals and hashes.
 
 Implementation notes below describe this repository as reviewed on 2026-11-29.
+The distributed-runner capability notes were updated on 2026-12-02.
 They distinguish implemented components, known behavioral differences, and
 hardware paths that still need validation.
 
@@ -47,7 +48,7 @@ their leaderboard score difference is not automatically an isolated ablation.
 | Area | Current library behavior | Consequence before comparing results |
 | --- | --- | --- |
 | Architecture | Source-traced recipes and replaceable components; small FP32 parity checks cover eleven archived architectures | Check the complete spec, initialization, parameter layout, and training behavior for your chosen source |
-| Distributed execution | The generic `Trainer` runs on one device; loaders and soup tracking have sharding helpers | Those helpers do not provide the original eight-GPU training runner, optimizer collectives, or communication overlap |
+| Distributed execution | The generic `Trainer` runs on one device; the opt-in [source-traced distributed runner](distributed_runner.md) implements optimizer-owned gradient synchronization and sharded state | CPU/Gloo references cover a bounded subset; eight-H100/NCCL/FA3/FP8/compile performance and source-score reproduction remain unvalidated |
 | Optimizer and precision | Portable Muon/AdamW uses FP32 states and per-parameter updates; source kernels use different batching and precision policies | Equal optimizer names and learning rates do not guarantee equal updates |
 | Attention and objectives | SDPA/Torch are portable defaults; optional Hopper FA3 and fused FP8 MTP are implemented but hardware validation remains outstanding | Test the actual selected GPU path before trusting its numerics, speed, or memory use |
 | Batches and schedules | Accumulation defaults to one; the Trainer derives update counts from its batch source | A recipe does not automatically preserve the source global batch or schedule horizon |
@@ -56,9 +57,10 @@ their leaderboard score difference is not automatically an isolated ablation.
 | Averages and mixtures | EMA, recency-weighted parameter averages, and frozen probability-mixture profiles are available | Candidate selection, evaluation cadence, and original timing orchestration are not reproduced automatically |
 | Checkpoints and run tooling | Built-in architecture/weights and optional optimizer state can be saved | Original checkpoints need conversion; complete deterministic training resume and original run automation are not provided |
 
-The difference between **missing** and **unverified** matters. A complete
-distributed Trainer is missing. Optional GPU backends exist, but successful CPU
-tests do not validate their execution on H100s.
+The difference between **implemented** and **hardware-validated** matters. The
+separate distributed runner now implements the source-style collective/update
+path; its exact limits are in the linked guide. Optional GPU backends exist, but
+successful CPU tests do not validate their execution or throughput on H100s.
 
 ## Check that the model means what you think it means
 
