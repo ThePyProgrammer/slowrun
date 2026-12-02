@@ -46,6 +46,7 @@ def install_fixed_masks(model, policy):
     policy.validate()
     if policy.rate == 0:
         return
+
     selected = [info for info in parameter_info(model) if info.role in policy.roles]
     if not selected:
         raise ValueError('Fixed sparsity selected no projection matrices')
@@ -61,6 +62,8 @@ def install_fixed_masks(model, policy):
             module, RoleLinear
         ) or local != 'weight' or module.weight_mask is not None:
             raise ValueError('Fixed sparsity requires previously unmasked RoleLinear weights')
+
+    # Select flat physical coordinates, then restore each matrix's [rows, cols] mask.
     for info in selected:
         owner = info.name.rpartition('.')[0]
         module = model.get_submodule(owner)

@@ -16,6 +16,8 @@ def save_model(path, model, *, optimizer=None, metadata=None):
         raise ValueError('Exit temporary attention-window scopes before saving a model checkpoint')
     if getattr(model, "_adapters_active", False):
         raise ValueError("Exit temporary adapter contexts before saving a model checkpoint")
+
+    # Serialize only after temporary-policy and immutable-mask validation succeeds.
     payload = dict(
         format_version=1,
         spec=model.spec.to_dict(),
@@ -41,6 +43,8 @@ def load_model(path, *, backend="sdpa", device="cpu"):
     }
     if payload.get("dtype", "float32") not in dtypes:
         raise ValueError("Unsupported model parameter dtype in checkpoint")
+
+    # Rebuild declared structure/dtype before strict state loading validates tensor ownership.
     model = build_gpt(
         S.from_dict(payload["spec"]),
         backend=backend,

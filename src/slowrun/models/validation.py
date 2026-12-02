@@ -76,6 +76,8 @@ def validate_spec(spec):
         for value in (spec.initialization.embedding_std, spec.initialization.readout_std)
     ):
         raise ValueError("Initialization standard deviations must be finite and nonnegative")
+
+    # Validate global graph choices before inspecting each layer's dimensions and modifiers.
     _norm(spec.input_norm)
     _norm(spec.final_norm)
     if isinstance(spec.topology, S.Recurrent):
@@ -85,6 +87,7 @@ def validate_spec(spec):
             raise ValueError("Require 1 <= backprop_passes <= passes")
         _norm(spec.topology.norm)
     skip_pairs(spec.topology, spec.depth)
+
     for index, block in enumerate(layer_specs(spec)):
         if not isinstance(block, S.Block) or not isinstance(block.attention, S.Attention):
             raise TypeError("Layers must be Block specs containing Attention specs")

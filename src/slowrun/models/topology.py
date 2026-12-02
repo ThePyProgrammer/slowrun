@@ -28,6 +28,7 @@ class ExecutionPlan(nn.Module):
         }
 
     def run_once(self, blocks, x, anchor, positions, document_ids):
+        # Saved skip activations share x's [batch, time, width] shape; each edge has a scalar.
         saved = {}
         for index, block in enumerate(blocks):
             for edge, source in self.incoming[index]:
@@ -48,6 +49,9 @@ class ExecutionPlan(nn.Module):
             raise ValueError("Only a recurrent topology can execute multiple positive passes")
         if not isinstance(backprop_passes, int) or not 1 <= backprop_passes <= passes:
             raise ValueError("Require 1 <= backprop_passes <= active passes")
+
+        # Every pass reuses registered weights and the same initial embedding anchor.
+        # Only the final backprop_passes retain training graphs.
         anchor = x
         first_grad_pass = passes - backprop_passes if self.training else 0
         for index in range(passes):

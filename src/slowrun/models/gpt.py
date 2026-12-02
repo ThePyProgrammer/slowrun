@@ -22,6 +22,7 @@ class Readout(RoleLinear):
         self.vocab_size, self.softcap = vocab_size, softcap
 
     def forward(self, hidden, *, padded=False):
+        # [..., width] @ [width, padded_vocab] -> [..., padded_vocab]; slice only at return.
         # Preserve AMP matmul while keeping the returned logits in FP32.
         logits = super().forward(hidden).float()
         if self.softcap is not None:
@@ -46,9 +47,11 @@ class GPT(nn.Module):
             instances = [id(getattr(block, attribute)) for block in self.blocks]
             if len(instances) != len(set(instances)):
                 raise ValueError("Component factories must return fresh modules for each layer")
+
         self.execution = ExecutionPlan(spec)
         self.final_norm = build_norm(spec.final_norm, spec.width)
         self.head = Readout(spec.width, padded_vocab, spec.vocab_size, spec.softcap)
+
         if spec.tie_embeddings:
             self.head.weight = self.embedding.weight
         self.reset_parameters()
@@ -61,6 +64,7 @@ class GPT(nn.Module):
         init = self.spec.initialization
         if init.kind == "pytorch":
             return
+
         scale = math.sqrt(3 / self.spec.width)
         for info in self.parameter_info():
             p, role = info.parameter, info.role
@@ -144,6 +148,8 @@ class GPT(nn.Module):
             document_ids.shape != shape or document_ids.dtype not in (torch.int32, torch.int64)
         ):
             raise ValueError("Document IDs must be integer indices shaped like tokens")
+
+        # Keep [batch, time, width] throughout normalization, skips and recurrent passes.
         x = self.input_norm(embeddings)
         x = self.execution(
             self.blocks, x, positions, document_ids, passes=passes, backprop_passes=backprop_passes
@@ -160,6 +166,7 @@ class GPT(nn.Module):
         roles = Counter()
         for info in self.parameter_info():
             roles[info.role] += info.parameter.numel()
+
         layers = []
         for index, block in enumerate(self.blocks):
             attention = block.attention
