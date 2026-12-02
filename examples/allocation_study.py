@@ -46,8 +46,10 @@ def freeze_plan(output, repository):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     base, datasets, byte_counts = diagnostic_protocol(repository)
+
     protocols = {}
     cells = {}
+
     entries = []
     for phase, width, epochs in [('fitting', w, r)
                                  for w, r in product((16, 32), (2, 4))] + [('heldout', 24, 3)]:
@@ -124,6 +126,7 @@ def execute(output, repository, plan, protocols, cells, datasets, byte_counts):
     training = {}
     selections = {}
     score_rows = {}
+
     result = dict(
         schema_version=1,
         status='running',

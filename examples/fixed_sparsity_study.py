@@ -49,6 +49,7 @@ def freeze_workflow(output, repository):
     variants['dense_match50'] = replace(
         model, block=replace(model.block, mlp=S.SquaredReLU(hidden_ratio=1.0))
     )
+
     protocols = {}
     capacity = {}
     for name in CELLS:
@@ -69,6 +70,7 @@ def freeze_workflow(output, repository):
             raise ValueError(
                 'Declared dense control does not exactly match structural active capacity'
             )
+
     plan = dict(
         schema_version=1,
         code=code_identity(repository),
@@ -152,12 +154,14 @@ def execute(output, repository, plan, protocols, datasets, counts):
     output = Path(output)
     budget = WallBudget(plan['total_workflow_seconds'])
     results = {}
+
     summary = dict(
         schema_version=1,
         status='running',
         validated_revision=plan['code']['commit'],
         plan_sha256=content_hash(plan)
     )
+
     try:
         if json.loads(
             (output / 'plan.json').read_text()

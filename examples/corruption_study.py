@@ -20,6 +20,7 @@ def freeze_matrix(output, repository):
     protocol, datasets, byte_counts = diagnostic_protocol(repository)
     payload = protocol.to_dict()
     training = training_from_dict(payload['training'])
+
     protocols = {}
     for kind in ('ce', 'mtp'):
         for percent in (0, 5, 15):
@@ -40,6 +41,7 @@ def freeze_matrix(output, repository):
             protocols[name] = StudyProtocol.from_dict(cell)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
+
     entries = []
     for name, cell in protocols.items():
         cell.freeze(output / name / 'protocol.json')
@@ -52,6 +54,7 @@ def freeze_matrix(output, repository):
                 protocol_sha256=cell.sha256
             )
         )
+
     manifest = dict(
         schema_version=1,
         purpose='authored-text implementation readiness, not the Tiny campaign',

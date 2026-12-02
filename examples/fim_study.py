@@ -45,6 +45,7 @@ def freeze_matrix(output, repository):
     byte_counts = torch.cat((torch.ones(256, dtype=torch.int64), torch.zeros(5, dtype=torch.int64)))
     model = replace(S.from_dict(base['model']), vocab_size=261)
     training, data = training_from_dict(base['training']), DataSpec(**base['data'])
+
     protocols = {}
     for name, (psm, spm) in RATES.items():
         policy = FIMSpec(
@@ -66,12 +67,14 @@ def freeze_matrix(output, repository):
         )
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
+
     entries = []
     for name, protocol in protocols.items():
         protocol.freeze(output / name / 'protocol.json')
         entries.append(
             dict(name=name, protocol_file=f'{name}/protocol.json', protocol_sha256=protocol.sha256)
         )
+
     manifest = dict(
         schema_version=1,
         purpose='Standalone FIM CE readiness, not an efficacy comparison',

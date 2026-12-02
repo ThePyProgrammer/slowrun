@@ -43,6 +43,7 @@ def freeze_workflow(output, repository):
     zero['training']['objective'] = asdict(
         ObjectiveSpec(distillation=DistillationSpec(alpha=0, temperature=2))
     )
+
     protocols = {
         name: StudyProtocol.from_dict(raw)
         for name, raw in (('teacher', teacher), ('ce', student), ('alpha0', zero))
@@ -57,6 +58,7 @@ def freeze_workflow(output, repository):
         tokenizer_sha256=datasets['train'].tokenizer_sha256,
         training_cache_sha256=datasets['train'].identity()['cache_sha256']
     )
+
     plan = dict(
         schema_version=1,
         code=code_identity(repository),
@@ -81,12 +83,14 @@ def execute(output, repository, plan, protocols, datasets, byte_counts):
     output = Path(output)
     budget = WallBudget(plan['total_workflow_seconds'])
     results = {}
+
     summary = dict(
         schema_version=1,
         status='running',
         validated_revision=plan['code']['commit'],
         plan_sha256=content_hash(plan)
     )
+
     try:
         envelope = json.loads((output / 'plan.json').read_text())
         if content_hash(

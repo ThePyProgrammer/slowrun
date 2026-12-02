@@ -33,6 +33,7 @@ def execute(output, repository):
             target=worker, args=(rank, str(output.resolve()), str(Path(repository).resolve()))
         ) for rank in (0, 1)
     ]
+
     try:
         for child in children:
             child.start()

@@ -32,6 +32,7 @@ def freeze_members(output, repository):
     resolved = base.to_dict()
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
+
     protocols = {}
     for name, seed, width, depth in (('seed42_w32_d2', 42, 32, 2), ('seed43_w48_d3', 43, 48, 3)):
         protocol = StudyProtocol.create(
@@ -116,13 +117,16 @@ def run_ensemble(output, repository, protocols, datasets, byte_counts, training_
     )
     protocol_path = output / 'ensemble_protocol.json'
     write(protocol_path, dict(protocol=frozen, protocol_sha256=content_hash(frozen)))
+
     budget = WallBudget(60)
+
     result = dict(
         schema_version=1,
         status='running',
         ensemble_protocol_sha256=content_hash(frozen),
         validated_revision=frozen['code']['commit']
     )
+
     try:
         loaded = json.loads(protocol_path.read_text(encoding='utf-8'))
         if loaded['protocol_sha256'] != content_hash(loaded['protocol']):

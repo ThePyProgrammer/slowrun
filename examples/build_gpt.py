@@ -47,6 +47,7 @@ def main():
     for _ in range(args.steps):
         sequence = torch.randint(spec.vocab_size, (2, spec.context_length + 1))
         batches.append((sequence[:, :-1], sequence[:, 1:]))
+
     result = Trainer(model, training).fit(batches)
     if args.checkpoint:
         save_model(

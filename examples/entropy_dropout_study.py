@@ -58,6 +58,7 @@ def freeze_workflow(output, repository):
                 'rng_policy'
             ] += '; entropy dropout v1 isolated CPU SHA256(seed,rank,step,microbatch,substream); zero bypass; random placement exactly matches targeted per-row counts'
         templates[name] = raw
+
     plan = dict(
         schema_version=1,
         code=code_identity(repository),
@@ -72,6 +73,7 @@ def freeze_workflow(output, repository):
         source='https://aclanthology.org/2026.emnlp-main.902.pdf',
         costs='Joint scorer/cache charged once; each standalone positive method charges both outside student wall. Preparation/final serialization separately timed.'
     )
+
     plan = json.loads(json.dumps(plan, allow_nan=False))
     write(output / 'plan.json', dict(plan=plan, plan_sha256=content_hash(plan)))
     write(
@@ -139,12 +141,14 @@ def execute(output, repository, plan, scorer, datasets, counts):
     output = Path(output)
     budget = WallBudget(plan['total_workflow_seconds'])
     results = {}
+
     summary = dict(
         schema_version=1,
         status='running',
         validated_revision=plan['code']['commit'],
         plan_sha256=content_hash(plan)
     )
+
     try:
         if (
             json.loads((output / 'plan.json').read_text()
