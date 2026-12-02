@@ -141,11 +141,14 @@ class GPT(nn.Module):
         shape = embeddings.shape[:2]
         if positions is None:
             positions = torch.arange(shape[1], device=embeddings.device)
-        if positions.shape not in (shape, (shape[1], )
-                                   ) or positions.dtype not in (torch.int32, torch.int64):
+        if (
+            positions.shape not in (shape, (shape[1], ))
+            or positions.dtype not in (torch.int32, torch.int64)
+        ):
             raise ValueError("Positions must be integer indices shaped (time,) or (batch, time)")
-        if document_ids is not None and (
-            document_ids.shape != shape or document_ids.dtype not in (torch.int32, torch.int64)
+        if (
+            document_ids is not None and
+            (document_ids.shape != shape or document_ids.dtype not in (torch.int32, torch.int64))
         ):
             raise ValueError("Document IDs must be integer indices shaped like tokens")
 

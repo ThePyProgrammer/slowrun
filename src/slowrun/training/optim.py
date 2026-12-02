@@ -102,9 +102,10 @@ class MuonAdamW(torch.optim.Optimizer):
             return
         from slowrun.models.sparsity import mask_hash
         for p, mask in self.parameter_masks.items():
-            if mask.dtype != torch.bool or mask.shape != p.shape or mask_hash(
-                mask
-            ) != self._mask_hashes[p]:
+            if (
+                mask.dtype != torch.bool or mask.shape != p.shape
+                or mask_hash(mask) != self._mask_hashes[p]
+            ):
                 raise ValueError('Optimizer fixed mask changed shape, dtype or topology')
 
         # Full-shaped coordinate states are masked; reduced Muon variance is

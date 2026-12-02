@@ -84,8 +84,9 @@ class MaskedInputRegularization:
             return self.clean(model, tokens, targets, loss_mask=loss_mask, **kwargs)
         if torch.is_autocast_enabled("cpu") or torch.is_autocast_enabled("cuda"):
             raise ValueError("MIR's initial numerical contract requires FP32 without autocast")
-        if hasattr(model, "parameters") and any(
-            p.is_floating_point() and p.dtype != torch.float32 for p in model.parameters()
+        if (
+            hasattr(model, "parameters")
+            and any(p.is_floating_point() and p.dtype != torch.float32 for p in model.parameters())
         ):
             raise ValueError("MIR requires FP32 model parameters")
         if hasattr(model, "spec"):

@@ -31,8 +31,10 @@ class CorruptionSpec:
             raise ValueError(
                 "Corruption vocabulary must equal the model's logical vocabulary, not its padded head"
             )
-        if type(self.rate
-                ) not in (int, float) or not math.isfinite(self.rate) or not 0 <= self.rate <= 1:
+        if (
+            type(self.rate) not in (int, float) or not math.isfinite(self.rate)
+            or not 0 <= self.rate <= 1
+        ):
             raise ValueError("Corruption rate must be finite and in [0, 1]")
         if self.kind not in ("replace", "mask"):
             raise ValueError("Corruption kind must be replace or mask")
@@ -43,8 +45,9 @@ class CorruptionSpec:
             raise ValueError("Protected IDs must be unique real tokenizer IDs")
         if type(self.seed) is not int or not 0 <= self.seed < 2 ** 63:
             raise ValueError("Corruption seed must be a nonnegative 63-bit integer")
-        if self.mask_token_id is not None and (
-            type(self.mask_token_id) is not int or self.mask_token_id not in self.protected_ids
+        if (
+            self.mask_token_id is not None and
+            (type(self.mask_token_id) is not int or self.mask_token_id not in self.protected_ids)
         ):
             raise ValueError("Mask token must be an existing declared protected tokenizer ID")
         if self.kind == "mask" and self.mask_token_id is None:
@@ -81,8 +84,10 @@ class MIRSpec:
 
     def validate(self, *, model_vocab_size=None):
         self.masking_spec().validate(model_vocab_size=model_vocab_size)
-        if type(self.weight
-                ) not in (int, float) or not math.isfinite(self.weight) or self.weight < 0:
+        if (
+            type(self.weight) not in (int, float) or not math.isfinite(self.weight)
+            or self.weight < 0
+        ):
             raise ValueError("MIR weight must be finite and nonnegative")
         if (
             any(
@@ -135,15 +140,18 @@ class TokenNoiseSpec:
             or len(set(self.protected_ids)) != len(self.protected_ids)
         ):
             raise ValueError('Token-noise protected IDs must be unique nonnegative integers')
-        if vocab_size is not None and (
-            any(i >= vocab_size
-                for i in self.protected_ids) or len(self.protected_ids) >= vocab_size
+        if (
+            vocab_size is not None and (
+                any(i >= vocab_size
+                    for i in self.protected_ids) or len(self.protected_ids) >= vocab_size
+            )
         ):
             raise ValueError(
                 'Token noise needs real protected IDs and at least one unprotected vocabulary ID'
             )
-        if total_steps is not None and (
-            type(total_steps) is not int or total_steps < 1 or self.until_update >= total_steps
+        if (
+            total_steps is not None and
+            (type(total_steps) is not int or total_steps < 1 or self.until_update >= total_steps)
         ):
             raise ValueError(
                 'Token-noise transition must leave a clean stage inside the original planned horizon'
@@ -197,7 +205,10 @@ class DistillationSpec:
                 )
             require_sha(self.tokenizer_sha256)
             require_sha(self.training_cache_sha256)
-            if self.tokenizer_sha256 != self.teacher.tokenizer_sha256 or self.training_cache_sha256 != self.teacher.training_cache_sha256:
+            if (
+                self.tokenizer_sha256 != self.teacher.tokenizer_sha256
+                or self.training_cache_sha256 != self.teacher.training_cache_sha256
+            ):
                 raise ValueError('Student tokenizer/cache declarations differ from teacher')
         return self
 
@@ -403,7 +414,10 @@ class TrainingSpec:
                 )
         if self.epochs < 1 or self.accumulation_steps < 1 or self.ema_every < 0:
             raise ValueError("Epochs/accumulation must be positive and EMA frequency nonnegative")
-        if not 0 < self.ema_decay_per_epoch < 1 or not 0 <= self.recurrence_transition_fraction <= 1:
+        if (
+            not 0 < self.ema_decay_per_epoch < 1
+            or not 0 <= self.recurrence_transition_fraction <= 1
+        ):
             raise ValueError("Invalid EMA decay or recurrence transition fraction")
         if self.meta.every < 0 or self.meta.distance < 0 or self.meta.scope not in ("mlp", "all"):
             raise ValueError("Invalid meta-gradient configuration")

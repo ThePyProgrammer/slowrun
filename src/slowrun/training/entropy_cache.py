@@ -46,14 +46,17 @@ class EntropyCacheArtifact:
     def verify(self, student_protocol=None):
         from slowrun.studies.protocol import tensor_identity
         self.validate()
-        if sha256_file(self.cache_path) != self.cache_sha256 or sha256_file(
-            self.manifest_path
-        ) != self.manifest_sha256:
+        if (
+            sha256_file(self.cache_path) != self.cache_sha256
+            or sha256_file(self.manifest_path) != self.manifest_sha256
+        ):
             raise ValueError('Entropy cache or manifest changed')
         m = json.loads(Path(self.manifest_path).read_text())
         payload = torch.load(self.cache_path, map_location='cpu', weights_only=True)
-        if m['schema_version'] != 1 or m['policy'] != POLICY or m[
-            'cache_sha256'] != self.cache_sha256 or payload['format_version'] != 1:
+        if (
+            m['schema_version'] != 1 or m['policy'] != POLICY
+            or m['cache_sha256'] != self.cache_sha256 or payload['format_version'] != 1
+        ):
             raise ValueError('Entropy cache policy/file linkage differs')
         scorer = TeacherArtifact(**m['scorer'])
         info = scorer.verify()

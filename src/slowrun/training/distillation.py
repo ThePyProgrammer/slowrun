@@ -10,8 +10,10 @@ from .token_noise import sample_token_noise, project_token_noise
 
 
 def valid_targets(targets, loss_mask, vocab_size):
-    if targets.dtype not in (torch.int32,
-                             torch.int64) or torch.any((targets < -1) | (targets >= vocab_size)):
+    if (
+        targets.dtype not in (torch.int32, torch.int64)
+        or torch.any((targets < -1) | (targets >= vocab_size))
+    ):
         raise ValueError('Targets must be real vocabulary IDs or ignored -1')
     valid = targets != -1
     if loss_mask is not None:
@@ -164,7 +166,10 @@ def validate_distillation_runtime(training, runtime):
     if training.objective.distillation is None:
         return
     training.validate()
-    if runtime.device != 'cpu' or runtime.precision != 'fp32' or runtime.attention_backend != 'sdpa' or runtime.compile:
+    if (
+        runtime.device != 'cpu' or runtime.precision != 'fp32'
+        or runtime.attention_backend != 'sdpa' or runtime.compile
+    ):
         raise ValueError(
             'Distillation currently requires eager CPU FP32 SDPA without AMP/GPU/compile'
         )

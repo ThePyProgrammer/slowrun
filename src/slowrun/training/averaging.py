@@ -43,8 +43,9 @@ def parameter_snapshot(model):
 def load_parameters(model, values):
     """Load a parameter-only snapshot, checking compatibility before any writes."""
     parameters = dict(model.named_parameters())
-    if parameters.keys() != values.keys() or any(
-        p.shape != values[n].shape for n, p in parameters.items()
+    if (
+        parameters.keys() != values.keys()
+        or any(p.shape != values[n].shape for n, p in parameters.items())
     ):
         raise ValueError("Snapshot parameter names and shapes must match the model")
     from slowrun.models.sparsity import validate_fixed_masks
@@ -66,8 +67,9 @@ def average_checkpoints(paths):
         if average is None:
             average = {n: p.float() * (weight / sum(weights)) for n, p in state.items()}
         else:
-            if state.keys() != average.keys() or any(
-                state[n].shape != p.shape for n, p in average.items()
+            if (
+                state.keys() != average.keys()
+                or any(state[n].shape != p.shape for n, p in average.items())
             ):
                 raise ValueError("Checkpoint parameter names and shapes must match")
             for name in average:

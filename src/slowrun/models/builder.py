@@ -16,9 +16,10 @@ def build_gpt(spec, *, backend="sdpa", device=None, dtype=None):
             raise ValueError(
                 'Fixed sparsity reference requires CPU FP32 (or metadata-only meta construction)'
             )
-    if spec.sparsity is not None and spec.sparsity.rate > 0 and device is not None and torch.device(
-        device
-    ).type == 'meta':
+    if (
+        spec.sparsity is not None and spec.sparsity.rate > 0 and device is not None
+        and torch.device(device).type == 'meta'
+    ):
         # Explicit metadata builds must not allocate CPU weights/masks first.
         with torch.device('meta'):
             model = GPT(spec, resolve_backend(backend))

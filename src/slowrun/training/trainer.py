@@ -106,9 +106,10 @@ class Trainer:
         corruption_rank=0,
         teacher=None
     ):
-        if int(
-            os.environ.get('WORLD_SIZE', '1')
-        ) > 1 or (torch.distributed.is_initialized() and torch.distributed.get_world_size() > 1):
+        if (
+            int(os.environ.get('WORLD_SIZE', '1')) > 1
+            or (torch.distributed.is_initialized() and torch.distributed.get_world_size() > 1)
+        ):
             raise ValueError(
                 'Trainer is single-device; use slowrun.distributed.DistributedTrainer inside a multi-rank process group'
             )
@@ -132,8 +133,9 @@ class Trainer:
         self.device, self.dtype = resolve_device(self.runtime)
         if self.training.objective.mir is not None:
             self.training.objective.mir.validate(model_vocab_size=model.spec.vocab_size)
-            if self.dtype != torch.float32 or any(
-                p.is_floating_point() and p.dtype != torch.float32 for p in model.parameters()
+            if (
+                self.dtype != torch.float32 or
+                any(p.is_floating_point() and p.dtype != torch.float32 for p in model.parameters())
             ):
                 raise ValueError(
                     "MIR's initial contract requires FP32 parameters and runtime precision"
@@ -185,10 +187,11 @@ class Trainer:
                 for p in group['params']
             ):
                 raise ValueError('Only student parameters may enter the distillation optimizer')
-            if self.teacher is not None and student_ids & {
-                id(p)
-                for p in self.teacher.model.parameters()
-            }:
+            if (
+                self.teacher is not None
+                and student_ids & {id(p)
+                                   for p in self.teacher.model.parameters()}
+            ):
                 raise ValueError('Teacher and student parameter ownership must be disjoint')
         for group in self.optimizer.param_groups:
             group.setdefault("initial_lr", group["lr"])
@@ -296,9 +299,10 @@ class Trainer:
             group["weight_decay"] = wd if group["initial_wd"] > 0 else 0.0
             group["momentum"] = muon_momentum(step)
         passes = self.model.execution.passes
-        if self.model.execution.recurrent and step / max(
-            total_steps, 1
-        ) < 1 - self.training.recurrence_transition_fraction:
+        if (
+            self.model.execution.recurrent
+            and step / max(total_steps, 1) < 1 - self.training.recurrence_transition_fraction
+        ):
             passes = 1
         objective = build_objective(
             self.training.objective, step=step, total_steps=total_steps, teacher=self.teacher
@@ -318,8 +322,9 @@ class Trainer:
                 count = loss_tokens(batch)
                 if not count:
                     continue
-                if self.batch_observer is not None and not isinstance(
-                    objective, MaskedInputRegularization
+                if (
+                    self.batch_observer is not None
+                    and not isinstance(objective, MaskedInputRegularization)
                 ):
                     self.batch_observer(batch, objective, passes)
                 kwargs = {
@@ -604,9 +609,10 @@ class Trainer:
         if self.training.ema_every:
             beta = self.training.ema_decay_per_epoch ** (self.training.ema_every / steps_per_epoch)
             self.ema = ParameterEMA(self.model, beta, device="cpu")
-        if not hasattr(data, "batches") and not hasattr(
-            data, "num_steps"
-        ) and not callable(data) and iter(data) is data and self.training.epochs > 1:
+        if (
+            not hasattr(data, "batches") and not hasattr(data, "num_steps") and not callable(data)
+            and iter(data) is data and self.training.epochs > 1
+        ):
             raise ValueError("Multiple epochs require a reusable iterable or a callable(epoch)")
 
         result = FitResult()
@@ -630,7 +636,10 @@ class Trainer:
                 result.tokens += entry["tokens"]
                 if result.steps >= target:
                     break
-            if self.training.schedule.swa_last_epochs and epoch > self.training.epochs - self.training.schedule.swa_last_epochs:
+            if (
+                self.training.schedule.swa_last_epochs
+                and epoch > self.training.epochs - self.training.schedule.swa_last_epochs
+            ):
                 self.swa.append(parameter_snapshot(self.model))
             if validation is not None:
                 from slowrun.evaluation.composable import evaluate_model

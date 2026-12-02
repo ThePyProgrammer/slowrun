@@ -47,8 +47,9 @@ def sample_token_noise(
     if not spec.active(side, step):
         return None
     start = perf_counter()
-    if tokens.device.type != 'cpu' or tokens.ndim != 2 or tokens.dtype not in (
-        torch.int32, torch.int64
+    if (
+        tokens.device.type != 'cpu' or tokens.ndim != 2
+        or tokens.dtype not in (torch.int32, torch.int64)
     ):
         raise ValueError('Token noise currently requires CPU integer (batch, time) inputs')
     if torch.any((tokens < 0) | (tokens >= vocab_size)):

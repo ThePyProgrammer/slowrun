@@ -13,8 +13,9 @@ from slowrun.models.checkpoint import load_model
 
 
 def require_sha(value):
-    if not isinstance(value, str) or len(value) != 64 or any(
-        c not in '0123456789abcdef' for c in value
+    if (
+        not isinstance(value, str) or len(value) != 64
+        or any(c not in '0123456789abcdef' for c in value)
     ):
         raise ValueError('A full SHA-256 identity is required')
 
@@ -49,8 +50,9 @@ class TeacherArtifact:
                 require_sha(value)
             elif key.endswith('_path') and (not isinstance(value, str) or not value):
                 raise ValueError('Teacher artifact paths must be explicit')
-        if not isinstance(self.source_commit, str) or len(self.source_commit) != 40 or any(
-            c not in '0123456789abcdef' for c in self.source_commit
+        if (
+            not isinstance(self.source_commit, str) or len(self.source_commit) != 40
+            or any(c not in '0123456789abcdef' for c in self.source_commit)
         ):
             raise ValueError('Teacher source revision must be a full Git SHA')
         return self
@@ -143,8 +145,10 @@ class TeacherArtifact:
             raise ValueError('Teacher checkpoint/result linkage disagrees')
         for name, digest in manifest['sha256'].items():
             candidate = (directory / name).resolve()
-            if not candidate.is_relative_to(directory.resolve()
-                                            ) or sha256_file(candidate) != digest:
+            if (
+                not candidate.is_relative_to(directory.resolve())
+                or sha256_file(candidate) != digest
+            ):
                 raise ValueError('Teacher training artifact manifest does not verify')
         payload = torch.load(self.checkpoint_path, map_location='cpu', weights_only=True)
         if (
@@ -189,7 +193,10 @@ class FrozenTeacher:
         start = perf_counter()
         self.artifact = artifact
         self.info = artifact.verify()
-        if artifact.tokenizer_sha256 != tokenizer_sha256 or artifact.training_cache_sha256 != training_cache_sha256:
+        if (
+            artifact.tokenizer_sha256 != tokenizer_sha256
+            or artifact.training_cache_sha256 != training_cache_sha256
+        ):
             raise ValueError('Student tokenizer/training cache differs from declared teacher')
         with torch.random.fork_rng(devices=[]):
             self.model = load_model(artifact.checkpoint_path, backend='sdpa', device='cpu')

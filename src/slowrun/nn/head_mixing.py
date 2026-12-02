@@ -16,9 +16,10 @@ class HeadMixing(nn.Module):
 
     def __init__(self, heads, kv_heads, *, mix_values=True):
         super().__init__()
-        if type(heads) is not int or type(
-            kv_heads
-        ) is not int or heads < 1 or kv_heads < 1 or heads % kv_heads:
+        if (
+            type(heads) is not int or type(kv_heads) is not int or heads < 1 or kv_heads < 1
+            or heads % kv_heads
+        ):
             raise ValueError("Positive query heads must be divisible by KV heads")
         if type(mix_values) is not bool:
             raise ValueError("mix_values must be a bool")

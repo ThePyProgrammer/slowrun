@@ -38,7 +38,10 @@ def validate_entropy_runtime(training, runtime):
     if training.entropy_dropout is None:
         return
     training.validate()
-    if runtime.device != 'cpu' or runtime.precision != 'fp32' or runtime.compile or runtime.attention_backend != 'sdpa':
+    if (
+        runtime.device != 'cpu' or runtime.precision != 'fp32' or runtime.compile
+        or runtime.attention_backend != 'sdpa'
+    ):
         raise ValueError('Entropy dropout currently requires eager CPU FP32 SDPA')
 
 

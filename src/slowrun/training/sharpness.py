@@ -30,9 +30,11 @@ def validate_sharpness_runtime(training, runtime, model=None):
         or (torch.distributed.is_initialized() and torch.distributed.get_world_size() != 1)
     ):
         raise ValueError('Sharpness strategies require single-device eager CPU FP32 SDPA')
-    if model is not None and (
-        any(p.dtype != torch.float32
-            for p in model.parameters()) or any(p._backward_hooks for p in model.parameters())
+    if (
+        model is not None and (
+            any(p.dtype != torch.float32
+                for p in model.parameters()) or any(p._backward_hooks for p in model.parameters())
+        )
     ):
         raise ValueError(
             'Sharpness strategies need FP32 parameters without parameter backward hooks'

@@ -69,9 +69,10 @@ def lora_adapters(model, rank=8, *, seed=42, roles=("projection", "output_projec
     candidates = []
     for name, module in model.named_modules():
         declarations = getattr(module, "parameter_roles", {})
-        if isinstance(module,
-                      nn.Linear) and isinstance(declarations,
-                                                dict) and declarations.get("weight") in roles:
+        if (
+            isinstance(module, nn.Linear) and isinstance(declarations, dict)
+            and declarations.get("weight") in roles
+        ):
             candidates.append((name, module))
     # Discover replacements before mutation; finally restores modules and requires_grad flags.
     try:

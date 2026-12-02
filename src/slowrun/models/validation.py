@@ -14,8 +14,10 @@ def selected(selection, index, depth, *, long=False):
         return index < 6
     if selection == "long":
         return long
-    if isinstance(selection,
-                  tuple) and all(isinstance(i, int) and 0 <= i < depth for i in selection):
+    if (
+        isinstance(selection, tuple)
+        and all(isinstance(i, int) and 0 <= i < depth for i in selection)
+    ):
         return index in selection
     raise ValueError(f"Unknown or out-of-range layer selection: {selection!r}")
 
@@ -48,8 +50,10 @@ def window_size(attention, index, depth, context_length):
 
 
 def _norm(value):
-    if value is not None and not isinstance(value,
-                                            (S.RMSNorm, S.LayerNorm)) and not callable(value):
+    if (
+        value is not None and not isinstance(value, (S.RMSNorm, S.LayerNorm))
+        and not callable(value)
+    ):
         raise TypeError("Normalization must be a norm spec, None, or a module factory")
     if isinstance(value, (S.RMSNorm, S.LayerNorm)) and value.eps is not None and value.eps <= 0:
         raise ValueError("Normalization epsilon must be positive")
@@ -81,9 +85,11 @@ def validate_spec(spec):
     _norm(spec.input_norm)
     _norm(spec.final_norm)
     if isinstance(spec.topology, S.Recurrent):
-        if type(spec.topology.passes) is not int or type(
-            spec.topology.backprop_passes
-        ) is not int or spec.topology.passes < 1 or not 1 <= spec.topology.backprop_passes <= spec.topology.passes:
+        if (
+            type(spec.topology.passes) is not int or type(spec.topology.backprop_passes) is not int
+            or spec.topology.passes < 1
+            or not 1 <= spec.topology.backprop_passes <= spec.topology.passes
+        ):
             raise ValueError("Require 1 <= backprop_passes <= passes")
         _norm(spec.topology.norm)
     skip_pairs(spec.topology, spec.depth)
@@ -100,22 +106,27 @@ def validate_spec(spec):
                 or not 0 <= policy.max_rate < 1
             ):
                 raise ValueError("Stochastic depth requires a finite max_rate in [0, 1)")
-        if block.residual is not None and (
-            not isinstance(block.residual, S.EmbeddingMix) or not all(
-                math.isfinite(value) for value in (block.residual.residual, block.residual.anchor)
+        if (
+            block.residual is not None and (
+                not isinstance(block.residual, S.EmbeddingMix) or not all(
+                    math.isfinite(value)
+                    for value in (block.residual.residual, block.residual.anchor)
+                )
             )
         ):
             raise ValueError("Residual mixing must specify finite scale values")
         attention = block.attention
         if attention.head_mixing is not None:
-            if not isinstance(attention.head_mixing, S.HeadMixing) or type(
-                attention.head_mixing.mix_values
-            ) is not bool:
+            if (
+                not isinstance(attention.head_mixing, S.HeadMixing)
+                or type(attention.head_mixing.mix_values) is not bool
+            ):
                 raise ValueError("Head mixing requires a HeadMixing spec with boolean mix_values")
         kv_heads = attention.heads if attention.kv_heads is None else attention.kv_heads
-        if type(attention.heads) is not int or type(
-            kv_heads
-        ) is not int or attention.heads < 1 or kv_heads < 1 or spec.width % attention.heads or attention.heads % kv_heads:
+        if (
+            type(attention.heads) is not int or type(kv_heads) is not int or attention.heads < 1
+            or kv_heads < 1 or spec.width % attention.heads or attention.heads % kv_heads
+        ):
             raise ValueError(
                 "Width must divide by query heads; query heads must divide by KV heads"
             )
@@ -124,9 +135,10 @@ def validate_spec(spec):
         if attention.position is not None:
             rope = attention.position
             rotated = head_dim * rope.rotary_fraction
-            if head_dim % 2 or not 0 < rope.rotary_fraction <= 1 or rotated != int(
-                rotated
-            ) or int(rotated) % 2:
+            if (
+                head_dim % 2 or not 0 < rope.rotary_fraction <= 1 or rotated != int(rotated)
+                or int(rotated) % 2
+            ):
                 raise ValueError("RoPE must rotate a positive even number of head dimensions")
             if rope.base <= 0 or rope.cache_dtype not in ("float32", "bfloat16"):
                 raise ValueError("Invalid RoPE frequency base or cache dtype")
@@ -144,8 +156,9 @@ def validate_spec(spec):
             selected(value.layers, index, spec.depth, long=long)
         if attention.key_shift:
             shift = attention.key_shift
-            if not 0 <= shift.start_fraction < 1 or head_dim * shift.start_fraction != int(
-                head_dim * shift.start_fraction
+            if (
+                not 0 <= shift.start_fraction < 1
+                or head_dim * shift.start_fraction != int(head_dim * shift.start_fraction)
             ):
                 raise ValueError("Key shift must start at an integer head coordinate")
             selected(shift.layers, index, spec.depth, long=long)
@@ -160,9 +173,10 @@ def validate_spec(spec):
             else:
                 raise TypeError("Unknown post-attention component")
         if isinstance(block.mlp, (S.SwiGLU, S.SquaredReLU)):
-            if not math.isfinite(
-                block.mlp.hidden_ratio
-            ) or block.mlp.hidden_ratio <= 0 or block.mlp.round_to < 1:
+            if (
+                not math.isfinite(block.mlp.hidden_ratio) or block.mlp.hidden_ratio <= 0
+                or block.mlp.round_to < 1
+            ):
                 raise ValueError("MLP dimensions must be positive")
         elif not callable(block.mlp):
             raise TypeError("MLP must be a built-in spec or a callable(width) factory")

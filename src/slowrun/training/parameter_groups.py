@@ -11,9 +11,10 @@ def build_parameter_groups(model, spec=None):
     spec = spec or OptimizerSpec()
     if not math.isfinite(spec.head_mix_lr) or spec.head_mix_lr < 0:
         raise ValueError("Head mixing learning rate must be finite and nonnegative")
-    if min(
-        spec.matrix_lr, spec.embedding_lr, spec.readout_lr, spec.scalar_lr, spec.weight_decay
-    ) < 0 or spec.lr_multiplier <= 0:
+    if (
+        min(spec.matrix_lr, spec.embedding_lr, spec.readout_lr, spec.scalar_lr, spec.weight_decay)
+        < 0 or spec.lr_multiplier <= 0
+    ):
         raise ValueError(
             "Learning rates/weight decay must be nonnegative and LR multiplier positive"
         )

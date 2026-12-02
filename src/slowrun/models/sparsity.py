@@ -58,9 +58,10 @@ def install_fixed_masks(model, policy):
             )
         owner, _, local = info.name.rpartition('.')
         module = model.get_submodule(owner)
-        if not isinstance(
-            module, RoleLinear
-        ) or local != 'weight' or module.weight_mask is not None:
+        if (
+            not isinstance(module, RoleLinear) or local != 'weight'
+            or module.weight_mask is not None
+        ):
             raise ValueError('Fixed sparsity requires previously unmasked RoleLinear weights')
 
     # Select flat physical coordinates, then restore each matrix's [rows, cols] mask.
@@ -106,17 +107,21 @@ def validate_fixed_masks(model, values=None, *, state_dict=False):
         prefix = name + '.' if name else ''
         if mask.is_meta:
             continue
-        if mask.dtype != torch.bool or mask.shape != module.weight.shape or mask_hash(
-            mask
-        ) != module._fixed_mask_hash:
+        if (
+            mask.dtype != torch.bool or mask.shape != module.weight.shape
+            or mask_hash(mask) != module._fixed_mask_hash
+        ):
             raise ValueError('Fixed mask changed dtype, shape or immutable topology')
         if values is None:
             weight = module.weight
         else:
             if state_dict:
                 key = prefix + 'weight_mask'
-                if key not in values or values[key].dtype != torch.bool or values[
-                    key].shape != mask.shape or mask_hash(values[key]) != module._fixed_mask_hash:
+                if (
+                    key not in values or values[key].dtype != torch.bool
+                    or values[key].shape != mask.shape
+                    or mask_hash(values[key]) != module._fixed_mask_hash
+                ):
                     raise ValueError(
                         'Checkpoint fixed mask is missing or differs from declared topology'
                     )

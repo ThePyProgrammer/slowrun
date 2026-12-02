@@ -26,9 +26,10 @@ class TrajectorySoup:
         self.basis_size = len(self.blocks[0]["basis"][0])
         next_step = 1
         for index, block in enumerate(self.blocks):
-            if block["start"] != next_step or block["stop"] < block["start"] or len(
-                block["basis"]
-            ) != block["stop"] - block["start"] + 1:
+            if (
+                block["start"] != next_step or block["stop"] < block["start"]
+                or len(block["basis"]) != block["stop"] - block["start"] + 1
+            ):
                 raise ValueError("Soup blocks must cover consecutive 1-based steps")
             if any(
                 len(row) != self.basis_size or any(not math.isfinite(x) for x in row)
@@ -36,16 +37,20 @@ class TrajectorySoup:
             ):
                 raise ValueError("Invalid sketch basis")
             for coefficients in self.coefficients:
-                if len(coefficients) != len(self.blocks) or len(
-                    coefficients[index]
-                ) != self.basis_size or any(not math.isfinite(x) for x in coefficients[index]):
+                if (
+                    len(coefficients) != len(self.blocks)
+                    or len(coefficients[index]) != self.basis_size
+                    or any(not math.isfinite(x) for x in coefficients[index])
+                ):
                     raise ValueError("Invalid member coefficients")
             next_step = block["stop"] + 1
         if next_step != self.horizon + 1 or world_size < 1 or not 0 <= rank < world_size:
             raise ValueError("Invalid horizon or rank configuration")
-        if world_size > 1 and (
-            not dist.is_initialized() or dist.get_world_size() != world_size
-            or dist.get_rank() != rank
+        if (
+            world_size > 1 and (
+                not dist.is_initialized() or dist.get_world_size() != world_size
+                or dist.get_rank() != rank
+            )
         ):
             raise ValueError("Sharded soup requires a matching initialized process group")
 
