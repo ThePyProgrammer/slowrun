@@ -1,0 +1,409 @@
+{
+  "plan": {
+    "schema_version": 1,
+    "request": {
+      "purpose": "authored_text_cpu_diagnostic",
+      "model": {
+        "block": {
+          "attention": {
+            "dropout": 0.0,
+            "head_mixing": null,
+            "heads": 4,
+            "key_shift": null,
+            "kv_heads": null,
+            "position": {
+              "base": 10000.0,
+              "cache_dtype": "float32",
+              "rotary_fraction": 1.0,
+              "type": "RoPE"
+            },
+            "post_attention": [],
+            "qk_norm": null,
+            "type": "Attention",
+            "value_residual": null,
+            "windows": null
+          },
+          "mlp": {
+            "bias": false,
+            "hidden_ratio": 4.0,
+            "round_to": 1,
+            "type": "SquaredReLU"
+          },
+          "norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "residual": null,
+          "stochastic_depth": null,
+          "type": "Block"
+        },
+        "context_length": 16,
+        "depth": 2,
+        "final_norm": {
+          "affine": false,
+          "eps": null,
+          "type": "RMSNorm"
+        },
+        "initialization": {
+          "embedding_std": 1.0,
+          "kind": "tiny",
+          "readout_std": 0.001,
+          "type": "Initialization",
+          "zero_outputs": true
+        },
+        "input_norm": {
+          "affine": false,
+          "eps": null,
+          "type": "RMSNorm"
+        },
+        "pad_vocab_to": 64,
+        "softcap": 15.0,
+        "sparsity": null,
+        "tie_embeddings": false,
+        "topology": {
+          "type": "Sequential"
+        },
+        "type": "GPT",
+        "vocab_size": 256,
+        "width": 32
+      },
+      "training": {
+        "accumulation_steps": 2,
+        "attention_windows": null,
+        "corruption": null,
+        "ema_decay_per_epoch": 0.15,
+        "ema_every": 1,
+        "entropy_dropout": null,
+        "epochs": 6,
+        "grad_clip": null,
+        "meta": {
+          "distance": 0.5,
+          "every": 0,
+          "scope": "mlp"
+        },
+        "objective": {
+          "alignment": "upstream_flat",
+          "anneal_fraction": 0.66,
+          "backend": "torch",
+          "distillation": null,
+          "kind": "ce",
+          "mir": null,
+          "predict": 3,
+          "weights": [
+            1.0,
+            0.5,
+            0.25,
+            0.125
+          ]
+        },
+        "optimizer": {
+          "embedding_lr": 0.03,
+          "head_mix_lr": 0.02,
+          "lr_multiplier": 1.0,
+          "matrix_lr": 0.03,
+          "readout_lr": 0.02,
+          "row_equilibrate": false,
+          "scalar_lr": 0.01,
+          "weight_decay": 0.0
+        },
+        "recurrence_transition_fraction": 0.3,
+        "schedule": {
+          "final_fraction": 0.0,
+          "swa_last_epochs": 2,
+          "warmdown_ratio": 0.3,
+          "warmup_ratio": 0.0,
+          "wd_end": 0.93,
+          "wd_mid": 0.1,
+          "wd_phase1_epoch": 2.0,
+          "wd_phase2_epoch": 8.0,
+          "weight_decay_schedule": false
+        },
+        "step_strategy": null
+      },
+      "runtime": {
+        "attention_backend": "sdpa",
+        "compile": false,
+        "device": "cpu",
+        "precision": "fp32"
+      },
+      "distributed": {
+        "numerics": "fp32_reference",
+        "normalization": "source_rank_mean",
+        "seed": 42,
+        "timeout_seconds": 30.0,
+        "meta_step_schedule": "constant"
+      },
+      "world_size": 2,
+      "batch_size": 2,
+      "total_batch_tokens": 128,
+      "document_shuffle": true,
+      "max_wall_seconds": 180,
+      "candidate": "live",
+      "caches": {
+        "train": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\train.pt",
+        "report": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\report.pt"
+      },
+      "byte_counts": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\byte_counts.pt",
+      "tokenizer_provenance": "Authored ASCII byte tokenizer; one byte/token, not GPT-2.",
+      "dataset_provenance": {
+        "train": {
+          "corpus_id": "slowrun-authored-ascii-v1",
+          "dataset_revision": "authored-ascii-v1",
+          "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+          "start_token": 0,
+          "unique_tokens": 438,
+          "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+          "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+          "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+          "file_sha256": null
+        },
+        "report": {
+          "corpus_id": "slowrun-authored-ascii-v1",
+          "dataset_revision": "authored-ascii-v1",
+          "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+          "start_token": 579,
+          "unique_tokens": 144,
+          "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+          "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+          "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+          "file_sha256": null
+        }
+      }
+    },
+    "model": {
+      "type": "GPT",
+      "vocab_size": 256,
+      "width": 32,
+      "depth": 2,
+      "context_length": 16,
+      "block": {
+        "type": "Block",
+        "attention": {
+          "type": "Attention",
+          "heads": 4,
+          "kv_heads": null,
+          "position": {
+            "type": "RoPE",
+            "rotary_fraction": 1.0,
+            "base": 10000.0,
+            "cache_dtype": "float32"
+          },
+          "qk_norm": null,
+          "value_residual": null,
+          "key_shift": null,
+          "windows": null,
+          "post_attention": [],
+          "dropout": 0.0,
+          "head_mixing": null
+        },
+        "mlp": {
+          "type": "SquaredReLU",
+          "hidden_ratio": 4.0,
+          "round_to": 1,
+          "bias": false
+        },
+        "norm": {
+          "type": "RMSNorm",
+          "affine": false,
+          "eps": null
+        },
+        "residual": null,
+        "stochastic_depth": null
+      },
+      "topology": {
+        "type": "Sequential"
+      },
+      "input_norm": {
+        "type": "RMSNorm",
+        "affine": false,
+        "eps": null
+      },
+      "final_norm": {
+        "type": "RMSNorm",
+        "affine": false,
+        "eps": null
+      },
+      "initialization": {
+        "type": "Initialization",
+        "kind": "tiny",
+        "embedding_std": 1.0,
+        "readout_std": 0.001,
+        "zero_outputs": true
+      },
+      "tie_embeddings": false,
+      "pad_vocab_to": 64,
+      "softcap": 15.0,
+      "sparsity": null
+    },
+    "training": {
+      "epochs": 6,
+      "accumulation_steps": 2,
+      "optimizer": {
+        "matrix_lr": 0.03,
+        "embedding_lr": 0.03,
+        "readout_lr": 0.02,
+        "scalar_lr": 0.01,
+        "lr_multiplier": 1.0,
+        "weight_decay": 0.0,
+        "row_equilibrate": false,
+        "head_mix_lr": 0.02
+      },
+      "objective": {
+        "kind": "ce",
+        "predict": 3,
+        "weights": [
+          1.0,
+          0.5,
+          0.25,
+          0.125
+        ],
+        "alignment": "upstream_flat",
+        "anneal_fraction": 0.66,
+        "backend": "torch",
+        "mir": null,
+        "distillation": null
+      },
+      "schedule": {
+        "warmup_ratio": 0.0,
+        "warmdown_ratio": 0.3,
+        "final_fraction": 0.0,
+        "weight_decay_schedule": false,
+        "wd_phase1_epoch": 2.0,
+        "wd_phase2_epoch": 8.0,
+        "wd_mid": 0.1,
+        "wd_end": 0.93,
+        "swa_last_epochs": 2
+      },
+      "meta": {
+        "every": 0,
+        "distance": 0.5,
+        "scope": "mlp"
+      },
+      "ema_every": 1,
+      "ema_decay_per_epoch": 0.15,
+      "recurrence_transition_fraction": 0.3,
+      "grad_clip": null,
+      "corruption": null,
+      "attention_windows": null,
+      "entropy_dropout": null,
+      "step_strategy": null
+    },
+    "runtime": {
+      "device": "cpu",
+      "precision": "fp32",
+      "attention_backend": "sdpa",
+      "compile": false
+    },
+    "distributed": {
+      "numerics": "fp32_reference",
+      "normalization": "source_rank_mean",
+      "seed": 42,
+      "timeout_seconds": 30.0,
+      "meta_step_schedule": "constant"
+    },
+    "caches": {
+      "train": {
+        "path": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\train.pt",
+        "sha256": "c07e5e1ff1452ed6e6572d8e4ccbf186f637242f72d1ffa6422c88d842867d50",
+        "tokens": {
+          "dtype": "torch.int64",
+          "shape": [
+            438
+          ],
+          "sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f"
+        },
+        "doc_starts": {
+          "dtype": "torch.int64",
+          "shape": [
+            18
+          ],
+          "sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c"
+        },
+        "global_scored_positions": 384,
+        "complete_global_microbatches": 6,
+        "source_unique_tokens": 438
+      },
+      "report": {
+        "path": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\report.pt",
+        "sha256": "0e35a88dd05290d30d81ce80f21868d6951224d4dcd97af5a473ca80fb326ae2",
+        "tokens": {
+          "dtype": "torch.int64",
+          "shape": [
+            144
+          ],
+          "sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc"
+        },
+        "doc_starts": {
+          "dtype": "torch.int64",
+          "shape": [
+            6
+          ],
+          "sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1"
+        },
+        "global_scored_positions": 128,
+        "complete_global_microbatches": 2,
+        "source_unique_tokens": 144
+      }
+    },
+    "byte_counts": {
+      "path": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\byte_counts.pt",
+      "sha256": "7419b18f5afa86b938a19331bf75ba8c25f59e65ff06041ce0547146b3448cbf",
+      "tensor": {
+        "dtype": "torch.int64",
+        "shape": [
+          256
+        ],
+        "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f"
+      }
+    },
+    "code": {
+      "commit": "90670356b2297e60d5cb188fae56eee400fa3731",
+      "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3",
+      "dirty": false
+    },
+    "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+    "source_sha256": "c62b0dc1c0dff102ec2bce38f052720ac1331a8f83bb3ebaaf87b4f22123c586",
+    "hardware": {
+      "world_size": 2,
+      "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "threads": 1,
+      "float32_matmul_precision": "highest",
+      "devices": [
+        "CPU",
+        "CPU"
+      ]
+    },
+    "nominal_updates": 18,
+    "tokenizer_provenance": "Authored ASCII byte tokenizer; one byte/token, not GPT-2.",
+    "dataset_provenance": {
+      "train": {
+        "corpus_id": "slowrun-authored-ascii-v1",
+        "dataset_revision": "authored-ascii-v1",
+        "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+        "start_token": 0,
+        "unique_tokens": 438,
+        "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+        "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+        "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+        "file_sha256": null
+      },
+      "report": {
+        "corpus_id": "slowrun-authored-ascii-v1",
+        "dataset_revision": "authored-ascii-v1",
+        "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+        "start_token": 579,
+        "unique_tokens": 144,
+        "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+        "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+        "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+        "file_sha256": null
+      }
+    },
+    "decision_rule": "Complete source stream epoch termination, finite metrics, rank agreement and all hashes. For diagnostic: final clean train CE below initial; serial reference at rtol1e-4/atol1e-5. Fixed live, no report selection or gain/speed claim.",
+    "timer": "Per-rank entry through verification/group/setup/train/evaluation/checkpoints; parent launcher additionally records spawn/join wall. Checks at phase boundaries cannot preempt Torch. Final root serialization/hash separate; no prewarmed kernels; cold compile included in measured work."
+  },
+  "plan_sha256": "6a5bd734c5cbbabc80204114196b961091d10b1e9cae9bf0b3d2efe8053dff69"
+}

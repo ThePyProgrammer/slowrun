@@ -1,0 +1,1653 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "status": "cpu_validated_h100_pending",
+  "validated_revision": "90670356b2297e60d5cb188fae56eee400fa3731",
+  "baseline_revision": "6b4ec85f77db895e12a848a07313fe368230c233",
+  "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+  "source_sha256": "c62b0dc1c0dff102ec2bce38f052720ac1331a8f83bb3ebaaf87b4f22123c586",
+  "plan": {
+    "schema_version": 1,
+    "request": {
+      "purpose": "authored_text_cpu_diagnostic",
+      "model": {
+        "block": {
+          "attention": {
+            "dropout": 0.0,
+            "head_mixing": null,
+            "heads": 4,
+            "key_shift": null,
+            "kv_heads": null,
+            "position": {
+              "base": 10000.0,
+              "cache_dtype": "float32",
+              "rotary_fraction": 1.0,
+              "type": "RoPE"
+            },
+            "post_attention": [],
+            "qk_norm": null,
+            "type": "Attention",
+            "value_residual": null,
+            "windows": null
+          },
+          "mlp": {
+            "bias": false,
+            "hidden_ratio": 4.0,
+            "round_to": 1,
+            "type": "SquaredReLU"
+          },
+          "norm": {
+            "affine": false,
+            "eps": null,
+            "type": "RMSNorm"
+          },
+          "residual": null,
+          "stochastic_depth": null,
+          "type": "Block"
+        },
+        "context_length": 16,
+        "depth": 2,
+        "final_norm": {
+          "affine": false,
+          "eps": null,
+          "type": "RMSNorm"
+        },
+        "initialization": {
+          "embedding_std": 1.0,
+          "kind": "tiny",
+          "readout_std": 0.001,
+          "type": "Initialization",
+          "zero_outputs": true
+        },
+        "input_norm": {
+          "affine": false,
+          "eps": null,
+          "type": "RMSNorm"
+        },
+        "pad_vocab_to": 64,
+        "softcap": 15.0,
+        "sparsity": null,
+        "tie_embeddings": false,
+        "topology": {
+          "type": "Sequential"
+        },
+        "type": "GPT",
+        "vocab_size": 256,
+        "width": 32
+      },
+      "training": {
+        "accumulation_steps": 2,
+        "attention_windows": null,
+        "corruption": null,
+        "ema_decay_per_epoch": 0.15,
+        "ema_every": 1,
+        "entropy_dropout": null,
+        "epochs": 6,
+        "grad_clip": null,
+        "meta": {
+          "distance": 0.5,
+          "every": 0,
+          "scope": "mlp"
+        },
+        "objective": {
+          "alignment": "upstream_flat",
+          "anneal_fraction": 0.66,
+          "backend": "torch",
+          "distillation": null,
+          "kind": "ce",
+          "mir": null,
+          "predict": 3,
+          "weights": [
+            1.0,
+            0.5,
+            0.25,
+            0.125
+          ]
+        },
+        "optimizer": {
+          "embedding_lr": 0.03,
+          "head_mix_lr": 0.02,
+          "lr_multiplier": 1.0,
+          "matrix_lr": 0.03,
+          "readout_lr": 0.02,
+          "row_equilibrate": false,
+          "scalar_lr": 0.01,
+          "weight_decay": 0.0
+        },
+        "recurrence_transition_fraction": 0.3,
+        "schedule": {
+          "final_fraction": 0.0,
+          "swa_last_epochs": 2,
+          "warmdown_ratio": 0.3,
+          "warmup_ratio": 0.0,
+          "wd_end": 0.93,
+          "wd_mid": 0.1,
+          "wd_phase1_epoch": 2.0,
+          "wd_phase2_epoch": 8.0,
+          "weight_decay_schedule": false
+        },
+        "step_strategy": null
+      },
+      "runtime": {
+        "attention_backend": "sdpa",
+        "compile": false,
+        "device": "cpu",
+        "precision": "fp32"
+      },
+      "distributed": {
+        "numerics": "fp32_reference",
+        "normalization": "source_rank_mean",
+        "seed": 42,
+        "timeout_seconds": 30.0,
+        "meta_step_schedule": "constant"
+      },
+      "world_size": 2,
+      "batch_size": 2,
+      "total_batch_tokens": 128,
+      "document_shuffle": true,
+      "max_wall_seconds": 180,
+      "candidate": "live",
+      "caches": {
+        "train": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\train.pt",
+        "report": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\report.pt"
+      },
+      "byte_counts": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\byte_counts.pt",
+      "tokenizer_provenance": "Authored ASCII byte tokenizer; one byte/token, not GPT-2.",
+      "dataset_provenance": {
+        "train": {
+          "corpus_id": "slowrun-authored-ascii-v1",
+          "dataset_revision": "authored-ascii-v1",
+          "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+          "start_token": 0,
+          "unique_tokens": 438,
+          "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+          "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+          "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+          "file_sha256": null
+        },
+        "report": {
+          "corpus_id": "slowrun-authored-ascii-v1",
+          "dataset_revision": "authored-ascii-v1",
+          "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+          "start_token": 579,
+          "unique_tokens": 144,
+          "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+          "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+          "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+          "file_sha256": null
+        }
+      }
+    },
+    "model": {
+      "type": "GPT",
+      "vocab_size": 256,
+      "width": 32,
+      "depth": 2,
+      "context_length": 16,
+      "block": {
+        "type": "Block",
+        "attention": {
+          "type": "Attention",
+          "heads": 4,
+          "kv_heads": null,
+          "position": {
+            "type": "RoPE",
+            "rotary_fraction": 1.0,
+            "base": 10000.0,
+            "cache_dtype": "float32"
+          },
+          "qk_norm": null,
+          "value_residual": null,
+          "key_shift": null,
+          "windows": null,
+          "post_attention": [],
+          "dropout": 0.0,
+          "head_mixing": null
+        },
+        "mlp": {
+          "type": "SquaredReLU",
+          "hidden_ratio": 4.0,
+          "round_to": 1,
+          "bias": false
+        },
+        "norm": {
+          "type": "RMSNorm",
+          "affine": false,
+          "eps": null
+        },
+        "residual": null,
+        "stochastic_depth": null
+      },
+      "topology": {
+        "type": "Sequential"
+      },
+      "input_norm": {
+        "type": "RMSNorm",
+        "affine": false,
+        "eps": null
+      },
+      "final_norm": {
+        "type": "RMSNorm",
+        "affine": false,
+        "eps": null
+      },
+      "initialization": {
+        "type": "Initialization",
+        "kind": "tiny",
+        "embedding_std": 1.0,
+        "readout_std": 0.001,
+        "zero_outputs": true
+      },
+      "tie_embeddings": false,
+      "pad_vocab_to": 64,
+      "softcap": 15.0,
+      "sparsity": null
+    },
+    "training": {
+      "epochs": 6,
+      "accumulation_steps": 2,
+      "optimizer": {
+        "matrix_lr": 0.03,
+        "embedding_lr": 0.03,
+        "readout_lr": 0.02,
+        "scalar_lr": 0.01,
+        "lr_multiplier": 1.0,
+        "weight_decay": 0.0,
+        "row_equilibrate": false,
+        "head_mix_lr": 0.02
+      },
+      "objective": {
+        "kind": "ce",
+        "predict": 3,
+        "weights": [
+          1.0,
+          0.5,
+          0.25,
+          0.125
+        ],
+        "alignment": "upstream_flat",
+        "anneal_fraction": 0.66,
+        "backend": "torch",
+        "mir": null,
+        "distillation": null
+      },
+      "schedule": {
+        "warmup_ratio": 0.0,
+        "warmdown_ratio": 0.3,
+        "final_fraction": 0.0,
+        "weight_decay_schedule": false,
+        "wd_phase1_epoch": 2.0,
+        "wd_phase2_epoch": 8.0,
+        "wd_mid": 0.1,
+        "wd_end": 0.93,
+        "swa_last_epochs": 2
+      },
+      "meta": {
+        "every": 0,
+        "distance": 0.5,
+        "scope": "mlp"
+      },
+      "ema_every": 1,
+      "ema_decay_per_epoch": 0.15,
+      "recurrence_transition_fraction": 0.3,
+      "grad_clip": null,
+      "corruption": null,
+      "attention_windows": null,
+      "entropy_dropout": null,
+      "step_strategy": null
+    },
+    "runtime": {
+      "device": "cpu",
+      "precision": "fp32",
+      "attention_backend": "sdpa",
+      "compile": false
+    },
+    "distributed": {
+      "numerics": "fp32_reference",
+      "normalization": "source_rank_mean",
+      "seed": 42,
+      "timeout_seconds": 30.0,
+      "meta_step_schedule": "constant"
+    },
+    "caches": {
+      "train": {
+        "path": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\train.pt",
+        "sha256": "c07e5e1ff1452ed6e6572d8e4ccbf186f637242f72d1ffa6422c88d842867d50",
+        "tokens": {
+          "dtype": "torch.int64",
+          "shape": [
+            438
+          ],
+          "sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f"
+        },
+        "doc_starts": {
+          "dtype": "torch.int64",
+          "shape": [
+            18
+          ],
+          "sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c"
+        },
+        "global_scored_positions": 384,
+        "complete_global_microbatches": 6,
+        "source_unique_tokens": 438
+      },
+      "report": {
+        "path": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\report.pt",
+        "sha256": "0e35a88dd05290d30d81ce80f21868d6951224d4dcd97af5a473ca80fb326ae2",
+        "tokens": {
+          "dtype": "torch.int64",
+          "shape": [
+            144
+          ],
+          "sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc"
+        },
+        "doc_starts": {
+          "dtype": "torch.int64",
+          "shape": [
+            6
+          ],
+          "sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1"
+        },
+        "global_scored_positions": 128,
+        "complete_global_microbatches": 2,
+        "source_unique_tokens": 144
+      }
+    },
+    "byte_counts": {
+      "path": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1\\byte_counts.pt",
+      "sha256": "7419b18f5afa86b938a19331bf75ba8c25f59e65ff06041ce0547146b3448cbf",
+      "tensor": {
+        "dtype": "torch.int64",
+        "shape": [
+          256
+        ],
+        "sha256": "924ae03b6111734d8ab1d2d4c88ec6a7da5ba6612c50b2f0e3c27d0511980e0f"
+      }
+    },
+    "code": {
+      "commit": "90670356b2297e60d5cb188fae56eee400fa3731",
+      "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3",
+      "dirty": false
+    },
+    "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+    "source_sha256": "c62b0dc1c0dff102ec2bce38f052720ac1331a8f83bb3ebaaf87b4f22123c586",
+    "hardware": {
+      "world_size": 2,
+      "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "threads": 1,
+      "float32_matmul_precision": "highest",
+      "devices": [
+        "CPU",
+        "CPU"
+      ]
+    },
+    "nominal_updates": 18,
+    "tokenizer_provenance": "Authored ASCII byte tokenizer; one byte/token, not GPT-2.",
+    "dataset_provenance": {
+      "train": {
+        "corpus_id": "slowrun-authored-ascii-v1",
+        "dataset_revision": "authored-ascii-v1",
+        "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+        "start_token": 0,
+        "unique_tokens": 438,
+        "cache_sha256": "9e7455f603e98528db916544292da995c0a55e264a9214f2891d53b9cc8edba4",
+        "tokens_sha256": "c3d7ffc6fc4c9571d1dec9dcb0ec7b7c0285750e0547621711e839541bddbb5f",
+        "document_boundaries_sha256": "65c9f72d13cb85b308baea7efd36298d629f9681d8a71db1e18590901d396b4c",
+        "file_sha256": null
+      },
+      "report": {
+        "corpus_id": "slowrun-authored-ascii-v1",
+        "dataset_revision": "authored-ascii-v1",
+        "tokenizer_sha256": "4c7245146469e0990ccb86981cb8cf38540a8205b0bec899fbacf0065af1c8e0",
+        "start_token": 579,
+        "unique_tokens": 144,
+        "cache_sha256": "1125f0db6e31335609309d92d76e43658cab1024d78d9ebac0e98b54bfe0d42c",
+        "tokens_sha256": "16038962d15320914427c03d58d1f48816915e9be7b4bde7660033bc2accbbbc",
+        "document_boundaries_sha256": "55e52912c765b75e4ef019a3b2e7212d8d52eaa365c75bf1c617a84a479f25f1",
+        "file_sha256": null
+      }
+    },
+    "decision_rule": "Complete source stream epoch termination, finite metrics, rank agreement and all hashes. For diagnostic: final clean train CE below initial; serial reference at rtol1e-4/atol1e-5. Fixed live, no report selection or gain/speed claim.",
+    "timer": "Per-rank entry through verification/group/setup/train/evaluation/checkpoints; parent launcher additionally records spawn/join wall. Checks at phase boundaries cannot preempt Torch. Final root serialization/hash separate; no prewarmed kernels; cold compile included in measured work."
+  },
+  "plan_sha256": "6a5bd734c5cbbabc80204114196b961091d10b1e9cae9bf0b3d2efe8053dff69",
+  "tests": {
+    "passed": 217,
+    "seconds": 187.446,
+    "command": ".venv/Scripts/python.exe -m unittest discover -s tests -v",
+    "local_log": "runs\\distributed_tests.log",
+    "log_sha256": "27f68d4a02506a8164a8f0d26642ae7359b8eaf2491d8950f60f91bc311c025d"
+  },
+  "ranks": [
+    {
+      "schema_version": 1,
+      "status": "complete",
+      "rank": 0,
+      "world_size": 2,
+      "plan_sha256": "6a5bd734c5cbbabc80204114196b961091d10b1e9cae9bf0b3d2efe8053dff69",
+      "code": {
+        "commit": "90670356b2297e60d5cb188fae56eee400fa3731",
+        "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3",
+        "dirty": false
+      },
+      "hardware": {
+        "torch": "2.15.0+cpu",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "threads": 1
+      },
+      "initial_train": {
+        "val_loss": 5.54623266061147,
+        "val_bpb": 8.00152235508057,
+        "evaluated_tokens": 384,
+        "evaluated_bytes": 384
+      },
+      "training_seconds": 0.7579728001728654,
+      "final_train": {
+        "val_loss": 0.5936315804719925,
+        "val_bpb": 0.8564293372620213,
+        "evaluated_tokens": 384,
+        "evaluated_bytes": 384
+      },
+      "report_metrics": {
+        "val_loss": 0.7513091117143631,
+        "val_bpb": 1.0839099296450039,
+        "evaluated_tokens": 128,
+        "evaluated_bytes": 128
+      },
+      "learned": true,
+      "history": [
+        {
+          "step": 1,
+          "epoch": 1,
+          "loss": 5.545899510383606,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 5,
+            "all_gather": 5
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 2,
+          "epoch": 1,
+          "loss": 5.031961798667908,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 10,
+            "all_gather": 10
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 3,
+          "epoch": 1,
+          "loss": 4.373145818710327,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 15,
+            "all_gather": 15
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 4,
+          "epoch": 2,
+          "loss": 3.5876619815826416,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 20,
+            "all_gather": 20
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 5,
+          "epoch": 2,
+          "loss": 2.8259289264678955,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 25,
+            "all_gather": 25
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 6,
+          "epoch": 2,
+          "loss": 2.305330216884613,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 30,
+            "all_gather": 30
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 7,
+          "epoch": 3,
+          "loss": 1.8658938109874725,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 35,
+            "all_gather": 35
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 8,
+          "epoch": 3,
+          "loss": 1.548977017402649,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 40,
+            "all_gather": 40
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 9,
+          "epoch": 3,
+          "loss": 1.278095006942749,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 45,
+            "all_gather": 45
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 10,
+          "epoch": 4,
+          "loss": 1.2084041237831116,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 50,
+            "all_gather": 50
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 11,
+          "epoch": 4,
+          "loss": 0.9753138422966003,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 55,
+            "all_gather": 55
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 12,
+          "epoch": 4,
+          "loss": 0.8593115508556366,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 60,
+            "all_gather": 60
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 13,
+          "epoch": 5,
+          "loss": 0.8237916976213455,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 65,
+            "all_gather": 65
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 14,
+          "epoch": 5,
+          "loss": 0.7501049488782883,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.7625,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 70,
+            "all_gather": 70
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 15,
+          "epoch": 5,
+          "loss": 0.6113954335451126,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.2375000000000001,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 75,
+            "all_gather": 75
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 16,
+          "epoch": 6,
+          "loss": 0.6378608345985413,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.6,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 80,
+            "all_gather": 80
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 17,
+          "epoch": 6,
+          "loss": 0.6097947806119919,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.3125,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 85,
+            "all_gather": 85
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 18,
+          "epoch": 6,
+          "loss": 0.6681728512048721,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.08750000000000002,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 90,
+            "all_gather": 90
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        }
+      ],
+      "step_seconds": [
+        0.041078700218349695,
+        0.03842070000246167,
+        0.056883799843490124,
+        0.03546609962359071,
+        0.03610670007765293,
+        0.03976840013638139,
+        0.037485700100660324,
+        0.03301639994606376,
+        0.034964899998158216,
+        0.03770390013232827,
+        0.03547730017453432,
+        0.03700699983164668,
+        0.036981099750846624,
+        0.03636510018259287,
+        0.03662410005927086,
+        0.03550180001184344,
+        0.036335399840027094,
+        0.03474549995735288
+      ],
+      "applied_updates": 18,
+      "nominal_updates": 18,
+      "valid_training_targets": 2304,
+      "input_token_presentations": 2304,
+      "microbatches": 72,
+      "objective_calls": 72,
+      "optimizer_shards": {
+        "0": {
+          "step": 18,
+          "exp_avg": [
+            128,
+            32
+          ],
+          "exp_avg_sq": [
+            128,
+            32
+          ]
+        },
+        "1": {
+          "step": 18,
+          "exp_avg": [
+            16,
+            256
+          ],
+          "exp_avg_sq": [
+            16,
+            256
+          ]
+        },
+        "2": {
+          "momentum_buffer": [
+            4,
+            32,
+            32
+          ],
+          "second_momentum_buffer": [
+            4,
+            32,
+            1
+          ]
+        },
+        "10": {
+          "momentum_buffer": [
+            1,
+            32,
+            128
+          ],
+          "second_momentum_buffer": [
+            1,
+            1,
+            128
+          ]
+        },
+        "12": {
+          "momentum_buffer": [
+            1,
+            128,
+            32
+          ],
+          "second_momentum_buffer": [
+            1,
+            128,
+            1
+          ]
+        }
+      },
+      "wall_seconds": 5.515630700159818,
+      "peak_allocated_bytes": null,
+      "peak_reserved_bytes": null,
+      "cold_compile_note": "No prewarming; any cold model/update compilation is included in the recorded training/step wall."
+    },
+    {
+      "schema_version": 1,
+      "status": "complete",
+      "rank": 1,
+      "world_size": 2,
+      "plan_sha256": "6a5bd734c5cbbabc80204114196b961091d10b1e9cae9bf0b3d2efe8053dff69",
+      "code": {
+        "commit": "90670356b2297e60d5cb188fae56eee400fa3731",
+        "dirty_diff_sha256": "501dd232fa5ec4a965157e07ed5e38e1b41ef42a35ffaf021030adecdc3ab3f3",
+        "dirty": false
+      },
+      "hardware": {
+        "torch": "2.15.0+cpu",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "threads": 1
+      },
+      "initial_train": {
+        "val_loss": 5.54623266061147,
+        "val_bpb": 8.00152235508057,
+        "evaluated_tokens": 384,
+        "evaluated_bytes": 384
+      },
+      "training_seconds": 0.7579143000766635,
+      "final_train": {
+        "val_loss": 0.5936315804719925,
+        "val_bpb": 0.8564293372620213,
+        "evaluated_tokens": 384,
+        "evaluated_bytes": 384
+      },
+      "report_metrics": {
+        "val_loss": 0.7513091117143631,
+        "val_bpb": 1.0839099296450039,
+        "evaluated_tokens": 128,
+        "evaluated_bytes": 128
+      },
+      "learned": true,
+      "history": [
+        {
+          "step": 1,
+          "epoch": 1,
+          "loss": 5.545899510383606,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 5,
+            "all_gather": 5
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 2,
+          "epoch": 1,
+          "loss": 5.031961798667908,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 10,
+            "all_gather": 10
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 3,
+          "epoch": 1,
+          "loss": 4.373145818710327,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 15,
+            "all_gather": 15
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 4,
+          "epoch": 2,
+          "loss": 3.5876619815826416,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 20,
+            "all_gather": 20
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 5,
+          "epoch": 2,
+          "loss": 2.8259289264678955,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 25,
+            "all_gather": 25
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 6,
+          "epoch": 2,
+          "loss": 2.305330216884613,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 30,
+            "all_gather": 30
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 7,
+          "epoch": 3,
+          "loss": 1.8658938109874725,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 35,
+            "all_gather": 35
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 8,
+          "epoch": 3,
+          "loss": 1.548977017402649,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 40,
+            "all_gather": 40
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 9,
+          "epoch": 3,
+          "loss": 1.278095006942749,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 45,
+            "all_gather": 45
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 10,
+          "epoch": 4,
+          "loss": 1.2084041237831116,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 50,
+            "all_gather": 50
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 11,
+          "epoch": 4,
+          "loss": 0.9753138422966003,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 55,
+            "all_gather": 55
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 12,
+          "epoch": 4,
+          "loss": 0.8593115508556366,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 60,
+            "all_gather": 60
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 13,
+          "epoch": 5,
+          "loss": 0.8237916976213455,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 1.0,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 65,
+            "all_gather": 65
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 14,
+          "epoch": 5,
+          "loss": 0.7501049488782883,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.7625,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 70,
+            "all_gather": 70
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 15,
+          "epoch": 5,
+          "loss": 0.6113954335451126,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.2375000000000001,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 75,
+            "all_gather": 75
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 16,
+          "epoch": 6,
+          "loss": 0.6378608345985413,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.6,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 80,
+            "all_gather": 80
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 17,
+          "epoch": 6,
+          "loss": 0.6097947806119919,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.3125,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 85,
+            "all_gather": 85
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        },
+        {
+          "step": 18,
+          "epoch": 6,
+          "loss": 0.6681728512048721,
+          "tokens": 128,
+          "input_token_presentations": 128,
+          "microbatches": 4,
+          "objective_calls": 4,
+          "passes": 1,
+          "optimizer_updated": true,
+          "meta_applied": false,
+          "lr_multiplier": 0.08750000000000002,
+          "weight_decay": 0.0,
+          "normalization": "source_rank_mean",
+          "numerics": "fp32_reference",
+          "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+          "collective_counts": {
+            "reduce_scatter": 90,
+            "all_gather": 90
+          },
+          "collective_counts_scope": "Optimizer gradient/parameter collectives only; excludes presence, phase, metadata and metric guards."
+        }
+      ],
+      "step_seconds": [
+        0.040801599621772766,
+        0.03838409995660186,
+        0.05698970006778836,
+        0.03548539988696575,
+        0.03606359986588359,
+        0.040009899996221066,
+        0.03751150006428361,
+        0.03299110010266304,
+        0.03489809995517135,
+        0.037639500107616186,
+        0.03556860005483031,
+        0.037491099908947945,
+        0.03695529978722334,
+        0.036610400304198265,
+        0.03670950001105666,
+        0.035593800246715546,
+        0.036354399751871824,
+        0.034757100045681
+      ],
+      "applied_updates": 18,
+      "nominal_updates": 18,
+      "valid_training_targets": 2304,
+      "input_token_presentations": 2304,
+      "microbatches": 72,
+      "objective_calls": 72,
+      "optimizer_shards": {
+        "0": {
+          "step": 18,
+          "exp_avg": [
+            128,
+            32
+          ],
+          "exp_avg_sq": [
+            128,
+            32
+          ]
+        },
+        "1": {
+          "step": 18,
+          "exp_avg": [
+            16,
+            256
+          ],
+          "exp_avg_sq": [
+            16,
+            256
+          ]
+        },
+        "2": {
+          "momentum_buffer": [
+            4,
+            32,
+            32
+          ],
+          "second_momentum_buffer": [
+            4,
+            32,
+            1
+          ]
+        },
+        "10": {
+          "momentum_buffer": [
+            1,
+            32,
+            128
+          ],
+          "second_momentum_buffer": [
+            1,
+            1,
+            128
+          ]
+        },
+        "12": {
+          "momentum_buffer": [
+            1,
+            128,
+            32
+          ],
+          "second_momentum_buffer": [
+            1,
+            128,
+            1
+          ]
+        }
+      },
+      "wall_seconds": 5.485430600121617,
+      "peak_allocated_bytes": null,
+      "peak_reserved_bytes": null,
+      "cold_compile_note": "No prewarming; any cold model/update compilation is included in the recorded training/step wall."
+    }
+  ],
+  "serial_reference": {
+    "description": "Independent serial rank-local CE accumulation followed by explicit average gradients and AST-extracted source update kernels with the declared FP32 cast.",
+    "rows": [
+      {
+        "step": 1,
+        "loss": 5.545899510383606,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 2,
+        "loss": 5.031961798667908,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 3,
+        "loss": 4.373145818710327,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 4,
+        "loss": 3.5876617431640625,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 5,
+        "loss": 2.8259289264678955,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 6,
+        "loss": 2.305330216884613,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 7,
+        "loss": 1.865893840789795,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 8,
+        "loss": 1.5489768981933594,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 9,
+        "loss": 1.2780950367450714,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 10,
+        "loss": 1.2084040641784668,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 11,
+        "loss": 0.9753137528896332,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 12,
+        "loss": 0.8593114465475082,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 13,
+        "loss": 0.8237918168306351,
+        "lr_multiplier": 1.0
+      },
+      {
+        "step": 14,
+        "loss": 0.7501047849655151,
+        "lr_multiplier": 0.7625
+      },
+      {
+        "step": 15,
+        "loss": 0.611395537853241,
+        "lr_multiplier": 0.2375000000000001
+      },
+      {
+        "step": 16,
+        "loss": 0.6378608494997025,
+        "lr_multiplier": 0.6
+      },
+      {
+        "step": 17,
+        "loss": 0.6097946912050247,
+        "lr_multiplier": 0.3125
+      },
+      {
+        "step": 18,
+        "loss": 0.6681727170944214,
+        "lr_multiplier": 0.08750000000000002
+      }
+    ],
+    "report_metrics": {
+      "val_loss": 0.751308873295784,
+      "val_bpb": 1.083909585679702,
+      "evaluated_tokens": 128,
+      "evaluated_bytes": 128
+    },
+    "training_seconds": 2.196557499933988,
+    "max_parameter_absolute_error": 2.1457672119140625e-06,
+    "max_optimizer_state_absolute_error": 1.7136335372924805e-07,
+    "max_loss_absolute_error": 2.384185791015625e-07,
+    "rtol": 0.0001,
+    "atol": 1e-05
+  },
+  "portable_verification": {
+    "all_ranks_complete_and_learned": true,
+    "rank_metrics_equal": true,
+    "serial_weights_state_losses_metrics_match": true,
+    "source_kernel_cpu_bitwise_tests_pass": true,
+    "source_loader_order_tests_pass": true,
+    "readout_source_coordinate_shards_validated": true,
+    "exact_presentation_target_call_counts": true,
+    "all_file_hashes_verified": true,
+    "source_schedule_horizon_preserved": true
+  },
+  "hardware_validation": {
+    "h100": false,
+    "nccl": false,
+    "fa3": false,
+    "fp8": false,
+    "compile": false,
+    "reason": "CPU-only Torch build; no CUDA devices available. Issue3 remains open; no GPU campaign launched."
+  },
+  "artifact_hashes": {
+    "byte_counts.pt": "7419b18f5afa86b938a19331bf75ba8c25f59e65ff06041ce0547146b3448cbf",
+    "launcher.json": "d8334e04b535a4692dc918b45c7c8cb9326a4ca4276915d1524110e582420aaa",
+    "plan.json": "e9db3614a81a808864ee5ed2f7e39cd3e91ae6568ffe48ac70c244d850670e7e",
+    "preparation.json": "0030ec6b2ece327d21c00456bcf20e5e68151bbb914dd7d55bdcccbae239bc4e",
+    "rendezvous": "64b065955c23063f1ab947db0fc53a877735e7b04c0fe041a6651604b7762f4e",
+    "report.pt": "0e35a88dd05290d30d81ce80f21868d6951224d4dcd97af5a473ca80fb326ae2",
+    "run/artifacts.json": "1de40b9502ab37dcb65cced94dd6e9d919055dc62148777d10b2ab7db9de070d",
+    "run/checkpoint/manifest.json": "f1802cdb75317e226b26fcc1ee974bdb4ea65bc3d9e62e4b0dc412e50916882c",
+    "run/checkpoint/model.pt": "23c804d500ba31d9a63182c9e843847d9b45e21f2dc0f905255e0aa71d380a2d",
+    "run/checkpoint/optimizer_rank0.pt": "846ef27316bbab84be2118057f65db6d44bb31cc8e5c750ce7537819f0fd16b7",
+    "run/checkpoint/optimizer_rank1.pt": "eab2bbb40ab141aeef3b5c905a446e5b0c4a02f01f3360592c836c50d5a0a177",
+    "run/rank0.json": "b71d90d2cc2b6801f12dc6480a435a707338068d2746eeba2eeb53f67a0ff14c",
+    "run/rank1.json": "e32fe5e75c3d5d24bbf29fcf4bfd2c137c9cd9536cb621e544dd3d874fb291eb",
+    "run/result.json": "25011161808e56e105de422367893d18d8afc262d9c60bd79debb50982931492",
+    "train.pt": "c07e5e1ff1452ed6e6572d8e4ccbf186f637242f72d1ffa6422c88d842867d50"
+  },
+  "verified_artifact_count": 15,
+  "local_artifact_root": "C:\\Users\\pgupta453\\projects\\slowrun\\runs\\distributed_validation_v1",
+  "costs": {
+    "preparation": {
+      "initial_preparation_seconds": 2.4684965000487864,
+      "training_launched": false
+    },
+    "launcher": {
+      "wall_seconds": 8.635345499962568,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "timer": "Parent process spawn through join/cleanup; child phase/setup/train/eval/checkpoint work included, final launcher JSON write excluded."
+    },
+    "rank_wall_max_seconds": 5.515630700159818,
+    "training_seconds_max": 0.7579728001728654,
+    "final_publication_seconds": 0.018568600062280893,
+    "successful_audit_seconds": 4.389973699580878,
+    "note": "Parent launcher includes spawn/join; rank wall overlaps it. Serial oracle/audit additionally timed, within shared180s execution budget. Preparation and publication writing are separate. No throughput or peak CPU memory claim."
+  },
+  "test_reference_correction": {
+    "initial_tests": 6,
+    "initial_failures": 1,
+    "initial_seconds": 13.789,
+    "cause": "Independent document-MTP reference omitted document attention masks.",
+    "corrected": true,
+    "library_math_or_tolerances_changed": false
+  },
+  "exclusions": [
+    "Required full eight-H100 baseline evidence unavailable; issue3 stays open.",
+    "CPU FP32 learning study and CPU source-kernel bitwise tests are separate numerical claims.",
+    "Composable initialization/scalar grouping/compile graph boundaries are not literal full-program reproduction.",
+    "No source score, statistical gain, 900-second result, full deterministic resume or atomic optimizer rollback."
+  ]
+}

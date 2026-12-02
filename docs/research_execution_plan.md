@@ -26,7 +26,8 @@ Parent roadmap: [#1](https://github.com/ThePyProgrammer/slowrun/issues/1). Use t
 | Issue | Stage | Acceptance dependencies |
 | --- | --- | --- |
 | [#2: Freeze reproducible Slowrun study protocols and experiment records](https://github.com/ThePyProgrammer/slowrun/issues/2) | 0 - foundation | None |
-| [#3: Implement and validate an opt-in distributed runner for composable Tiny Track models](https://github.com/ThePyProgrammer/slowrun/issues/3) | 0 - benchmark prerequisite | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#3: Implement a source-traced distributed runner with portable reference validation](https://github.com/ThePyProgrammer/slowrun/issues/3) | 0 - runner implementation | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
+| [#37: Validate the distributed Slowrun baseline on eight H100 GPUs](https://github.com/ThePyProgrammer/slowrun/issues/37) | 0 - hardware benchmark prerequisite | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#3](https://github.com/ThePyProgrammer/slowrun/issues/3) |
 | [#4: Add opt-in lightweight IHA head mixing with source-traced initialization and optimizer roles](https://github.com/ThePyProgrammer/slowrun/issues/4) | 1 - first Tiny candidates | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
 | [#5: Add source-compatible stochastic depth with explicit recurrence and U-Net semantics](https://github.com/ThePyProgrammer/slowrun/issues/5) | 1 - first Tiny candidates | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
 | [#6: Add deterministic training-input corruption and a corruption by MTP ablation](https://github.com/ThePyProgrammer/slowrun/issues/6) | 1 - first Tiny candidates | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
@@ -41,8 +42,15 @@ Parent roadmap: [#1](https://github.com/ThePyProgrammer/slowrun/issues/1). Use t
 | [#15: Implement cached entropy-guided input dropout with matched random-mask controls](https://github.com/ThePyProgrammer/slowrun/issues/15) | 3 - targeted regularization | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#6](https://github.com/ThePyProgrammer/slowrun/issues/6) |
 | [#16: Implement a reference-checked Functional-SAM training strategy distinct from meta-gradients](https://github.com/ThePyProgrammer/slowrun/issues/16) | 3 - optimization research | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
 | [#17: Add experimental fixed parameter sparsity with explicit Muon and weight-decay semantics](https://github.com/ThePyProgrammer/slowrun/issues/17) | 3 - separate architecture study | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2) |
-| [#18: Run and publish the preregistered Tiny candidate ablations with full completion evidence](https://github.com/ThePyProgrammer/slowrun/issues/18) | 4 - live evidence | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#3](https://github.com/ThePyProgrammer/slowrun/issues/3), [#4](https://github.com/ThePyProgrammer/slowrun/issues/4), [#5](https://github.com/ThePyProgrammer/slowrun/issues/5), [#6](https://github.com/ThePyProgrammer/slowrun/issues/6) |
+| [#18: Run and publish the preregistered Tiny candidate ablations with full completion evidence](https://github.com/ThePyProgrammer/slowrun/issues/18) | 4 - live evidence | [#2](https://github.com/ThePyProgrammer/slowrun/issues/2), [#3](https://github.com/ThePyProgrammer/slowrun/issues/3), [#37](https://github.com/ThePyProgrammer/slowrun/issues/37), [#4](https://github.com/ThePyProgrammer/slowrun/issues/4), [#5](https://github.com/ThePyProgrammer/slowrun/issues/5), [#6](https://github.com/ThePyProgrammer/slowrun/issues/6) |
 <!-- issue-index-end -->
+
+On 2026-12-02 the user explicitly requested separating unavailable H100 testing
+from implementation. #3 owns the portable runner; #37 owns the unchanged hardware
+protocol/full-baseline evidence and natively blocks #18. The
+[original #3 record](https://github.com/ThePyProgrammer/slowrun/issues/3#issuecomment-7356020010)
+preserves its pre-split acceptance criteria. No GPU validation is claimed, and the
+parent's hardware/live gates remain open.
 
 ### Stage 0 Establish a reproducible baseline
 
@@ -60,7 +68,8 @@ dispatch. A wrapper that exposes eight ranks without synchronizing the intended
 gradients does not satisfy this requirement.
 
 Gate: protocol/schema regression tests pass, a fixed-text diagnostic learns, and
-the distributed baseline has the hardware evidence required by its issue.
+the distributed baseline has the hardware evidence required by #37. The portable
+implementation in #3 can complete independently of that deferred hardware work.
 CPU/Gloo tests establish a narrower correctness claim; GPU evidence remains open
 until measured. Source-record reproduction is a separate claim from runner
 correctness and must state remaining differences.

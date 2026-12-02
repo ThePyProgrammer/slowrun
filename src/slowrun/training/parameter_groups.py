@@ -7,7 +7,7 @@ from .config import OptimizerSpec
 from .optim import MuonAdamW
 
 
-def build_optimizer(model, spec=None):
+def build_parameter_groups(model, spec=None):
     spec = spec or OptimizerSpec()
     if not math.isfinite(spec.head_mix_lr) or spec.head_mix_lr < 0:
         raise ValueError("Head mixing learning rate must be finite and nonnegative")
@@ -51,6 +51,12 @@ def build_optimizer(model, spec=None):
     expected = {id(p) for p in model.parameters() if p.requires_grad}
     if len(assigned) != len(set(assigned)) or set(assigned) != expected:
         raise ValueError("Optimizer roles must assign each trainable parameter exactly once")
+    return groups
+
+
+def build_optimizer(model, spec=None):
+    spec=spec or OptimizerSpec()
+    groups=build_parameter_groups(model,spec)
     from slowrun.models.sparsity import masked_parameters,validate_fixed_masks
     validate_fixed_masks(model)
     return MuonAdamW(groups, row_equilibrate=spec.row_equilibrate,parameter_masks=masked_parameters(model))

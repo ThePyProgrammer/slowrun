@@ -96,6 +96,7 @@ learning rate/decay and suggests model/epoch/ensemble choices under an explicit 
 | [`backends`](src/slowrun/backends/) | Portable SDPA and explicitly selected, lazily loaded FA3/FP8 paths |
 | [`recipes`](src/slowrun/recipes/) | Source-traced combinations and the two frozen soup configurations |
 | [`runtime`](src/slowrun/runtime/) | Devices, AMP, distributed metadata, seeds, and logging |
+| [`distributed`](src/slowrun/distributed/) | Opt-in source-traced sharded runner, process lifecycle, frozen plans and rank artifacts |
 | [`qlabs`](src/slowrun/qlabs/) | The earlier portable study implementation, retained as an independent reference |
 
 Shared components do not import the `qlabs` recipe. Model specs contain no
@@ -124,6 +125,11 @@ python -m slowrun.studies --output runs/baseline_diagnostic --run
 
 For fixed projection masks, explicit masked-Muon semantics and dense controls
 with matched active capacity, see the [fixed sparsity guide](docs/fixed_sparsity.md).
+
+For source-style reduce-scatter/all-gather training and its CPU/Gloo validation
+scope, see the [distributed runner guide](docs/distributed_runner.md). Eight-H100
+throughput, FA3/FP8 and compiled execution remain
+[hardware validation work in #37](https://github.com/ThePyProgrammer/slowrun/issues/37).
 
 For a Jupyter/Colab workflow that installs and imports the public package, use
 the **[composable Tiny Track notebook](notebooks/tiny_track_composable.ipynb)**.

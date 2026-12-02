@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "status": "template_not_executable_or_measured",
+  "issue": 37,
+  "origin_issue": 3,
+  "scope_transfer_record": "https://github.com/ThePyProgrammer/slowrun/issues/3#issuecomment-7356020010",
+  "source_commit": "ee822184ef48d5dc7390f717fe61ae4df32f0526",
+  "required_before_freeze": {
+    "authorized_node_and_total_campaign_budget": null,
+    "exact_code_revision_and_resolved_model_training_runtime": null,
+    "canonical_fineweb_100M_train_10M_validation_cache_and_tokenizer_hashes": null,
+    "hardware_inventory_driver_cuda_nccl_triton_fa3_versions": null,
+    "seed_list_and_reference_run_artifacts": null,
+    "source_BF16_numerical_tolerances_registered_before_measurement": null,
+    "full_horizon_derived_from_actual_source_packed_cache": null,
+    "compile_warmup_and_training_timer_policy": null
+  },
+  "proposed_topology": {"nodes": 1, "gpus": 8, "gpu": "H100", "backend": "nccl"},
+  "source_profile_to_resolve": {
+    "recipe": "tiny_current",
+    "total_input_tokens_per_update": 524288,
+    "per_rank_batch": 32,
+    "context_length": 2048,
+    "accumulation_steps": 1,
+    "numerics": "source",
+    "normalization": "source_rank_mean",
+    "precision": "bf16",
+    "parameter_policy": "embedding BF16, other parameters FP32",
+    "horizon": "round(actual consumed global packed positions per epoch * source epochs / total input tokens per update)",
+    "candidates": "fixed live first; any later selection must be separately frozen"
+  },
+  "required_comparisons": [
+    "Mapped source/local forward, gradient, warm optimizer state and update checks at actual shapes/dtypes",
+    "NCCL AVG ownership and final replica checks for sharded Adam, transposed readout and padded Muon groups",
+    "Explicit FA3/Hopper FP8 MTP and compiled custom-method dispatch contract checks",
+    "Full source schedule baseline artifact, with meta gating and original source differences recorded",
+    "Cold compilation/warmup, steady update, evaluation/checkpoint, training total and complete process wall separately recorded",
+    "Per-rank peak allocated/reserved memory, CE nats/token, BPB, updates, unique source tokens and repeated presentations",
+    "No source score or 900-second claim unless the actual frozen comparison supports it"
+  ],
+  "stop_rules": [
+    "No launch until every required identity, ceiling and tolerance is supplied and immutable protocol published",
+    "Stop on rank disagreement, nonfinite values, unsupported backend, OOM or exhausted approved budget; retain failure artifacts",
+    "Keep issue37 open if the full hardware criterion remains incomplete; CPU evidence does not substitute"
+  ]
+}

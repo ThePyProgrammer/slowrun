@@ -25,6 +25,15 @@ Embedding/anchor mixing remains outside the masked delta, matching the source's
 external mixing boundary. Recurrence redraws on each invocation in this library.
 The Q Labs MIT notice below also covers this adaptation.
 
+The opt-in distributed/ package adapts the optimizer-owned reduce-scatter and
+all-gather implementation, AdamW/Muon kernels, infinite packed loader, schedules
+and training loop from tiny/train.py at
+ee822184ef48d5dc7390f717fe61ae4df32f0526. Source-mode BF16 conversions and sharded
+state ownership are preserved. CPU/Gloo transport, explicit FP32 reference mode,
+presence/failure guards, global-valid normalization and checkpoint manifests are
+documented extensions. These paths do not establish H100 throughput or score
+reproduction. The Q Labs MIT notice below covers these adaptations.
+
 MIT License
 
 Copyright (c) 2025 Q Labs
