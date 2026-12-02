@@ -239,6 +239,7 @@ def _collect(model, batches, byte_counts, contract):
             visits += x.numel()
             if logits.shape != (*y.shape, contract.vocab_size) or not torch.isfinite(logits).all():
                 raise ValueError("Model returned incompatible or nonfinite real-vocabulary logits")
+            # [B, T, V] -> [valid_targets, V]; gather the original label's probability only.
             selected = y[valid].long()
             log_probs.append(
                 logits.float().log_softmax(-1)[valid].gather(1, selected[:,
@@ -370,6 +371,7 @@ def mixture_log_probs(caches, weights, *, chunk_size=65536):
 
 def _mixture(caches, weights, chunk_size):
     """Internal reduction over caches already checked at the public boundary."""
+    # joint: [active_members, chunk_targets]; logsumexp reduces members, retaining targets.
     first = caches[0]
     active = [i for i, w in enumerate(weights) if w > 0]
     parts = []
@@ -489,6 +491,8 @@ def fit_ensemble(calibration_caches, spec=None):
     converged = spec.method == "uniform"
     if spec.method == "em":
         for _ in range(spec.max_iterations):
+            # Responsibilities normalize the [members, targets] joint over members,
+            # then sum targets to produce one EM weight update per member.
             totals = torch.zeros_like(weights)
             for start in range(0, first.log_probs.numel(), spec.chunk_size):
                 joint = torch.stack(

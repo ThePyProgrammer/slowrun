@@ -19,6 +19,7 @@ class LossMetrics:
         self.token_count = self.byte_count = 0
 
     def update(self, losses, targets, byte_counts, *, ignore_index=-1):
+        # Flatten matching target axes; each valid token contributes once to CE totals.
         losses, targets = losses.detach().reshape(-1), targets.reshape(-1)
         if losses.numel() != targets.numel():
             raise ValueError("One loss per target token is required")
@@ -26,6 +27,8 @@ class LossMetrics:
         targets, losses = targets[valid], losses[valid]
         if targets.numel() and (targets.min() < 0 or targets.max() >= byte_counts.numel()):
             raise ValueError("Target token is outside the byte lookup table")
+
+        # BPB excludes zero-byte special tokens from nats, while CE includes valid specials.
         counts = byte_counts.to(targets.device)[targets]
         self.loss_sum += losses.sum().item()
         self.token_count += targets.numel()
@@ -40,6 +43,8 @@ class LossMetrics:
             )
             dist.all_reduce(totals, op=dist.ReduceOp.SUM)
             loss, tokens, nats, text_bytes = totals.tolist()
+
+        # Divide only after optional global sums, so uneven rank sizes stay correctly weighted.
         if tokens == 0 or text_bytes == 0:
             raise ValueError("Validation must contain nonempty text bytes")
         return dict(

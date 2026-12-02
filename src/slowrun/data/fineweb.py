@@ -47,6 +47,8 @@ def prepare_data(cfg, root="fineweb_data_current", *, dataset_revision=None):
         ):
             print("Reusing verified cache:", directory)
             return tuple(paths)
+
+    # Cache misses traverse the dataset once: reserve validation before collecting training.
     directory.mkdir(parents=True, exist_ok=True)
     kwargs = dict(name="sample-10BT", split="train", streaming=True)
     if dataset_revision:
