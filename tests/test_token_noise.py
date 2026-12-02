@@ -139,6 +139,7 @@ class TokenNoiseTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 model.forward_from_embeddings(embeddings, **kwargs)
+
         torch.testing.assert_close(
             model.forward_from_embeddings(embeddings),
             model.head(model.forward_features_from_embeddings(embeddings)),
@@ -155,6 +156,7 @@ class TokenNoiseTests(unittest.TestCase):
         draw = sample_token_noise(
             spec, tokens, vocab_size=31, side='student', step=0, document_ids=docs
         )
+
         self.assertTrue(torch.all((draw.ids != 0) & (draw.ids != 30) & (draw.ids < 31)))
         actual, stats = project_token_noise(model, tokens, draw)
         expected = []
@@ -202,6 +204,7 @@ class TokenNoiseTests(unittest.TestCase):
             changed = tokens.clone()
             changed[:, -1] = 31
             self.assertTrue(torch.equal(draw.ids, sample(noise, side, changed).ids))
+
         self.assertFalse(torch.equal(teacher.ids, student.ids))
         self.assertFalse(torch.equal(teacher.coefficients, student.coefficients))
         self.assertTrue(torch.equal(rng, torch.get_rng_state()))
@@ -254,6 +257,7 @@ class TokenNoiseTests(unittest.TestCase):
         ), patch('torch.randn', side_effect=AssertionError('Zero drew noise')
                  ), patch('torch.randint', side_effect=AssertionError('Zero drew IDs')):
             y = zero.step([self.batch()], total_steps=4)
+
         self.assertEqual(x['loss'], y['loss'])
         self.assertTrue(torch.equal(after, torch.get_rng_state()))
         for p, q in zip(a.parameters(), b.parameters()):
@@ -331,6 +335,7 @@ class TokenNoiseTests(unittest.TestCase):
             soft_targets.append(
                 (teacher.logits(x, document_ids=d, noise_draw=draw)[:, :2] / 2).softmax(-1)
             )
+
         torch.testing.assert_close(*predictions, rtol=0, atol=0)
         torch.testing.assert_close(*soft_targets, rtol=0, atol=0)
         self.assertEqual(teacher.fingerprint(), initial)
@@ -350,6 +355,7 @@ class TokenNoiseTests(unittest.TestCase):
         with patch.object(teacher.model, 'forward_from_embeddings', side_effect=failure):
             with self.assertRaisesRegex(RuntimeError, 'noisy teacher error'):
                 teacher.logits(batch['tokens'], noise_draw=draw)
+
         self.assertTrue(torch.equal(rng, torch.get_rng_state()))
         self.assertEqual(teacher.fingerprint(), initial)
         for phase in ('forward', 'backward'):
@@ -401,6 +407,7 @@ class TokenNoiseTests(unittest.TestCase):
             model, TrainingSpec(epochs=2, objective=ObjectiveSpec(distillation=self.config(base)))
         )
         result = trainer.fit([self.batch()] * 2, max_steps=1)
+
         self.assertEqual(result.history[0]['distillation']['perturbation']['stage'], 'early')
         self.assertEqual(result.steps, 1)
         with self.assertRaisesRegex(ValueError, 'original planned horizon'):
@@ -421,6 +428,7 @@ class TokenNoiseTests(unittest.TestCase):
             accumulation_steps=2,
             objective=ObjectiveSpec(distillation=self.config(TokenNoiseSpec(until_update=1)))
         )
+
         self.assertEqual(training_from_dict(asdict(config)), config)
         legacy = asdict(config)
         legacy['objective']['distillation'].pop('perturbation')

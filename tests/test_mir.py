@@ -148,6 +148,7 @@ class MIRTests(unittest.TestCase):
                 rows.append(trainer.step([batch()], total_steps=2))
             states.append(torch.get_rng_state().clone())
             counts.append(len(calls))
+
         self.assertEqual(counts, [1, 1])
         self.assertEqual(rows[0], rows[1])
         self.assertTrue(torch.equal(*states))
@@ -162,6 +163,7 @@ class MIRTests(unittest.TestCase):
         original = {k: v.clone() for k, v in b.items()}
         before = torch.get_rng_state().clone()
         first = objective.mask_batch(b, rank=0, epoch=2, step=4, stream=1)
+
         self.assertTrue(torch.equal(before, torch.get_rng_state()))
         torch.rand(200)
         repeated = objective.mask_batch(b, rank=0, epoch=2, step=4, stream=1)
@@ -226,6 +228,7 @@ class MIRTests(unittest.TestCase):
         expected.backward()
         originals = [p.detach().clone() for p in reference.parameters()]
         row = trainer.step([b, second], total_steps=2)
+
         self.assertEqual([name for name, _ in seen], ['clean', 'masked', 'clean', 'masked'])
         self.assertEqual(row['tokens'], sum(counts))
         self.assertEqual(row['mir']['clean_forward_calls'], 2)
@@ -261,6 +264,7 @@ class MIRTests(unittest.TestCase):
             )
         )
         row = trainer.step([batch()], total_steps=1)
+
         self.assertEqual(row['passes'], 2)
         self.assertEqual(modes, [False, False, True, True] * 2)
         self.assertEqual([x[0] for x in seen], ['clean', 'masked'])

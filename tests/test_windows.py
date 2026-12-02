@@ -146,6 +146,7 @@ class WindowScheduleTests(unittest.TestCase):
             optimizer=torch.optim.SGD(model.parameters(), lr=0.01)
         )
         result = trainer.fit(batches() * 2, max_steps=1)
+
         self.assertEqual(result.history[0]['attention_windows']['planned_updates'], 6)
         self.assertEqual(result.history[0]['attention_windows']['per_layer'], [2, 8])
         self.assertTrue(all(b.attention.training_window is None for b in model.blocks))
@@ -261,6 +262,7 @@ class WindowScheduleTests(unittest.TestCase):
         k = torch.zeros(1, 6, 2, 2)
         v = torch.arange(6, dtype=torch.float32).view(1, 6, 1, 1).expand(1, 6, 2, 2)
         actual = SDPA()(q, k, v, window_size=(2, 0))
+
         torch.testing.assert_close(actual[0, 5], torch.full((4, 2), 4.0), rtol=0, atol=0)
         model = build_gpt(spec()).train()
         called = []
@@ -296,6 +298,7 @@ class WindowScheduleTests(unittest.TestCase):
             restored = load_model(path)
             self.assertEqual(evaluate_model(restored, source, counts), baseline)
             self.assertTrue(all(b.attention.training_window is None for b in restored.blocks))
+
         self.assertEqual(model.spec.to_dict(), before)
 
     def test_forward_and_backward_failure_restore_prior_override(self):

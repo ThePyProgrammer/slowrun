@@ -98,6 +98,7 @@ class FIMTests(unittest.TestCase):
             shifted = result.tokens[1:].clone().masked_fill(result.roles[1:] != 1, -1)
             self.assertEqual(shifted.tolist(), labels)
         empty = fim_permutation(torch.tensor([], dtype=torch.int64), policy, a=0, b=0)
+
         self.assertEqual(empty.tokens.tolist(), [10, 11, 12])
         self.assertEqual(raw.tolist(), [0, 2, 3, 4, 5, 9])
         self.assertEqual(fim_choice(torch.tensor([2]), policy).reason, 'short')
@@ -122,6 +123,7 @@ class FIMTests(unittest.TestCase):
             self.assertEqual(batch['document_ids'].tolist(), [doc])
             self.assertEqual(batch['positions'].tolist(), list(range(8)))
         totals = loader.accounting()['totals']
+
         self.assertEqual(
             totals,
             dict(
@@ -177,6 +179,7 @@ class FIMTests(unittest.TestCase):
                           training=False).batches()
         )
         enabled = list(build_batches(cache, model_spec(), data_spec(), training=False).batches())
+
         self.assertEqual(len(original), len(enabled))
         self.assertTrue(all(torch.equal(x[k], y[k]) for x, y in zip(original, enabled) for k in x))
         with patch('slowrun.data.fim.torch.Generator', side_effect=AssertionError('zero made RNG')):
@@ -187,6 +190,7 @@ class FIMTests(unittest.TestCase):
         policy = data_spec(0.25, 0.25).fim
         before = torch.get_rng_state().clone()
         choices = [fim_choice(body, policy, epoch=1, document_id=i) for i in range(256)]
+
         self.assertTrue(torch.equal(before, torch.get_rng_state()))
         torch.rand(100)
         self.assertEqual(
@@ -366,6 +370,7 @@ class FIMTests(unittest.TestCase):
         trainer = Trainer(build_gpt(model_spec()), TrainingSpec(epochs=1, accumulation_steps=2))
         result = trainer.fit(loader, max_steps=1)
         totals = loader.accounting()['totals']
+
         self.assertEqual(result.steps, 1)
         self.assertEqual(totals['yielded_batches'], 2)
         self.assertEqual(totals['input_presentations'], 16)

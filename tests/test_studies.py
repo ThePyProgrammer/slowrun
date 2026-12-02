@@ -200,6 +200,7 @@ class RecordingTests(unittest.TestCase):
         now[0] = 12.1
         with self.assertRaises(StudyBudgetExceeded):
             budget.check()
+
         self.assertAlmostEqual(budget.elapsed, 2.1)
 
     def test_independent_counts_include_accumulation_tail_masks_and_recurrence(self):
@@ -417,6 +418,7 @@ class RecordingTests(unittest.TestCase):
         )[:2]
         first.step(batches)
         second.step(batches)
+
         self.assertEqual(sum(seen), 8)
         for a, b in zip(model.parameters(), other.parameters()):
             torch.testing.assert_close(a, b, rtol=0, atol=0)

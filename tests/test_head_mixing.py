@@ -183,6 +183,7 @@ class HeadMixingTests(unittest.TestCase):
         coefficients = [torch.randn_like(y) for y in actual]
         sum((y * c).sum() for y, c in zip(actual, coefficients)).backward()
         sum((y * c).sum() for y, c in zip(expected, coefficients)).backward()
+
         torch.testing.assert_close(x.grad, z.grad, rtol=1e-10, atol=1e-12)
         for name, p in a.named_parameters():
             if p.grad is not None:
@@ -212,6 +213,7 @@ class HeadMixingTests(unittest.TestCase):
         docs = torch.tensor([[0, 0, 0, 0, 1, 1, 1, 1]]).expand(2, -1)
         actual = a(x, anchor, positions, docs)
         expected = explicit_attention(reference, z, anchor, positions, docs)
+
         torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
         weights = torch.randn_like(actual)
         (actual * weights).sum().backward()
@@ -229,6 +231,7 @@ class HeadMixingTests(unittest.TestCase):
         optimizer = build_optimizer(model, config)
         mixes = {id(info.parameter) for info in model.parameter_info() if info.role == 'head_mix'}
         group = next(g for g in optimizer.param_groups if g.get('role') == 'head_mix')
+
         self.assertEqual({id(p) for p in group['params']}, mixes)
         self.assertEqual(group['kind'], 'adamw')
         self.assertEqual(group['lr'], 0.03)
@@ -289,6 +292,7 @@ class HeadMixingTests(unittest.TestCase):
         with lora_adapters(model):
             with self.assertRaisesRegex(ValueError, 'without adapters or hooks'):
                 model(torch.ones(1, 8, dtype=torch.long))
+
         self.assertEqual([id(p) for p in model.parameters()], [id(p) for p in originals])
         # Hooked projection calls are rejected rather than quietly bypassed.
         handle = model.blocks[0].attention.c_q.register_forward_hook(lambda m, a, y: y)

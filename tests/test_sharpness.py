@@ -197,6 +197,7 @@ class SharpnessTests(unittest.TestCase):
         expected_momentum = muon_momentum(0) * warm + h + 0.04 * initial
         with patch.object(optimizer, 'step', wraps=optimizer.step) as step:
             row = trainer.step(batches(), total_steps=4)
+
         self.assertEqual(step.call_count, 1)
         self.assertTrue(row['optimizer_updated'])
         torch.testing.assert_close(
@@ -221,6 +222,7 @@ class SharpnessTests(unittest.TestCase):
         objective(meta, parts[0]['tokens'], parts[0]['targets']).backward()
         with temporary_adaptation(list(meta.parameters()), 0.3):
             objective(meta, parts[1]['tokens'], parts[1]['targets']).backward()
+
         self.assertGreater(float((fs.weights.grad - sam.weights.grad).norm()), 1e-3)
         self.assertGreater(float((fs.weights.grad - meta.weights.grad).norm()), 1e-3)
 
@@ -282,6 +284,7 @@ class SharpnessTests(unittest.TestCase):
             side_effect=AssertionError('Zero used shadows')
         ):
             y = zero.step([batch], total_steps=4)
+
         self.assertEqual(x['loss'], y['loss'])
         self.assertTrue(torch.equal(after, torch.get_rng_state()))
         for p, q in zip(a.parameters(), b.parameters()):
@@ -302,6 +305,7 @@ class SharpnessTests(unittest.TestCase):
         expected = torch.get_rng_state().clone()
         torch.set_rng_state(rng)
         sharpness_gradients(model, batches(), SharpnessSpec(rho=0.3))
+
         self.assertTrue(torch.equal(expected, torch.get_rng_state()))
         self.assertEqual(float(model.counter), 0)
         self.assertEqual(len(model.seen), 4)
@@ -425,6 +429,7 @@ class SharpnessTests(unittest.TestCase):
         state = {}
         _, expected = analytic(model.weights.detach(), batches(), 'functional_sam', 0.3, epsilon=10)
         sharpness_gradients(model, batches(), SharpnessSpec(rho=0.3, epsilon=10), state=state)
+
         torch.testing.assert_close(model.weights.grad, expected, rtol=1e-5, atol=1e-6)
         self.assertLess(state['actual_displacement_norm'], 0.3)
         self.assertIsNone(model.unused.grad)
@@ -440,6 +445,7 @@ class SharpnessTests(unittest.TestCase):
         )
         joined = {key: torch.cat([b[key] for b in parts]) for key in parts[0]}
         sharpness_gradients(combined, [joined], SharpnessSpec(rho=0.3))
+
         torch.testing.assert_close(model.weights.grad, combined.weights.grad, rtol=1e-5, atol=1e-6)
         self.assertEqual([id(b) for b in observed], [id(b) for b in parts] * 2)
 

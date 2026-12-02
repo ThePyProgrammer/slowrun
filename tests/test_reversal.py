@@ -69,6 +69,7 @@ class ReversalTests(unittest.TestCase):
             self.assertEqual(tokens.tolist(), original)
             self.assertEqual(sorted(result.tolist()), sorted(original))
             self.assertTrue(torch.equal(reverse_document(result, (0, 9)), tokens))
+
         self.assertEqual(reverse_document(torch.tensor([1, 2, 3])).tolist(), [3, 2, 1])
         with self.assertRaises(ValueError):
             reverse_document(torch.ones(2, 2))
@@ -97,6 +98,7 @@ class ReversalTests(unittest.TestCase):
             control_target_slots_ignored=2,
             padding_target_slots_ignored=3
         )
+
         self.assertEqual(ledger['totals'], expected)
         epoch = ledger['epochs'][0]
         self.assertEqual(epoch['reversed_documents'], 2)
@@ -134,6 +136,7 @@ class ReversalTests(unittest.TestCase):
         enabled_eval = list(
             build_batches(cache, model_spec(), data_spec(0.5), training=False).batches()
         )
+
         self.assertTrue(
             all(torch.equal(x[k], y[k]) for x, y in zip(original, enabled_eval) for k in x)
         )
@@ -320,6 +323,7 @@ class ReversalTests(unittest.TestCase):
         loader = build_batches(source(), model_spec(), settings)
         trainer = Trainer(build_gpt(model_spec()), TrainingSpec(epochs=1, accumulation_steps=2))
         result = trainer.fit(loader, max_steps=1)
+
         self.assertEqual(result.steps, 1)
         totals = loader.accounting()['totals']
         self.assertEqual(totals['yielded_batches'], 2)

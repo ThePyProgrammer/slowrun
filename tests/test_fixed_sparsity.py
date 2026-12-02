@@ -136,6 +136,7 @@ class FixedSparsityTests(unittest.TestCase):
         after = torch.get_rng_state().clone()
         torch.manual_seed(42)
         sparse = build_gpt(sparse_spec())
+
         self.assertTrue(torch.equal(after, torch.get_rng_state()))
         report = sparsity_report(sparse)
         self.assertEqual(report['total_parameters'], sum(p.numel() for p in dense.parameters()))
@@ -177,6 +178,7 @@ class FixedSparsityTests(unittest.TestCase):
             ]
         )
         actual = model(x)
+
         torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
         actual.square().sum().backward()
         expected.square().sum().backward()
@@ -268,6 +270,7 @@ class FixedSparsityTests(unittest.TestCase):
             torch.testing.assert_close(
                 p, torch.tensor(w, dtype=torch.float32), rtol=1e-5, atol=1e-6
             )
+
         self.assertNotIn(unused, opt.state)
         self.assertEqual(float(unused[0].detach()), float(torch.tensor(0.4)))
         saved = copy.deepcopy(opt.state_dict())
@@ -289,6 +292,7 @@ class FixedSparsityTests(unittest.TestCase):
         first = Trainer(a)
         second = Trainer(b)
         batch = dict(tokens=torch.tensor([[1, 2, 3, 4]]), targets=torch.tensor([[2, 3, 4, 5]]))
+
         self.assertEqual(a.state_dict().keys(), b.state_dict().keys())
         self.assertFalse(masked_parameters(b))
         for step in range(3):
@@ -317,6 +321,7 @@ class FixedSparsityTests(unittest.TestCase):
             )
         )
         masks = sparsity_report(model)['masks']
+
         self.assertEqual(len(masks), 12)
         self.assertFalse(any(m['parameter'].startswith(('embedding', 'head')) for m in masks))
         batch = dict(tokens=torch.tensor([[1, 2, 3, 4]]), targets=torch.tensor([[2, 3, 4, 5]]))
@@ -376,6 +381,7 @@ class FixedSparsityTests(unittest.TestCase):
         model = nn.Sequential(a, b)
         with self.assertRaisesRegex(ValueError, 'authoritative'):
             install_fixed_masks(model, S.FixedSparsity())
+
         self.assertIsNone(a.weight_mask)
         self.assertIsNone(b.weight_mask)
         shared = RoleLinear(3, 3)
@@ -399,6 +405,7 @@ class FixedSparsityTests(unittest.TestCase):
             explicit = build_gpt(spec, device='meta')
             self.assertTrue(all(p.is_meta for p in explicit.parameters()))
             self.assertEqual(sparsity_report(explicit)['mask_buffer_bytes'], 0)
+
         self.assertTrue(report['metadata_only'])
         self.assertEqual(report['mask_buffer_bytes'], 0)
         self.assertTrue(torch.equal(rng, torch.get_rng_state()))

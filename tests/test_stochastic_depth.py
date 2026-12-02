@@ -98,6 +98,7 @@ class StochasticDepthTests(unittest.TestCase):
             output.square().sum().backward()
             self.assertTrue(torch.equal(before, torch.get_rng_state()))
             results.append(output)
+
         self.assertTrue(torch.equal(*results))
         for left, right in zip(baseline.parameters(), zero.parameters()):
             self.assertTrue(torch.equal(left.grad, right.grad))
@@ -191,6 +192,7 @@ class StochasticDepthTests(unittest.TestCase):
             'slowrun.nn.transformer.torch.rand', side_effect=[torch.tensor(d) for d in draws]
         ) as rng:
             actual = execution(blocks, x, torch.arange(1))
+
         self.assertEqual(rng.call_count, 9)
         self.assertEqual(modes, [False] * 8 + [True] * 4)
         # Independent scalar arithmetic: skips 0 -> 3 and 1 -> 2, original
@@ -255,6 +257,7 @@ class StochasticDepthTests(unittest.TestCase):
                     self.assertEqual(drops, 0)
                     self.assertTrue(torch.equal(before, torch.get_rng_state()))
         one = replace(spec(0.1), depth=1)
+
         self.assertEqual(build_gpt(one).blocks[0].drop_prob, 0)
         mixed = replace(spec(), block=(spec().block, spec(0.2).block, spec(0.1).block))
         self.assertEqual([b.drop_prob for b in build_gpt(mixed).blocks], [0, 0.1, 0.1])
@@ -275,6 +278,7 @@ class StochasticDepthTests(unittest.TestCase):
 
         with patch('slowrun.nn.transformer.torch.rand', side_effect=draw):
             block(torch.ones(2, 4, 16), torch.ones(2, 4, 16), torch.arange(4))
+
         self.assertEqual(events, ['mask', 'attention'])
 
     def test_validation_codec_checkpoint_descriptions_and_legacy_recipes(self):
@@ -288,6 +292,7 @@ class StochasticDepthTests(unittest.TestCase):
             build_gpt(replace(spec(), block=replace(spec().block, stochastic_depth=0.1)))
         config = spec(0.05, topology=S.Recurrent(body=S.UNet(), passes=2))
         decoded = S.from_dict(json.loads(json.dumps(config.to_dict())))
+
         self.assertEqual(config, decoded)
         model = build_gpt(decoded).eval()
         description = model.describe()
