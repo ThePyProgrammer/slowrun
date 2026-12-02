@@ -81,6 +81,8 @@ def resolve_attention_windows(model, schedule, *, step, total_steps):
     schedule.validate(context_length=model.spec.context_length, total_steps=total_steps)
     if type(step) is not int or not 0 <= step < total_steps:
         raise ValueError('Window schedule step must be inside the original planned horizon')
+
+    # Select a stage on planned updates, then expand short/long choices to physical layers.
     index = max(i for i, stage in enumerate(schedule.stages) if stage.start_update <= step)
     stage = schedule.stages[index]
     windows = []

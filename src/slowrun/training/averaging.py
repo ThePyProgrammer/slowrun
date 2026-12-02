@@ -29,6 +29,7 @@ class ParameterEMA:
         self.updates += 1
 
     def corrected(self):
+        # Each named tensor keeps its parameter shape; correction uses actual EMA update count.
         if not self.updates:
             return None
         return {n: value / (1 - self.beta ** self.updates) for n, value in self.values.items()}
@@ -48,6 +49,7 @@ def load_parameters(model, values):
         raise ValueError("Snapshot parameter names and shapes must match the model")
     from slowrun.models.sparsity import validate_fixed_masks
     validate_fixed_masks(model, values)
+
     for name, p in parameters.items():
         p.copy_(values[name].to(p.device, p.dtype))
 

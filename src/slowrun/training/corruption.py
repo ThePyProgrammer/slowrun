@@ -69,6 +69,8 @@ class InputCorruption:
                 if metadata.shape != tokens.shape:
                     raise ValueError(f"{name} must match the input shape for corruption")
                 eligible = eligible & (metadata.bool() if name == "loss_mask" else metadata >= 0)
+
+        # Eligibility is [batch, time]. Optional [batch, 1] rates broadcast only over time.
         eligible_cpu = eligible.cpu()
         count = int(eligible_cpu.sum())
         if rates is not None:
@@ -88,6 +90,8 @@ class InputCorruption:
         output = dict(batch, tokens=tokens.clone())
         if not count:
             return CorruptionResult(output, None, 0, 0, None)
+
+        # Draw a full fixed layout from an isolated stream, then restrict writes to eligible slots.
         generator = torch.Generator(device="cpu").manual_seed(seed)
         selected = (
             torch.rand(tokens.shape, generator=generator, device="cpu", dtype=torch.float32)
