@@ -54,6 +54,7 @@ def spec(*, enabled=True, kv_heads=4, mix_values=True, topology=None):
 
 def explicit_mix(values, mix, heads):
     """Independent reference: sum already-projected activations, never weights."""
+    # [..., heads * head_width] -> [..., input_head, head_width]; mix[output_head, input_head].
     values = values.reshape(*values.shape[:-1], heads, -1)
     return torch.stack(
         [sum(mix[i, j] * values[..., j, :] for j in range(heads)) for i in range(heads)], dim=-2
@@ -61,6 +62,7 @@ def explicit_mix(values, mix, heads):
 
 
 def explicit_attention(attention, x, anchor, positions, documents):
+    # x/anchor: [batch, time, width]; Q has query heads while K/V retain kv_heads.
     b, t, _ = x.shape
     mixing = attention.head_mixing
     q = explicit_mix(attention.c_q(x), mixing.q_mix,

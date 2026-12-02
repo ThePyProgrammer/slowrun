@@ -44,6 +44,7 @@ def sparse_spec(rate=0.5, **kwargs):
 
 def muon_reference(weight, gradient, momentum, variance, mask, *, beta, lr, wd, equilibrate):
     """Independent NumPy dense polynomial algebra and masked energy normalization."""
+    # Physical tensors are [rows, cols]; variance keeps [rows, 1] or [1, cols].
     w = weight.copy()
     w[~mask] = 0
     g = gradient.copy()
@@ -62,6 +63,8 @@ def muon_reference(weight, gradient, momentum, variance, mask, *, beta, lr, wd, 
         else:
             gram = x @ x.T
             x = a * x + b * (gram @ x) + c * (gram @ gram @ x)
+
+    # Mask again after dense polar mixing, then preserve the masked Frobenius norm.
     x[~mask] = 0
     axis = -1 if x.shape[0] >= x.shape[1] else -2
     stat = np.mean(x * x, axis=axis, keepdims=True)

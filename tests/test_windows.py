@@ -231,11 +231,13 @@ class WindowScheduleTests(unittest.TestCase):
                 actual = att(x, x, torch.arange(8), ids)
 
                 def projections(value, weight, heads):
+                    # [B=2, T=8, width=16] -> [B, heads, T, head_width=4].
                     return F.linear(value, weight).view(2, 8, heads, 4).transpose(1, 2)
 
                 q = projections(ref, att.c_q.weight, 4)
                 k = projections(ref, att.c_k.weight, kv_heads).repeat_interleave(4 // kv_heads, 1)
                 v = projections(ref, att.c_v.weight, kv_heads).repeat_interleave(4 // kv_heads, 1)
+                # [batch, query_time, key_time]; singleton head axis broadcasts below.
                 mask = torch.zeros(2, 8, 8, dtype=torch.bool)
                 for row in range(2):
                     for i in range(8):

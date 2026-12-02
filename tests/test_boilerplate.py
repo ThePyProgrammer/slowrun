@@ -164,6 +164,7 @@ class TensorFunctionTests(unittest.TestCase):
             keys, values = (
                 x.repeat_interleave(heads // kv_heads, dim=2).transpose(1, 2) for x in (k, v)
             )
+            # [batch, query_heads, query_time, key_time]; explicit GQA replication above.
             logits = q.transpose(1, 2) @ keys.mT / 2
             for row in range(tq):
                 for column in range(tk):
