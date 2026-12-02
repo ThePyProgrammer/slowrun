@@ -175,8 +175,9 @@ def train(cfg, train_path, val_path, byte_counts):
                     f"{entry['tokens_per_second']:,.0f} tok/s, recurrence={entry['iterations']}, MG={entry['mg_applied']}"
                 )
         assess("live", epoch)
-        if cfg.swa_last_epochs and epoch > cfg.num_epochs - min(
-            cfg.swa_last_epochs, cfg.num_epochs
+        if (
+            cfg.swa_last_epochs
+            and epoch > cfg.num_epochs - min(cfg.swa_last_epochs, cfg.num_epochs)
         ):
             path = directory / f"late_epoch_{epoch:03d}.pt"
             torch.save(parameter_snapshot(raw_model), path)

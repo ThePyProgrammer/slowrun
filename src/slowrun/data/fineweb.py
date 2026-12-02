@@ -42,8 +42,9 @@ def prepare_data(cfg, root="fineweb_data_current", *, dataset_revision=None):
     paths = [directory / "train.pt", directory / "val.pt"]
     if manifest_path.exists() and all(p.exists() for p in paths):
         manifest = json.loads(manifest_path.read_text())
-        if manifest.get("spec") == spec and all(
-            sha256_file(p) == manifest["sha256"][p.name] for p in paths
+        if (
+            manifest.get("spec") == spec
+            and all(sha256_file(p) == manifest["sha256"][p.name] for p in paths)
         ):
             print("Reusing verified cache:", directory)
             return tuple(paths)

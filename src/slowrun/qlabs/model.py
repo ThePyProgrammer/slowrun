@@ -208,9 +208,10 @@ class GPT(nn.Module):
         return x
 
     def forward(self, idx, targets=None, *, iterations=1, mtp_weights=None, reduction="mean"):
-        if not 1 <= iterations <= self.config.num_iterations or idx.size(
-            1
-        ) > self.config.sequence_len:
+        if (
+            not 1 <= iterations <= self.config.num_iterations
+            or idx.size(1) > self.config.sequence_len
+        ):
             raise ValueError("Invalid recurrence / sequence length")
         x = norm(self.wte(idx))
         anchor = x

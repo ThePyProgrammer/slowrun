@@ -33,8 +33,10 @@ class PackedData:
         self.starts = self.data["doc_starts"].long()
         if self.tokens.ndim != 1 or self.starts.ndim != 1:
             raise ValueError("Tokens and document starts must be one-dimensional")
-        if not self.starts.numel() or self.starts[0] != 0 or self.tokens.numel(
-        ) < cfg.device_batch_size * (cfg.sequence_len + 1):
+        if (
+            not self.starts.numel() or self.starts[0] != 0
+            or self.tokens.numel() < cfg.device_batch_size * (cfg.sequence_len + 1)
+        ):
             raise ValueError("Not enough valid data for one complete microbatch")
         if self.tokens.min() < 0 or self.tokens.max() >= cfg.vocab_size:
             raise ValueError("Token IDs do not match the configured vocabulary")

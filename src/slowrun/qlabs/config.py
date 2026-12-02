@@ -67,7 +67,10 @@ class TinyConfig:
         if not self.window_pattern or set(self.window_pattern) - set("SL"):
             raise ValueError("window_pattern uses S and L")
 
-        if not 1 <= self.mtp_predict <= 4 or self.num_iterations < 1 or self.train_backprop_iterations < 1:
+        if (
+            not 1 <= self.mtp_predict <= 4 or self.num_iterations < 1
+            or self.train_backprop_iterations < 1
+        ):
             raise ValueError("Invalid MTP / recurrence count")
 
         if not 0 <= self.iteration_transition_ratio <= 1 or not 0 < self.mtp_anneal_frac <= 1:
@@ -82,7 +85,10 @@ class TinyConfig:
         if self.wd_phase1_epoch < 0 or self.wd_phase2_epoch <= self.wd_phase1_epoch:
             raise ValueError("WD phases must increase")
 
-        if self.max_steps < 0 or self.eval_batches < 0 or self.mg_every < 0 or self.swa_last_epochs < 0:
+        if (
+            self.max_steps < 0 or self.eval_batches < 0 or self.mg_every < 0
+            or self.swa_last_epochs < 0
+        ):
             raise ValueError("Counts must be nonnegative")
 
         if self.mg_every and self.effective_tokens // self.sequence_len < 2:

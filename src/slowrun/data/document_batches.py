@@ -31,8 +31,10 @@ class DocumentBatches:
             raise ValueError("Flat tokens and document starts beginning at zero are required")
         if torch.any(starts[1:] <= starts[:-1]) or int(starts[-1]) >= self.tokens.numel():
             raise ValueError("Document boundaries must increase within the token stream")
-        if self.tokens.numel(
-        ) and (self.tokens.min() < 0 or self.tokens.max() >= model_spec.vocab_size):
+        if (
+            self.tokens.numel()
+            and (self.tokens.min() < 0 or self.tokens.max() >= model_spec.vocab_size)
+        ):
             raise ValueError("Token IDs are outside the model vocabulary")
         self.docs = self.tokens.tensor_split(starts[1:].tolist())
         self.source_docs = torch.arange(self.tokens.numel()).tensor_split(

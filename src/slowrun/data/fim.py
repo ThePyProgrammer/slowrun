@@ -71,9 +71,10 @@ def fim_permutation(tokens, spec, *, a, b, mode="psm"):
 def fim_choice(tokens, spec, *, epoch=1, document_id=0, fragment_id=0):
     """Stateless CPU route/pivots shared by all rank shards."""
     spec.validate()
-    if any(
-        type(i) is not int or not 0 <= i < 2 ** 63 for i in (epoch, document_id, fragment_id)
-    ) or epoch < 1:
+    if (
+        any(type(i) is not int or not 0 <= i < 2 ** 63 for i in (epoch, document_id, fragment_id))
+        or epoch < 1
+    ):
         raise ValueError("FIM identity requires epoch >= 1 and nonnegative doc/fragment IDs")
     lo, hi, interior = _body(tokens, spec)
     if spec.probability == 0:

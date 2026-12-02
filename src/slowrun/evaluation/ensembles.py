@@ -34,8 +34,9 @@ def _tensor_hash(value):
 
 
 def _sha(value):
-    if not isinstance(value, str) or len(value) != 64 or any(
-        c not in "0123456789abcdef" for c in value
+    if (
+        not isinstance(value, str) or len(value) != 64
+        or any(c not in "0123456789abcdef" for c in value)
     ):
         raise ValueError("A full SHA-256 identity is required")
 
@@ -532,8 +533,10 @@ def evaluate_ensemble(selection, report_caches):
         raise ValueError("Final scoring requires report caches")
     first = _aligned(report_caches)
     chosen = EnsembleSelection.from_dict(selection.to_dict()).to_dict()
-    if chosen["members"] != [list(_member_key(c)) for c in report_caches
-                             ] or chosen["contract"] != first.metadata["contract"]:
+    if (
+        chosen["members"] != [list(_member_key(c)) for c in report_caches]
+        or chosen["contract"] != first.metadata["contract"]
+    ):
         raise ValueError("Report candidate order or evaluator differs from the frozen selection")
     calibration, report = chosen["calibration_split"], first.metadata["split"]
     overlap = (
