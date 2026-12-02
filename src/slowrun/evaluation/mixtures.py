@@ -34,7 +34,9 @@ def evaluate_soup(model, soup, batches, byte_counts):
                 tokens, targets = batch.pop("tokens"), batch.pop("targets")
                 batch.pop("loss_mask", None)
                 log_prob = log_weight - objective.token_losses(model, tokens, targets, **batch)
-                mixed[index] = log_prob if mixed[index] is None else torch.logaddexp(mixed[index], log_prob)
+                mixed[index] = log_prob if mixed[index] is None else torch.logaddexp(
+                    mixed[index], log_prob
+                )
         for log_prob, batch in zip(mixed, batches):
             targets = batch["targets"].to(device)
             if batch.get("loss_mask") is not None:

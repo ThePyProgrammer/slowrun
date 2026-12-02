@@ -35,10 +35,16 @@ class LossMetrics:
     def compute(self, *, distributed=False, device="cpu"):
         loss, tokens, nats, text_bytes = self.loss_sum, self.token_count, self.nats, self.byte_count
         if distributed and dist.is_available() and dist.is_initialized():
-            totals = torch.tensor([loss, tokens, nats, text_bytes], dtype=torch.float64, device=device)
+            totals = torch.tensor(
+                [loss, tokens, nats, text_bytes], dtype=torch.float64, device=device
+            )
             dist.all_reduce(totals, op=dist.ReduceOp.SUM)
             loss, tokens, nats, text_bytes = totals.tolist()
         if tokens == 0 or text_bytes == 0:
             raise ValueError("Validation must contain nonempty text bytes")
-        return dict(val_loss=loss / tokens, val_bpb=nats / (math.log(2) * text_bytes),
-                    evaluated_tokens=int(tokens), evaluated_bytes=int(text_bytes))
+        return dict(
+            val_loss=loss / tokens,
+            val_bpb=nats / (math.log(2) * text_bytes),
+            evaluated_tokens=int(tokens),
+            evaluated_bytes=int(text_bytes)
+        )

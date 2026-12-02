@@ -18,7 +18,9 @@ def evaluate_documents(model, documents, byte_counts, spec=None):
     """
     spec = spec or EvaluationSpec(mode="strided")
     if spec.mode not in ("strided", "ttt") or not 1 <= spec.stride <= model.spec.context_length:
-        raise ValueError("Document evaluation requires strided/ttt mode and stride <= context length")
+        raise ValueError(
+            "Document evaluation requires strided/ttt mode and stride <= context length"
+        )
     if spec.adaptation_steps < 0 or spec.adaptation_lr <= 0:
         raise ValueError("Invalid adaptation step count or learning rate")
     device = next(model.parameters()).device
