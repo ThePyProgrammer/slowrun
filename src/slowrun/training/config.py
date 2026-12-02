@@ -240,6 +240,28 @@ class EntropyDropoutSpec:
 
 
 @dataclass(frozen=True)
+class SharpnessSpec:
+    """Finite-perturbation functional VJP or ordinary-SAM diagnostic."""
+
+    kind: str = 'functional_sam'
+    rho: float = 0.05
+    epsilon: float = 1e-12
+    norm: str = 'global_l2'
+    preconditioner: str = 'identity'
+    parameter_scope: str = 'all_trainable'
+    rng_policy: str = 'replay_clean'
+
+    def validate(self):
+        if (self.kind not in ('functional_sam','sam') or type(self.rho) not in (int,float)
+                or not math.isfinite(self.rho) or self.rho<0 or type(self.epsilon) not in (int,float)
+                or not math.isfinite(self.epsilon) or self.epsilon<=0
+                or (self.norm,self.preconditioner,self.parameter_scope,self.rng_policy)
+                    !=('global_l2','identity','all_trainable','replay_clean')):
+            raise ValueError('Invalid sharpness strategy/radius/epsilon or unsupported geometry/RNG policy')
+        return self
+
+
+@dataclass(frozen=True)
 class TrainingSpec:
     epochs: int = 16
     accumulation_steps: int = 1
@@ -254,8 +276,16 @@ class TrainingSpec:
     corruption: CorruptionSpec | None = None
     attention_windows: AttentionWindowSchedule | None = None
     entropy_dropout: EntropyDropoutSpec | None = None
+    step_strategy: SharpnessSpec | None = None
 
     def validate(self):
+        if self.step_strategy is not None:
+            if not isinstance(self.step_strategy,SharpnessSpec): raise ValueError('Invalid training step strategy')
+            self.step_strategy.validate()
+            if (self.objective.kind!='ce' or self.objective.backend!='torch' or self.objective.mir is not None
+                    or self.objective.distillation is not None or self.meta.every or self.corruption is not None
+                    or self.attention_windows is not None or self.entropy_dropout is not None):
+                raise ValueError('Sharpness strategies require plain Torch CE without meta/MTP/FP8 or other policies')
         if self.entropy_dropout is not None:
             if not isinstance(self.entropy_dropout,EntropyDropoutSpec): raise ValueError('Invalid entropy dropout config')
             self.entropy_dropout.validate()

@@ -25,6 +25,7 @@ from .mir import MaskedInputRegularization
 from .distillation import DistillationObjective,validate_distillation_runtime
 from .teacher import FrozenTeacher
 from .entropy_dropout import EntropyInputDropout,validate_entropy_runtime
+from .sharpness import sharpness_gradients,validate_sharpness_runtime,COUNTERS
 from .objectives import build_objective
 from .parameter_groups import build_optimizer
 from .schedules import learning_rate_multiplier, muon_momentum
@@ -89,6 +90,8 @@ class Trainer:
         self.runtime = runtime or RuntimeSpec()
         validate_distillation_runtime(self.training,self.runtime)
         validate_entropy_runtime(self.training,self.runtime)
+        validate_sharpness_runtime(self.training,self.runtime,model)
+        self.step_strategy_state=None
         validate_window_runtime(self.training.attention_windows,model.spec,self.runtime)
         self.attention_window_state = None
         self.device, self.dtype = resolve_device(self.runtime)
@@ -108,6 +111,10 @@ class Trainer:
             if self.teacher.artifact!=distillation.teacher: raise ValueError('Runtime teacher differs from frozen config')
             if any(p.dtype!=torch.float32 for p in model.parameters()): raise ValueError('Distillation student parameters must be FP32')
         self.optimizer = optimizer or build_optimizer(model, self.training.optimizer)
+        if self.training.step_strategy is not None:
+            owned={id(p) for p in model.parameters()}
+            if any(id(p) not in owned for group in self.optimizer.param_groups for p in group['params']):
+                raise ValueError('Sharpness optimizer must own only original model parameters')
         if distillation is not None:
             student_ids={id(p) for p in self.model.parameters()}
             if any(id(p) not in student_ids for group in self.optimizer.param_groups for p in group['params']):
@@ -216,7 +223,12 @@ class Trainer:
         meta = self.training.meta
         sequence_count = sum(batch["tokens"].size(0) for batch in batches)
         applied = False
-        if meta.every and step % meta.every == 0 and sequence_count >= 2:
+        strategy=self.training.step_strategy
+        if strategy is not None and strategy.rho>0:
+            self.step_strategy_state={}
+            observer=(lambda batch:self.batch_observer(batch,objective,passes)) if self.batch_observer is not None else None
+            loss_sum=sharpness_gradients(self.model,batches,strategy,passes=passes,observer=observer,state=self.step_strategy_state)
+        elif meta.every and step % meta.every == 0 and sequence_count >= 2:
             cut, seen, support, query = sequence_count // 2, 0, [], []
             for batch in batches:
                 n = max(0, min(batch["tokens"].size(0), cut - seen))
@@ -276,6 +288,14 @@ class Trainer:
         if entropy_calls:
             corruption_record['entropy_dropout']=dict(mode=self.training.entropy_dropout.mode,
                 **{key:sum(call[key] for call in entropy_calls) for key in ('eligible_positions','gated_positions','selected_positions','preparation_seconds')},calls=entropy_calls)
+        if strategy is not None:
+            if strategy.rho==0:
+                calls=sum(loss_tokens(batch)>0 for batch in batches)
+                self.step_strategy_state=dict(kind=strategy.kind,rho=0,status='complete',phase='baseline_bypass',
+                    clean_forward_calls=calls,clean_reverse_calls=calls,probe_forward_calls=0,probe_reverse_calls=0,
+                    original_tensors_unchanged=True,strategy_seconds=0.0)
+            self.step_strategy_state['optimizer_updated']=updated
+            corruption_record['step_strategy']=dict(self.step_strategy_state)
         return dict(step=step + 1, loss=loss_sum, tokens=total_tokens, passes=passes,
                     lr_multiplier=lr, weight_decay=wd, meta_applied=bool(applied), optimizer_updated=updated,
                     **corruption_record)
@@ -283,6 +303,7 @@ class Trainer:
     def fit(self, data, *, steps_per_epoch=None, validation=None, byte_counts=None, max_steps=None, epoch_observer=None):
         from slowrun.experiment import validate_transform_training
         if getattr(data, "transform_spec", None) is not None:
+            if self.training.step_strategy is not None: raise ValueError('Sharpness strategies do not support data transforms')
             if self.entropy_dropout is not None: raise ValueError('Entropy dropout does not support data transforms')
             if self.training.objective.distillation is not None:
                 raise ValueError('Distillation does not support transformed training batches')
