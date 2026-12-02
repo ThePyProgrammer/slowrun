@@ -219,6 +219,7 @@ class DistillationTests(unittest.TestCase):
             after = torch.get_rng_state().clone()
             torch.set_rng_state(rng)
             y = second.step(self.batches(), total_steps=4)
+
         self.assertEqual(x['loss'], y['loss'])
         self.assertTrue(torch.equal(after, torch.get_rng_state()))
         self.assertEqual(y['distillation']['teacher_forward_calls'], 0)
@@ -273,6 +274,7 @@ class DistillationTests(unittest.TestCase):
         labels = source['targets'].clone()
         inputs = source['tokens'].clone()
         row = trainer.step(parts, total_steps=4)
+
         self.assertAlmostEqual(row['loss'], float(manual.detach()), places=5)
         for p, q in zip(model.parameters(), reference.parameters()):
             if p.grad is not None:
@@ -357,6 +359,7 @@ class DistillationTests(unittest.TestCase):
             )
         )
         row = trainer.step(self.batches(), step=0, total_steps=4)
+
         self.assertEqual(row['passes'], 2)
         self.assertEqual(row['distillation']['teacher_recurrent_token_visits'], 8)
         calls = trainer.teacher.stats['attempted_calls']

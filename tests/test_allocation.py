@@ -84,6 +84,7 @@ class AllocationTests(unittest.TestCase):
                     p.numel() for name, p in model.named_parameters() if name != 'embedding.weight'
                 )
             )
+
         self.assertEqual(
             dense_work(
                 10,
@@ -116,6 +117,7 @@ class AllocationTests(unittest.TestCase):
         cell = AllocationCell.from_protocol(
             'one', 'rung', protocol, datasets, phase='fitting', declared_parameters=count
         )
+
         self.assertEqual(cell.parameters, count)
         self.assertEqual(cell.input_presentations, 2304)
         for value in (count + 1, count / 1e6):
@@ -162,6 +164,7 @@ class AllocationTests(unittest.TestCase):
         loss = fit_loss(scores)
         n, r = 200, 4
         predicted = predict_hyperparameters(transfer, n, r)
+
         self.assertAlmostEqual(predicted['continuous_lr_multiplier'], math.sqrt(0.5), places=12)
         self.assertAlmostEqual(predicted['continuous_weight_decay'], 0, places=12)
         self.assertEqual(predicted['weight_decay'], 0)
@@ -296,6 +299,7 @@ class AllocationTests(unittest.TestCase):
         runtime = fit_runtime(obs)
         copy = runtime.to_dict()
         copy['coefficients'][0] = 999
+
         self.assertNotEqual(runtime.to_dict()['coefficients'][0], 999)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'fit.json'
@@ -338,6 +342,7 @@ class AllocationTests(unittest.TestCase):
             production_seconds=1,
             extras=extras
         ).to_dict()
+
         self.assertEqual(a['selected']['candidate_id'], b['selected']['candidate_id'])
         self.assertEqual(a['selected']['predicted']['total_seconds'], 1)
         self.assertIsNone(

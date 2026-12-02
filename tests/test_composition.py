@@ -187,6 +187,7 @@ class CompositionTests(unittest.TestCase):
             width=32, depth=4, heads=4, context_length=8, vocab_size=31
         )
         restored = S.from_dict(json.loads(json.dumps(original.to_dict())))
+
         self.assertEqual(restored, original)
         variant = replace(original, block=replace(original.block, mlp=S.SquaredReLU()))
         first, second = build_gpt(original), build_gpt(variant)
@@ -210,6 +211,7 @@ class CompositionTests(unittest.TestCase):
         loss = CrossEntropy()(model, torch.randint(31, (2, 8)), torch.randint(31, (2, 8)))
         loss.backward()
         build_optimizer(model).step()
+
         self.assertEqual(model.describe()['layers'][0]['mlp'], 'Sequential')
         with self.assertRaises(TypeError):
             spec.to_dict()
@@ -219,6 +221,7 @@ class CompositionTests(unittest.TestCase):
         recurrent = build_gpt(
             small_spec(topology=S.Recurrent(S.UNet(), passes=3, backprop_passes=1))
         )
+
         self.assertEqual(
             sum(p.numel() for p in plain.parameters()),
             sum(p.numel() for p in recurrent.parameters())
@@ -275,6 +278,7 @@ class CompositionTests(unittest.TestCase):
         operation = LearnableXSA(4, S.LearnableXSA())
         v = torch.zeros(1, 2, 4, 8, requires_grad=True)
         operation(torch.ones_like(v), v, torch.ones(1, 2, 32)).sum().backward()
+
         self.assertTrue(torch.isfinite(v.grad).all())
 
 
@@ -289,6 +293,7 @@ class ObjectiveAndMetadataTests(unittest.TestCase):
             + 0.5 * F.cross_entropy(scores[:-1], y.flatten()[1:], reduction='sum')
         ) / y.numel()
         actual = SharedHeadMTP((1, 0.5))(model, x, y)
+
         torch.testing.assert_close(actual, expected)
 
     def test_document_mtp_does_not_cross_rows_or_document_boundaries(self):
@@ -297,6 +302,7 @@ class ObjectiveAndMetadataTests(unittest.TestCase):
         ids = torch.tensor([[0, 0, 0, 0, 1, 1, 1, 1], [2] * 8])
         objective = SharedHeadMTP((0, 1), alignment='document')
         losses = objective.token_losses(model, x, x, document_ids=ids)
+
         self.assertEqual(losses[0, 3].item(), 0)
         self.assertEqual(losses[0, 7].item(), 0)
         self.assertEqual(losses[1, 7].item(), 0)
@@ -315,6 +321,7 @@ class ObjectiveAndMetadataTests(unittest.TestCase):
         changed = x.clone()
         changed[:, :4] = (changed[:, :4] + 1) % 31
         ids = torch.tensor([[0, 0, 0, 0, 1, 1, 1, 1]])
+
         torch.testing.assert_close(
             model(x, document_ids=ids)[:, 4:],
             model(changed, document_ids=ids)[:, 4:]
@@ -340,6 +347,7 @@ class ObjectiveAndMetadataTests(unittest.TestCase):
         data = dict(tokens=torch.arange(72) % 31, doc_starts=torch.tensor([0, 19, 43]))
         batches = build_batches(data, spec, DataSpec(batch_size=2, document_attention=True))
         batch = next(batches.batches())
+
         self.assertIn('document_ids', batch)
         model = build_gpt(spec)
         training = TrainingSpec(epochs=1, meta=MetaGradientSpec(every=1))
@@ -359,6 +367,7 @@ class ObjectiveAndMetadataTests(unittest.TestCase):
         )
         trainer = Trainer(model, training)
         result = trainer.fit(batches)
+
         self.assertEqual(result.steps, 4)
         self.assertEqual(result.history[0]['passes'], 1)
         self.assertEqual(result.history[-1]['passes'], 2)

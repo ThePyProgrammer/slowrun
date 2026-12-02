@@ -91,6 +91,7 @@ class CorruptionTests(unittest.TestCase):
         result = InputCorruption(
             CorruptionSpec(13, (12, ), rate=1, kind='mask', mask_token_id=12), model_vocab_size=13
         ).apply(aliased)
+
         self.assertTrue(torch.equal(shared, before))
         self.assertTrue(torch.equal(result.batch['targets'], torch.tensor([[3, 4, 5, 6]])))
         self.assertTrue((result.batch['tokens'] == 12).all())
@@ -101,6 +102,7 @@ class CorruptionTests(unittest.TestCase):
         identity = dict(rank=0, epoch=1, step=3, stream=0)
         before = torch.get_rng_state().clone()
         first = policy.apply(source, **identity)
+
         self.assertTrue(torch.equal(before, torch.get_rng_state()))
         torch.rand(100)
         # Actual clean evaluation cannot advance or otherwise perturb this RNG.
@@ -164,6 +166,7 @@ class CorruptionTests(unittest.TestCase):
                 targets=torch.ones(1, 10, dtype=torch.int64)
             )
         )
+
         self.assertEqual(result.selected_tokens, 10)
         self.assertEqual(result.changed_tokens, 0)
 
@@ -299,6 +302,7 @@ class CorruptionTests(unittest.TestCase):
             states.append(torch.get_rng_state().clone())
         for key in rows[0]:
             self.assertEqual(rows[0][key], rows[1][key])
+
         self.assertTrue(torch.equal(*states))
         for left, right in zip(baseline.parameters(), zero.parameters()):
             self.assertTrue(torch.equal(left, right))
@@ -347,6 +351,7 @@ class CorruptionTests(unittest.TestCase):
             TrainingSpec(),
             corruption=CorruptionSpec(13, (0, 1, 12), kind='mask', mask_token_id=12)
         )
+
         self.assertEqual(training_from_dict(json.loads(json.dumps(asdict(config)))), config)
         legacy = asdict(TrainingSpec())
         del legacy['corruption']

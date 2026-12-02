@@ -78,6 +78,7 @@ class EnsembleReferenceTests(unittest.TestCase):
         b = fixture(1, (0.4, 0.9), byte_counts=torch.tensor([0, 2]))
         result = ensemble_metrics([a, b], [0.25, 0.75], chunk_size=1)
         expected = [-math.log(0.25 * 0.8 + 0.75 * 0.4), -math.log(0.25 * 0.2 + 0.75 * 0.9)]
+
         self.assertAlmostEqual(result['val_loss'], sum(expected) / 2, places=12)
         self.assertAlmostEqual(result['val_bpb'], expected[1] / (2 * math.log(2)), places=12)
         self.assertEqual((result['evaluated_tokens'], result['evaluated_bytes']), (2, 2))
@@ -289,6 +290,7 @@ class CheckpointScoringTests(unittest.TestCase):
         with patch.object(model, 'forward', side_effect=RuntimeError('deliberate')):
             with self.assertRaisesRegex(RuntimeError, 'deliberate'):
                 _collect(model, batches, self.bytes, self.contract)
+
         self.assertEqual([m.training for m in model.modules()], modes)
         for p, (value, grad) in zip(model.parameters(), parameters):
             torch.testing.assert_close(p, value, rtol=0, atol=0)

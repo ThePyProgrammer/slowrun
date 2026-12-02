@@ -64,6 +64,7 @@ class PersistenceTests(unittest.TestCase):
             path = Path(temporary) / 'model.pt'
             save_model(path, model, metadata={'label': 'test'})
             restored = load_model(path).eval()
+
         self.assertEqual(restored.spec, model.spec)
         self.assertIs(restored.embedding.weight, restored.head.weight)
         torch.testing.assert_close(restored(x), expected, rtol=0, atol=0)
@@ -75,6 +76,7 @@ class PersistenceTests(unittest.TestCase):
             path = Path(temporary) / 'double.pt'
             save_model(path, model)
             restored = load_model(path).eval()
+
         self.assertEqual(next(restored.parameters()).dtype, torch.float64)
         torch.testing.assert_close(restored(tokens), model(tokens), rtol=0, atol=0)
 
@@ -114,6 +116,7 @@ class AdapterTests(unittest.TestCase):
                 optimizer.step()
                 self.assertFalse(torch.equal(model(x), expected))
                 raise RuntimeError('deliberate')
+
         self.assertEqual([id(p) for p in model.parameters()], [id(p) for p in originals])
         self.assertEqual([p.requires_grad for p in originals], flags)
         torch.testing.assert_close(model(x), expected, rtol=0, atol=0)
@@ -142,6 +145,7 @@ class AdapterTests(unittest.TestCase):
         second = evaluate_documents(
             model, reversed(documents), torch.ones(17, dtype=torch.long), policy
         )
+
         self.assertAlmostEqual(first['val_loss'], second['val_loss'], places=6)
         self.assertFalse(model.training)
 
@@ -168,6 +172,7 @@ class MixtureTests(unittest.TestCase):
         expected = -torch.logsumexp(
             torch.log(torch.tensor([0.25, 0.75]))[:, None] - torch.stack(losses), dim=0
         )
+
         self.assertAlmostEqual(result['val_loss'], expected.mean().item(), places=6)
         self.assertEqual(result['evaluation_mode'], 'probability_mixture')
         self.assertTrue(model.training)
@@ -194,6 +199,7 @@ class MixtureTests(unittest.TestCase):
             loss_mask=torch.tensor([[1, 1, 0, 0, 0, 0, 0, 0]])
         )
         result = evaluate_model(model, [batch], torch.ones(17, dtype=torch.long))
+
         self.assertEqual(result['evaluated_tokens'], 2)
         self.assertTrue(model.training)
 
@@ -210,6 +216,7 @@ class IntegrationTests(unittest.TestCase):
             loader = ChunkedDataLoader(path, 2, 4)
             model = build_gpt(replace(model_spec(), context_length=4))
             result = Trainer(model, TrainingSpec(epochs=2, accumulation_steps=3)).fit(loader)
+
         self.assertEqual(result.steps, 4)
         self.assertEqual([entry['tokens'] for entry in result.history], [24, 8, 24, 8])
 
@@ -219,6 +226,7 @@ class IntegrationTests(unittest.TestCase):
         result = Trainer(model, TrainingSpec(
             epochs=1
         )).fit(batches, validation=batches, byte_counts=torch.ones(17, dtype=torch.long))
+
         self.assertEqual(len(result.validation), 1)
 
 

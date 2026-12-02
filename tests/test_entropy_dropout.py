@@ -86,6 +86,7 @@ class EntropyDropoutTests(unittest.TestCase):
         )
         actual = categorical_entropy(logits, 3)
         expected = torch.tensor([[math.log(3), -sum(p * math.log(p) for p in (0.5, 0.25, 0.25))]])
+
         torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
         self.assertGreater(float(actual[0, 0]), float(actual[0, 1]))
         self.assertNotAlmostEqual(float(actual[0, 1]), -math.log(0.5))
@@ -97,6 +98,7 @@ class EntropyDropoutTests(unittest.TestCase):
         tokens = payload['tokens']
         starts = payload['doc_starts'].tolist()
         boundaries = starts + [tokens.numel()]
+
         self.assertTrue(torch.equal(payload['entropy'][starts], torch.full((len(starts), ), -1.)))
         rng = torch.get_rng_state().clone()
         provider = FrozenTeacher(
@@ -181,6 +183,7 @@ class EntropyDropoutTests(unittest.TestCase):
                 for i, token in enumerate(tokens[0])
             ]
         ).unsqueeze(0)
+
         torch.testing.assert_close(actual, expected, rtol=0, atol=0)
         actual.square().sum().backward()
         expected.square().sum().backward()
@@ -220,6 +223,7 @@ class EntropyDropoutTests(unittest.TestCase):
                 self.assertFalse(bool((a & ((scores < 0) | (scores > targeted.threshold))).any()))
                 self.assertFalse(bool((b & (scores < 0)).any()))
                 total += int(a.sum())
+
         self.assertGreater(total, 0)
         self.assertTrue(torch.equal(rng, torch.get_rng_state()))
         for key in saved:
@@ -246,6 +250,7 @@ class EntropyDropoutTests(unittest.TestCase):
                 EntropyInputDropout(self.spec(), model).mask(changed, step=3, total_steps=4)
         policy = EntropyInputDropout(self.spec(protected_ids=(2, )), model)
         mask, _ = policy.mask(batch, step=3, total_steps=4)
+
         self.assertFalse(bool(mask[batch['tokens'] == 2].any()))
         # Equal cached scores include all ties under <=; make no exact half-size claim.
         policy.cache['entropy'].fill_(1)
@@ -276,6 +281,7 @@ class EntropyDropoutTests(unittest.TestCase):
             b, 'forward_from_embeddings', side_effect=AssertionError('Zero embedded')
         ):
             y = zero.step([batch], total_steps=4)
+
         self.assertEqual(x['loss'], y['loss'])
         self.assertTrue(torch.equal(after, torch.get_rng_state()))
         self.assertIsNone(zero.entropy_dropout.mean)
@@ -357,6 +363,7 @@ class EntropyDropoutTests(unittest.TestCase):
             model, 'forward_from_embeddings', side_effect=AssertionError('Clean eval masked')
         ):
             evaluate_model(model, [clean], self.counts)
+
         self.assertEqual(tensor_hash(policy.mean), mean)
         self.assertEqual(sha256_file(self.scorer.checkpoint_path), scorer_hash)
 

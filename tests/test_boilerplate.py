@@ -139,6 +139,7 @@ class ScheduleTests(unittest.TestCase):
         for step, expected in ((0, 0.8), (20, 0.8), (80, 0.1), (150, 0.93)):
             self.assertAlmostEqual(schedule(cfg, step, 150, 10)[1], expected)
         cfg = replace(cfg, mtp_predict=4)
+
         self.assertEqual(mtp_schedule(cfg, 0, 100), [1, 0.5, 0.25, 0.125])
         self.assertEqual(mtp_schedule(cfg, 100, 100), [1, 0, 0, 0])
         middle = mtp_schedule(cfg, 30, 100)
@@ -186,6 +187,7 @@ class TensorFunctionTests(unittest.TestCase):
             + 0.25 * F.cross_entropy(flat[:-2], targets.flatten()[2:], reduction="sum")
         ) / 6
         actual = shared_mtp_loss(logits, targets, [1, 0.5, 0.25])
+
         torch.testing.assert_close(actual, expected)
         torch.testing.assert_close(
             torch.autograd.grad(actual, logits, retain_graph=True)[0],
@@ -223,6 +225,7 @@ class OptimizerAndAveragingTests(unittest.TestCase):
             ours.step()
             reference.step()
             torch.testing.assert_close(first, second)
+
         self.assertEqual(unused.item(), 3)
         self.assertNotIn(unused, ours.state)
 
@@ -234,6 +237,7 @@ class OptimizerAndAveragingTests(unittest.TestCase):
         )
         matrix.grad = torch.zeros_like(matrix)
         opt.step()
+
         self.assertTrue(torch.isfinite(matrix).all())
         before = matrix.detach().clone()
 
@@ -256,6 +260,7 @@ class OptimizerAndAveragingTests(unittest.TestCase):
         optimizer = MuonAdamW(groups)
         model(torch.ones(1, 2)).sum().backward()
         optimizer.step()
+
         self.assertIn(model.weight, optimizer.state)
 
     def test_ema_bias_correction_snapshots_and_recency_average(self):
@@ -263,6 +268,7 @@ class OptimizerAndAveragingTests(unittest.TestCase):
         with torch.no_grad():
             model.weight.fill_(2)
         ema = ParameterEMA(model, beta=0.5)
+
         self.assertIsNone(ema.corrected())
         ema.update(model)
         self.assertEqual(ema.corrected()["weight"].item(), 2)
@@ -301,6 +307,7 @@ class OptimizerAndAveragingTests(unittest.TestCase):
                 self.assertTrue(applied)
                 torch.testing.assert_close((before - param).norm(), torch.tensor(2.))
                 raise RuntimeError("query failure")
+
         torch.testing.assert_close(param, before, rtol=0, atol=0)
 
     def test_split_episode_handles_a_boundary_inside_a_microbatch(self):
@@ -309,6 +316,7 @@ class OptimizerAndAveragingTests(unittest.TestCase):
             (torch.arange(4).view(2, 2), torch.ones(2, 2))
         ]
         support, query = split_episode(pairs)
+
         self.assertEqual(sum(x.size(0) for x, _ in support), 2)
         self.assertEqual(sum(x.size(0) for x, _ in query), 3)
         torch.testing.assert_close(
@@ -325,6 +333,7 @@ class EvaluationAndRuntimeTests(unittest.TestCase):
             torch.tensor([0, 2, 1])
         )
         result = metrics.compute()
+
         self.assertEqual(result["evaluated_tokens"], 3)
         self.assertEqual(result["evaluated_bytes"], 3)
         self.assertEqual(result["val_loss"], 35)
@@ -342,6 +351,7 @@ class EvaluationAndRuntimeTests(unittest.TestCase):
         batch = (torch.ones(1, 2, dtype=torch.long), torch.ones(1, 2, dtype=torch.long))
         with self.assertRaises(RuntimeError):
             evaluate_batches(model, [batch], torch.ones(2), device="cpu")
+
         self.assertTrue(model.was_eval)
         self.assertTrue(model.training)
 
@@ -358,6 +368,7 @@ class EvaluationAndRuntimeTests(unittest.TestCase):
         result = evaluate_batches(
             model, batches, torch.ones(2), device="cpu", loss_keyword="loss_reduction"
         )
+
         self.assertEqual(result["val_loss"], 1)
         self.assertEqual(model.requested_reduction, "none")
         self.assertFalse(model.training)
@@ -381,6 +392,7 @@ class EvaluationAndRuntimeTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 print0("hidden")
             self.assertEqual(output.getvalue(), "")
+
         self.assertEqual(gradient_accumulation_steps(64, 2, 4, 2), 4)
         with self.assertRaises(ValueError):
             gradient_accumulation_steps(65, 2, 4, 2)
