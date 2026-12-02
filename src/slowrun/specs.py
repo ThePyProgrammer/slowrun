@@ -166,20 +166,23 @@ class Initialization:
 class FixedSparsity:
     rate: float = 0.5
     seed: int = 1729
-    roles: tuple[str, ...] = ('projection','value_projection','output_projection')
+    roles: tuple[str, ...] = ('projection', 'value_projection', 'output_projection')
     layout: str = 'unstructured'
     initialization: str = 'uniform_fixed_count'
     optimizer_policy: str = 'post_polar_mask_v1'
 
     def __post_init__(self):
-        object.__setattr__(self,'roles',tuple(self.roles))
+        object.__setattr__(self, 'roles', tuple(self.roles))
 
     def validate(self):
-        if (type(self.rate) not in (int,float) or not math.isfinite(self.rate) or not 0<=self.rate<=1
-                or type(self.seed) is not int or not 0<=self.seed<2**63 or not self.roles
-                or len(set(self.roles))!=len(self.roles)
-                or not set(self.roles)<={'projection','value_projection','output_projection'}
-                or (self.layout,self.initialization,self.optimizer_policy)!=('unstructured','uniform_fixed_count','post_polar_mask_v1')):
+        if (
+            type(self.rate) not in (int, float) or not math.isfinite(self.rate)
+            or not 0 <= self.rate <= 1 or type(self.seed) is not int or not 0 <= self.seed < 2 ** 63
+            or not self.roles or len(set(self.roles)) != len(self.roles)
+            or not set(self.roles) <= {'projection', 'value_projection', 'output_projection'}
+            or (self.layout, self.initialization, self.optimizer_policy)
+            != ('unstructured', 'uniform_fixed_count', 'post_polar_mask_v1')
+        ):
             raise ValueError('Invalid fixed sparsity rate, seed, projection roles or policy')
         return self
 
@@ -213,18 +216,44 @@ class GPT:
         return to_dict(self)
 
 
-_TYPES = {cls.__name__: cls for cls in (
-    RMSNorm, LayerNorm, RoPE, SquaredReLU, SwiGLU, HeadGate, LearnableXSA,
-    ValueResidual, KeyShift, WindowPattern, HeadMixing, Attention, EmbeddingMix,
-    StochasticDepth, Block,
-    Sequential, UNet, Recurrent, Initialization, FixedSparsity, GPT,
-)}
+_TYPES = {
+    cls.__name__: cls
+    for cls in (
+        RMSNorm,
+        LayerNorm,
+        RoPE,
+        SquaredReLU,
+        SwiGLU,
+        HeadGate,
+        LearnableXSA,
+        ValueResidual,
+        KeyShift,
+        WindowPattern,
+        HeadMixing,
+        Attention,
+        EmbeddingMix,
+        StochasticDepth,
+        Block,
+        Sequential,
+        UNet,
+        Recurrent,
+        Initialization,
+        FixedSparsity,
+        GPT,
+    )
+}
 
 
 def to_dict(value):
     """Encode built-in specs as JSON-compatible values; never pickle factories."""
     if type(value) in _TYPES.values():
-        return {"type": type(value).__name__, **{f.name: to_dict(getattr(value, f.name)) for f in fields(value)}}
+        return {
+            "type": type(value).__name__,
+            **{
+                f.name: to_dict(getattr(value, f.name))
+                for f in fields(value)
+            }
+        }
     if isinstance(value, (tuple, list)):
         return [to_dict(item) for item in value]
     if value is None or isinstance(value, (str, int, float, bool)):
