@@ -17,7 +17,11 @@ from slowrun import build_gpt, recipes, specs as S
 
 recipe = recipes.tiny_baseline
 spec = recipe.model_spec(
-    width=64, depth=4, heads=4, context_length=32, vocab_size=128,
+    width=64,
+    depth=4,
+    heads=4,
+    context_length=32,
+    vocab_size=128,
 )
 spec = replace(spec, block=replace(spec.block, mlp=S.SwiGLU()), topology=S.UNet())
 model = build_gpt(spec, backend="sdpa")

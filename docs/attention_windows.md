@@ -9,14 +9,24 @@ from dataclasses import replace
 from slowrun import build_gpt, specs as S
 from slowrun.training import AttentionWindowSchedule, WindowStage, Trainer
 
-spec = S.GPT(vocab_size=256, width=32, depth=2, context_length=16,
-    block=S.Block(attention=S.Attention(heads=4,
-        windows=S.WindowPattern('SSSL', short_fraction=1, last_full=True))))
+spec = S.GPT(
+    vocab_size=256,
+    width=32,
+    depth=2,
+    context_length=16,
+    block=S.Block(
+        attention=S.
+        Attention(heads=4, windows=S.WindowPattern('SSSL', short_fraction=1, last_full=True))
+    )
+)
 model = build_gpt(spec)
-schedule = AttentionWindowSchedule((
-    WindowStage(start_update=0, short_window=4, long_window=8),
-    WindowStage(start_update=18, short_window=16, long_window=16),
-), last_full=True)
+schedule = AttentionWindowSchedule(
+    (
+        WindowStage(start_update=0, short_window=4, long_window=8),
+        WindowStage(start_update=18, short_window=16, long_window=16),
+    ),
+    last_full=True
+)
 trainer = Trainer(model, replace(training, attention_windows=schedule))
 ```
 

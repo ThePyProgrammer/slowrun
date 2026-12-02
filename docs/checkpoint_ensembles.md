@@ -23,26 +23,38 @@ For existing checkpoints, the ordered workflow is:
 
 ```python
 from slowrun.evaluation import (
-    CheckpointMember, EnsembleContract, FitSpec, cache_checkpoint,
-    fit_ensemble, evaluate_ensemble,
+    CheckpointMember,
+    EnsembleContract,
+    FitSpec,
+    cache_checkpoint,
+    fit_ensemble,
+    evaluate_ensemble,
 )
 
 # datasets: disjoint StudyData splits; data: DataSpec; bytes_per_token: integer tensor.
 contract = EnsembleContract.create(
-    context_length=16, batch_size=data.batch_size,
+    context_length=16,
+    batch_size=data.batch_size,
     document_attention=data.document_attention,
     tokenizer_sha256=datasets['calibration'].tokenizer_sha256,
     byte_counts=bytes_per_token,
 )
-members = [CheckpointMember.from_path(path, member_id=str(i),
-    tokenizer_sha256=contract.tokenizer_sha256) for i, path in enumerate(paths)]
+members = [
+    CheckpointMember.from_path(path, member_id=str(i), tokenizer_sha256=contract.tokenizer_sha256)
+    for i, path in enumerate(paths)
+]
 # Freeze the actual candidate hashes, datasets, contract and FitSpec before scoring.
-calibration = [cache_checkpoint(m, datasets['calibration'], data, bytes_per_token,
-    contract, role='calibration') for m in members]
+calibration = [
+    cache_checkpoint(
+        m, datasets['calibration'], data, bytes_per_token, contract, role='calibration'
+    ) for m in members
+]
 selected = fit_ensemble(calibration, FitSpec())
 selected.save('selected_weights.json')  # Exclusive creation; freeze before report inference.
-report = [cache_checkpoint(m, datasets['report'], data, bytes_per_token,
-    contract, role='report') for m in members]
+report = [
+    cache_checkpoint(m, datasets['report'], data, bytes_per_token, contract, role='report')
+    for m in members
+]
 metrics = evaluate_ensemble(selected, report)
 ```
 
