@@ -33,7 +33,8 @@ class PackedData:
         self.starts = self.data["doc_starts"].long()
         if self.tokens.ndim != 1 or self.starts.ndim != 1:
             raise ValueError("Tokens and document starts must be one-dimensional")
-        if not self.starts.numel() or self.starts[0] != 0 or self.tokens.numel() < cfg.device_batch_size * (cfg.sequence_len + 1):
+        if not self.starts.numel() or self.starts[0] != 0 or self.tokens.numel(
+        ) < cfg.device_batch_size * (cfg.sequence_len + 1):
             raise ValueError("Not enough valid data for one complete microbatch")
         if self.tokens.min() < 0 or self.tokens.max() >= cfg.vocab_size:
             raise ValueError("Token IDs do not match the configured vocabulary")
@@ -44,7 +45,8 @@ class PackedData:
         self.docs = self.tokens.tensor_split(self.starts[1:].tolist())
         self.order = list(range(len(self.docs)))
         self.next_epoch = 1
-        self.num_batches = self.tokens.numel() // (cfg.sequence_len + 1) // (cfg.device_batch_size * world_size)
+        self.num_batches = self.tokens.numel() // (cfg.sequence_len
+                                                   + 1) // (cfg.device_batch_size * world_size)
         if not self.num_batches:
             raise ValueError("Not enough data for a complete batch on every rank")
         self.tokens_per_epoch = self.num_batches * cfg.device_batch_size * cfg.sequence_len * world_size
@@ -54,7 +56,9 @@ class PackedData:
             if epoch != self.next_epoch:
                 raise ValueError("Training epochs must be visited in order")
             if epoch > 1:
-                permutation = torch.randperm(len(self.docs), generator=torch.Generator().manual_seed(epoch))
+                permutation = torch.randperm(
+                    len(self.docs), generator=torch.Generator().manual_seed(epoch)
+                )
                 self.order = [self.order[i] for i in permutation.tolist()]
             self.next_epoch += 1
         tokens = torch.cat([self.docs[i] for i in self.order]) if self.shuffle else self.tokens
@@ -63,7 +67,10 @@ class PackedData:
         if self.shuffle:
             perm = torch.randperm(count, generator=torch.Generator().manual_seed(epoch + 1000))
         else:
-            perm = torch.from_numpy(np.random.RandomState(int(self.data.get("seq_shuffle_seed", 42))).permutation(count))
+            perm = torch.from_numpy(
+                np.random.RandomState(int(self.data.get("seq_shuffle_seed",
+                                                        42))).permutation(count)
+            )
         global_batch_size = self.cfg.device_batch_size * self.world_size
         for batch_index in range(self.num_batches):
             start = batch_index * global_batch_size + self.rank * self.cfg.device_batch_size
@@ -116,7 +123,7 @@ class ChunkedDataLoader:
         g.manual_seed(self.epoch)
         perm = torch.randperm(self.num_steps, generator=g)
         self.rank_data = self.rank_data[perm]
-        
+
     def __next__(self):
         if self.pos >= self.num_steps:
             self.pos = 0
