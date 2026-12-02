@@ -20,6 +20,7 @@ claims; use each topic's limitations and linked GitHub issue for current status.
 | Runtime | `attention_windows` | [Training attention-window schedules](runtime/attention_windows/README.md) |
 | Objectives | `distillation` | [Same-corpus teacher/student distillation](objectives/distillation/README.md) |
 | Objectives | `perturbed_teacher` | [Early perturbed-teacher controls](objectives/perturbed_teacher/README.md) |
+| Objectives | `entropy_dropout` | [Cached entropy-guided input dropout](objectives/entropy_dropout/README.md) |
 
 Frozen JSON and image records were moved without changing their bytes. Embedded
 paths describe the original validated layout: for example, the historical

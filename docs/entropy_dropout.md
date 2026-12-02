@@ -5,7 +5,7 @@ input regularizer. It replaces selected input embeddings with a static mean
 embedding while retaining every original target and loss mask. Clean evaluation
 is unchanged. This is separate from dropping target losses.
 
-[Wang et al., section3 and appendixA.4](https://aclanthology.org/2026.emnlp-main.902.pdf)
+[Wang et al., section 3 and appendix A.4](https://aclanthology.org/2026.emnlp-main.902.pdf)
 motivate predictive-entropy targeting, static mean replacement and a sigmoid
 curriculum. Our explicit adaptations use a same-corpus scorer, a fixed global
 training-score quantile and a random control with identical realized per-row mask
@@ -54,10 +54,10 @@ assembled surrounding context. Transforms and non-document-aware packing reject.
 Eligibility ignores labels/loss masks: positions must have a score, a nonprotected
 original token and a valid document. The gate compares entropy with a frozen
 training-cache quantile (linear interpolation). Ties all pass `<=`, so fraction
-0.5 does not guarantee exactly half eligible. Fraction0 bypasses masking. A global
+0.5 does not guarantee exactly half eligible. Fraction 0 bypasses masking. A global
 fixed threshold avoids ranking a position using the current row's future scores.
 
-For attempted update j in the original N-update horizon, f=j/(N-1) (or0 for N=1):
+For attempted update j in the original N-update horizon, f=j/(N-1) (or 0 for N=1):
 `upper = max_rate * sigmoid(sharpness * (f-midpoint))`.
 One rate is sampled uniformly below this upper bound per microbatch, then targeted
 Bernoulli trials apply within the gate. Isolated CPU generators use SHA256(seed,
@@ -89,7 +89,7 @@ student protocols before any student runs:
 
 The first command only prepares a plan. `--run` opts into five short authored-text
 CPU runs: scorer, clean, zero-strength, targeted and count-matched random. All use
-36 updates and 60-second training ceilings, with a shared360-second execution
+36 updates and 60-second training ceilings, with a shared 360-second execution
 budget including scoring/cache work. Initial preparation and final serialization
 are timed separately. Each standalone positive method additionally charges
 original scorer training and full cache generation, already charged once jointly.
