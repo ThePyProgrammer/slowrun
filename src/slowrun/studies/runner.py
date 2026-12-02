@@ -187,7 +187,8 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
         soup = TrajectorySoup(p["soup"], model) if p["soup"] is not None else None
         trainer = _RecordedTrainer(model, training, runtime, soup=soup, directory=directory, budget=budget)
         report["resolved_model"] = model.describe()
-        train_data = datasets["train"].batches(model_spec, data, training=True)
+        train_data = datasets["train"].batches(model_spec, data, training=True,
+            include_source_indices=training.entropy_dropout is not None and training.entropy_dropout.max_rate>0)
         per_epoch = math.ceil(train_data.num_batches / training.accumulation_steps)
         planned = per_epoch * training.epochs
         report.update(planned_updates=planned, microbatches_per_epoch=train_data.num_batches)
@@ -278,7 +279,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
                             metadata = dict(protocol_sha256=protocol.sha256, member=index)
                             if data.transform_specs:
                                 metadata["data"] = p["data"]
-                            if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None:
+                            if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None or training.entropy_dropout is not None:
                                 metadata["training"] = p["training"]
                             if training.attention_windows is not None:
                                 metadata['attention_window_state']=trainer.attention_window_state
@@ -291,7 +292,7 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
                         metadata = dict(protocol_sha256=protocol.sha256, candidate=kind)
                         if data.transform_specs:
                             metadata["data"] = p["data"]
-                        if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None:
+                        if training.objective.mir is not None or training.attention_windows is not None or training.objective.distillation is not None or training.entropy_dropout is not None:
                             metadata["training"] = p["training"]
                         if training.attention_windows is not None:
                             metadata['attention_window_state']=trainer.attention_window_state
@@ -319,6 +320,17 @@ def run_study(protocol_path, datasets, byte_counts, directory, *, repository, sh
         raise
     finally:
         rows = trainer.rows if trainer is not None else []
+        if training.entropy_dropout is not None:
+            policy=trainer.entropy_dropout if trainer is not None else None
+            report['entropy_dropout']=dict(config=p['training']['entropy_dropout'],policy=policy.report() if policy else None,
+                **{key:sum(row.get('entropy_dropout',{}).get(key,0) for row in rows)
+                    for key in ('eligible_positions','gated_positions','selected_positions','preparation_seconds')},
+                note='Completed rows only; clean evaluator never masks inputs. Scorer/cache costs outside student wall, setup and masking already inside.')
+            if policy is not None:
+                info=policy.report()
+                report['external_work'].update(entropy_scoring_seconds=info['cache_generation_seconds'],
+                    scorer_training_seconds=info['scorer_training_seconds'],
+                    note='Original scorer training and full cache generation outside student wall; cache verification/setup and masks already inside wall. Do not add in-wall components twice.')
         if training.objective.distillation is not None:
             teacher=trainer.teacher if trainer is not None else None
             report['distillation']=dict(config=p['training']['objective']['distillation'],

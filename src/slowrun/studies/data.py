@@ -40,5 +40,5 @@ class StudyData:
                     document_boundaries_sha256=tensor_identity(self.payload["doc_starts"])["sha256"],
                     file_sha256=sha256_file(self.path) if self.path else None)
 
-    def batches(self, model, data, *, training=False):
-        return build_batches(self.payload, model, data, training=training)
+    def batches(self, model, data, *, training=False, include_source_indices=False):
+        return build_batches(self.payload, model, data, training=training,include_source_indices=include_source_indices)

@@ -5,6 +5,7 @@ import math
 
 from .windows import AttentionWindowSchedule
 from .teacher import TeacherArtifact,require_sha
+from .entropy_cache import EntropyCacheArtifact
 
 
 @dataclass(frozen=True)
@@ -203,6 +204,42 @@ class MetaGradientSpec:
 
 
 @dataclass(frozen=True)
+class EntropyDropoutSpec:
+    mode: str = 'targeted'
+    max_rate: float = 0.5
+    fraction: float = 0.5
+    midpoint: float = 0.5
+    sharpness: float = 12.0
+    seed: int = 1729
+    protected_ids: tuple[int, ...] = ()
+    cache: EntropyCacheArtifact | None = None
+
+    def __post_init__(self):
+        object.__setattr__(self,'protected_ids',tuple(self.protected_ids))
+        if isinstance(self.cache,dict): object.__setattr__(self,'cache',EntropyCacheArtifact(**self.cache))
+
+    def validate(self,*,vocab_size=None):
+        if (self.mode not in ('targeted','random')
+                or any(type(x) not in (int,float) or not math.isfinite(x) for x in (self.max_rate,self.fraction,self.midpoint,self.sharpness))
+                or not 0<=self.max_rate<=1 or not 0<=self.fraction<=1 or not 0<=self.midpoint<=1 or self.sharpness<=0
+                or type(self.seed) is not int or not 0<=self.seed<2**63):
+            raise ValueError('Invalid entropy dropout rates, mode, schedule or seed')
+        if (len(set(self.protected_ids))!=len(self.protected_ids) or any(type(i) is not int or i<0
+                or (vocab_size is not None and i>=vocab_size) for i in self.protected_ids)):
+            raise ValueError('Invalid entropy dropout protected IDs')
+        if self.max_rate>0:
+            if not isinstance(self.cache,EntropyCacheArtifact): raise ValueError('Positive entropy dropout needs a cache artifact')
+            self.cache.validate()
+        return self
+
+    def upper(self,step,total_steps):
+        if type(step) is not int or type(total_steps) is not int or not 0<=step<total_steps:
+            raise ValueError('Entropy dropout index must be inside original planned horizon')
+        f=step/(total_steps-1) if total_steps>1 else 0
+        return self.max_rate*0.5*(1+math.tanh(0.5*self.sharpness*(f-self.midpoint)))
+
+
+@dataclass(frozen=True)
 class TrainingSpec:
     epochs: int = 16
     accumulation_steps: int = 1
@@ -216,8 +253,16 @@ class TrainingSpec:
     grad_clip: float | None = None
     corruption: CorruptionSpec | None = None
     attention_windows: AttentionWindowSchedule | None = None
+    entropy_dropout: EntropyDropoutSpec | None = None
 
     def validate(self):
+        if self.entropy_dropout is not None:
+            if not isinstance(self.entropy_dropout,EntropyDropoutSpec): raise ValueError('Invalid entropy dropout config')
+            self.entropy_dropout.validate()
+            if (self.objective.kind!='ce' or self.objective.backend!='torch' or self.objective.mir is not None
+                    or self.objective.distillation is not None or self.meta.every or self.corruption is not None
+                    or self.attention_windows is not None):
+                raise ValueError('Entropy dropout requires plain Torch CE without other training policies')
         if self.objective.distillation is not None:
             if not isinstance(self.objective.distillation,DistillationSpec): raise ValueError('Invalid distillation config')
             self.objective.distillation.validate()
