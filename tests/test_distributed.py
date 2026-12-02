@@ -94,6 +94,8 @@ def training_config(**kwargs):
 
 
 def reference_update(groups, state, *, numerics='fp32_reference'):
+    # Reference Muon stacks all matrices as [count, rows, cols], with [count, 1, 1]
+    # activity and [count, rows, 1] or [count, 1, cols] variance; no rank partition here.
     ns = source_definitions()
     if numerics == 'fp32_reference':
         # An independently extracted source kernel with its single polar cast replaced.

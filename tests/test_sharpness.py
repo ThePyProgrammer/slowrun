@@ -101,6 +101,7 @@ def analytic(theta, parts, kind, rho, epsilon=1e-12):
                 residual = logits.softmax(-1)
                 residual[int(y)] -= 1
                 records.append((float(x), int(y), residual, jac))
+    # Per-token Jacobian [3 logits, 2 parameters] contracts residual [3] to gradient [2].
     n = len(records)
     g = sum(jac.T @ r / n for _, _, r, jac in records)
     perturbed = theta + g * (rho / max(float(g.double().norm()), epsilon))
@@ -116,6 +117,8 @@ def analytic(theta, parts, kind, rho, epsilon=1e-12):
 
 def jacobian_reference(model, parts, rho):
     """Explicit per-output Jacobians; no strategy helper or functional_call."""
+    # selected/residual: [valid_targets, vocab]; each scalar output Jacobian has
+    # the corresponding parameter's physical shape. Sum outputs with fixed clean residuals.
     params = list(model.parameters())
     total = sum(int(((p['targets'] != -1) & p['loss_mask']).sum()) for p in parts)
     grads = [torch.zeros_like(p) for p in params]

@@ -58,6 +58,7 @@ def mir_spec(**kwargs):
 
 
 def manual_ce(model, b):
+    # [B, T, vocab] -> [B*T, vocab] CE -> [B, T], then average valid target slots.
     # Explicit independent forward/reduction, not the MIR or CE wrapper.
     logits = model(b['tokens'], positions=b.get('positions'), document_ids=b.get('document_ids'))
     terms = F.cross_entropy(
