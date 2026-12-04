@@ -19,6 +19,17 @@ from .plan import diagnostic_request, freeze_plan, load_plan, write_json
 from .run import run_plan
 
 
+def _verify_run_artifacts(directory):
+    manifest = directory / 'artifacts.json'
+    if not manifest.is_file():
+        raise ValueError('Rehearsal artifact manifest is missing')
+    for name, digest in _read_record(manifest)['sha256'].items():
+        path = (directory / name).resolve()
+        if not path.is_relative_to(directory) or not path.is_file() or sha256_file(path) != digest:
+            raise ValueError(f'Rehearsal artifact is missing or changed: {name}')
+    return sha256_file(manifest)
+
+
 def _worker(rank, plan_path, repository, attempt, hook):
     with (attempt / f'rank{rank}.log').open('a', encoding='utf-8') as log:
         with redirect_stdout(log), redirect_stderr(log):
@@ -59,6 +70,7 @@ def launch_cpu_plan(plan_path, attempt, *, repository, timeout_seconds, worker_h
     start = perf_counter()
     status = 'failed'
     error = None
+    manifest_sha = None
     result_path = attempt / 'run' / 'result.json'
     try:
         for rank, child in enumerate(children):
@@ -79,6 +91,9 @@ def launch_cpu_plan(plan_path, attempt, *, repository, timeout_seconds, worker_h
         result = json.loads(result_path.read_text(encoding='utf-8'))
         if result['status'] != 'complete' or result['plan_sha256'] != content_hash(plan):
             raise ValueError('Workers did not publish a matching complete result')
+        manifest_sha = _verify_run_artifacts(result_path.parent)
+        if perf_counter() - start > timeout_seconds:
+            raise TimeoutError('CPU launcher deadline exceeded')
         status = 'complete'
     except BaseException as exc:
         status = 'timed_out' if isinstance(exc, TimeoutError) else 'failed'
@@ -102,6 +117,7 @@ def launch_cpu_plan(plan_path, attempt, *, repository, timeout_seconds, worker_h
             exit_codes=[child.exitcode for child in children],
             wall_seconds=perf_counter() - start,
             deadline_seconds=timeout_seconds,
+            artifact_manifest_sha256=manifest_sha if status == 'complete' else None,
             result_sha256=sha256_file(result_path) if status == 'complete' else None
         )
         write_json(attempt / 'launcher.json', ledger)
@@ -187,6 +203,8 @@ def _run_cell(output, job, repository, deadline):
     if ledger['plan_sha256'] != job['sha256'] or sha256_file(result_path
                                                              ) != ledger['result_sha256']:
         raise ValueError('Completed rehearsal attempt identity differs')
+    if _verify_run_artifacts(result_path.parent) != ledger['artifact_manifest_sha256']:
+        raise ValueError('Completed rehearsal artifact manifest differs')
     result = _read_record(result_path)
     split = plan['request']['evaluation_split']
     rank = result['ranks'][0]

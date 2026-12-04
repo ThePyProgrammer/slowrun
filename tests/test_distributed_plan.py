@@ -13,6 +13,7 @@ from slowrun.data.io import sha256_file
 from slowrun.distributed.plan import diagnostic_request, freeze_diagnostic, freeze_plan, load_plan
 from slowrun.distributed.run import run_plan
 from slowrun.studies import content_hash
+from slowrun.studies.protocol import tensor_identity
 from test_distributed import launch_workers
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +53,17 @@ class DistributedPlanTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, 'must not overlap'):
                 freeze_plan(folder / 'duplicate', duplicate, repository=ROOT)
+
+            converted = torch.load(request['caches']['train'], weights_only=True)
+            converted['tokens'] = converted['tokens'].int()
+            converted_path = folder / 'reencoded.pt'
+            torch.save(converted, converted_path)
+            duplicate['caches']['report'] = str(converted_path)
+            duplicate['dataset_provenance']['report']['tokens_sha256'] = tensor_identity(
+                converted['tokens']
+            )['sha256']
+            with self.assertRaisesRegex(ValueError, 'must not overlap'):
+                freeze_plan(folder / 'duplicate_reencoded', duplicate, repository=ROOT)
             for case, mutate, message in (
                 (
                     'overlap',

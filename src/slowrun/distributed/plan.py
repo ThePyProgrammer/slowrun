@@ -85,6 +85,8 @@ def _validate_inputs(caches, request):
             )
         except KeyError as error:
             raise ValueError(f'Missing {name} provenance field {error.args[0]}') from error
+        # Provenance binds the original storage bytes; duplicate detection compares token IDs.
+        identity['tokens_sha256'] = cache.get('token_values_sha256', identity['tokens_sha256'])
         splits.append(identity)
     validate_study_splits(splits)
 
@@ -152,10 +154,13 @@ def freeze_plan(directory, request, *, repository):
             vocab_size=model.vocab_size,
             doc_shuffle=request['document_shuffle'] if name == 'train' else False
         )
+        tokens = tensor_identity(payload['tokens'])
+        token_values = tokens if payload['tokens'].dtype == torch.int64 else loader.token_identity()
         caches[name] = dict(
             path=str(path),
             sha256=sha256_file(path),
-            tokens=tensor_identity(payload['tokens']),
+            tokens=tokens,
+            token_values_sha256=token_values['sha256'],
             doc_starts=tensor_identity(payload['doc_starts']),
             global_scored_positions=loader.total_tokens,
             complete_global_microbatches=loader.num_steps,

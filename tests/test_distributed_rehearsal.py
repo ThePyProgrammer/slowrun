@@ -85,3 +85,12 @@ class DistributedRehearsalTests(unittest.TestCase):
                         f"{'calibration' if split == 'report' else 'report'}_metrics", rank
                     )
                     self.assertEqual(rank['applied_updates'], 4)
+
+            completed = output / result['selection']['calibration']['baseline']['attempt']
+            shard = completed / 'run/checkpoint/optimizer_rank1.pt'
+            shard.rename(shard.with_suffix('.saved'))
+            with self.assertRaisesRegex(
+                ValueError, 'artifact is missing or changed:.*optimizer_rank1'
+            ):
+                run_rehearsal(output, repository=ROOT)
+            self.assertFalse((baseline / 'attempts/0004').exists())

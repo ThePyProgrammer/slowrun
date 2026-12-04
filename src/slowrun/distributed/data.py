@@ -101,9 +101,13 @@ class SourcePackedStream:
             )
             self.rank_data = self.rank_data[order]
 
+    def token_identity(self):
+        """Identify token values in the same integer representation used during packing."""
+        return tensor_identity(self._tokens)
+
     def resume_identity(self):
         return dict(
-            tokens=tensor_identity(self._tokens),
+            tokens=self.token_identity(),
             starts=tensor_identity(self._starts),
             batch_size=self.B,
             context_length=self.T,
