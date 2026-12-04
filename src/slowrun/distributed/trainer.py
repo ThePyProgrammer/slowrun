@@ -100,6 +100,8 @@ class DistributedTrainer:
         self.ema_updates = 0
         self.ema_beta = None
         self.swa = []
+        self._source_progress = None
+        self._pending_resume = None
 
         phase('runner configuration', lambda: self._validate(optimizer, soup))
         runtime = asdict(self.runtime)
@@ -304,6 +306,8 @@ class DistributedTrainer:
     def step(self, batches, *, step=0, total_steps=1, steps_per_epoch=None, epoch=1):
         if self.failed:
             raise DistributedError('Failed distributed trainer cannot continue')
+        if self._pending_resume is not None:
+            raise ValueError('Resume the saved source schedule through fit')
         try:
             return self._step(batches, step, total_steps, epoch)
         except BaseException as error:
@@ -443,13 +447,24 @@ class DistributedTrainer:
         max_steps=None,
         validation=None,
         byte_counts=None,
-        epoch_observer=None
+        epoch_observer=None,
+        resume=False
     ):
         if getattr(data, 'transform_spec', None) is not None:
             raise ValueError('Distributed transforms are not validated')
         stream = isinstance(data, SourcePackedStream)
+        self._source_progress = None
 
         def resolve():
+            if resume:
+                if self._pending_resume is None or self._pending_resume[0] is not data:
+                    raise ValueError(
+                        'Load a resumable checkpoint with this source stream before fit'
+                    )
+                if data.batches_read != self._pending_resume[1]['cursor']:
+                    raise ValueError('Source stream advanced after the checkpoint was loaded')
+            elif self._pending_resume is not None:
+                raise ValueError('This trainer has a pending checkpoint; pass resume=True')
             if max_steps is not None and (type(max_steps) is not int or max_steps < 1):
                 raise ValueError('max_steps must be positive')
             if stream:
@@ -472,7 +487,13 @@ class DistributedTrainer:
 
         total = phase('fit horizon', resolve)
         all_equal(total, 'planned horizon')
-        if self.training.ema_every:
+        start_step = 0
+        if resume:
+            progress = self._pending_resume[1]
+            start_step = progress['step']
+            all_equal((start_step, progress['cursor'], total), 'resume cursor and schedule')
+            self._pending_resume = None
+        elif self.training.ema_every:
             self.ema_beta = self.training.ema_decay_per_epoch ** (
                 self.training.ema_every / (total / self.training.epochs)
             )
@@ -506,7 +527,9 @@ class DistributedTrainer:
                     return group
 
                 group = phase('source accumulation', collect)
-                row = self.step(group, step=result.steps, total_steps=total, epoch=epoch)
+                row = self.step(
+                    group, step=start_step + result.steps, total_steps=total, epoch=epoch
+                )
                 result.history.append(row)
                 result.steps += 1
                 result.tokens += row['tokens']
@@ -515,6 +538,12 @@ class DistributedTrainer:
                 if next_epoch.item() != epoch:
                     finish_epoch(epoch)
                     epoch = int(next_epoch)
+            if result.steps:
+                # The live stream has already read the first batch for the next update.
+                # Replay starts one batch earlier so that fit prefetches the same row.
+                self._source_progress = (
+                    data, start_step + result.steps, data.batches_read - 1, total
+                )
         else:
             per = total // self.training.epochs
             for epoch in range(1, self.training.epochs + 1):
@@ -586,15 +615,102 @@ class DistributedTrainer:
         finally:
             self.model.train(was_training)
 
-    def save_checkpoint(self, directory, *, metadata=None):
+    def _resume_environment(self):
+        return dict(
+            training=asdict(self.training),
+            runtime=asdict(self.runtime),
+            torch=str(torch.__version__),
+            threads=torch.get_num_threads(),
+            matmul_precision=torch.get_float32_matmul_precision(),
+            deterministic_algorithms=torch.are_deterministic_algorithms_enabled()
+        )
+
+    def _resume_payload(self, stream):
+        if (
+            self.device.type != 'cpu' or not isinstance(stream, SourcePackedStream) or self.failed
+            or self._source_progress is None or self._source_progress[0] is not stream
+        ):
+            raise ValueError(
+                'Resume checkpoints require a completed update boundary of a CPU source fit'
+            )
+        _, step, cursor, total = self._source_progress
+        if (
+            stream.batches_read != cursor + 1 or self.rows[-1]['step'] != step
+            or cursor != step * self.training.accumulation_steps
+        ):
+            raise ValueError('The trainer or stream advanced since the resumable fit')
+        return dict(
+            environment=self._resume_environment(),
+            stream=stream.resume_identity(),
+            step=step,
+            cursor=cursor,
+            total_steps=total,
+            rng=torch.get_rng_state(),
+            ema=self.ema,
+            ema_beta=self.ema_beta,
+            ema_updates=self.ema_updates,
+            swa=self.swa,
+            collective_counts=self.optimizer.collective_counts
+        )
+
+    def _validate_resume(self, stream, state):
+        if self.device.type != 'cpu' or not isinstance(stream, SourcePackedStream):
+            raise ValueError('Exact resume requires a CPU source stream')
+        if (
+            stream.rank != self.rank or stream.world_size != self.world_size
+            or stream.resume_identity() != state['stream']
+            or self._resume_environment() != state['environment']
+        ):
+            raise ValueError('Resume source stream, training or runtime differs')
+        microbatches = stream.num_steps * self.training.epochs
+        accumulation = self.training.accumulation_steps
+        horizon = max(1, round(microbatches / accumulation))
+        if (
+            type(state['step']) is not int
+            or not 0 < state['step'] <= math.ceil(microbatches / accumulation)
+            or state['cursor'] != state['step'] * accumulation or state['total_steps'] != horizon
+        ):
+            raise ValueError('Invalid resume update cursor or schedule horizon')
+        torch.Generator().set_state(state['rng'])
+        parameters = dict(self.model.named_parameters())
+        averages = list(state['swa'])
+        if self.training.ema_every:
+            expected_updates = (state['step'] - 1) // self.training.ema_every + 1
+            expected_beta = self.training.ema_decay_per_epoch ** (
+                self.training.ema_every / (horizon / self.training.epochs)
+            )
+            if state['ema_updates'] != expected_updates or state['ema_beta'] != expected_beta:
+                raise ValueError('Invalid resume EMA cadence')
+            averages.append(state['ema'])
+        elif state['ema'] is not None or state['ema_updates'] != 0 or state['ema_beta'] is not None:
+            raise ValueError('Unexpected resume EMA state')
+        if len(state['swa']) > self.training.schedule.swa_last_epochs or any(
+            values is None or values.keys() != parameters.keys() or any(
+                values[name].shape != p.shape or values[name].dtype != p.dtype
+                for name, p in parameters.items()
+            ) for values in averages
+        ):
+            raise ValueError('Invalid resume averaging state')
+
+    def save_checkpoint(self, directory, *, metadata=None, stream=None):
         # Every rank writes its optimizer shard before rank zero publishes the manifest.
         directory = Path(directory)
+        if stream is not None:
+            resume_state = phase(
+                'resume checkpoint validation', lambda: self._resume_payload(stream)
+            )
+            all_equal(
+                (resume_state['step'], resume_state['cursor'], resume_state['total_steps']),
+                'checkpoint update and source cursor'
+            )
 
         def shard():
             directory.mkdir(parents=True, exist_ok=True)
             if (directory / 'manifest.json').exists():
                 raise ValueError('Checkpoint destination is already complete')
             torch.save(self.optimizer.state_dict(), directory / f'optimizer_rank{self.rank}.pt')
+            if stream is not None:
+                torch.save(resume_state, directory / f'resume_rank{self.rank}.pt')
 
         phase('checkpoint shards', shard)
 
@@ -618,14 +734,16 @@ class DistributedTrainer:
                 ), directory / 'model.pt'
             )
             files = ['model.pt'] + [f'optimizer_rank{i}.pt' for i in range(self.world_size)]
+            if stream is not None:
+                files += [f'resume_rank{i}.pt' for i in range(self.world_size)]
             manifest = dict(
-                schema_version=1,
+                schema_version=2 if stream is not None else 1,
                 world_size=self.world_size,
                 config=asdict(self.config),
                 source_commit=SOURCE_COMMIT,
                 sha256={n: sha256_file(directory / n)
                         for n in files},
-                complete_resume=False
+                complete_resume=stream is not None
             )
             (directory
              / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
@@ -633,7 +751,7 @@ class DistributedTrainer:
         phase('checkpoint manifest', finish)
         return directory / 'manifest.json'
 
-    def load_checkpoint(self, directory):
+    def load_checkpoint(self, directory, *, stream=None):
         directory = Path(directory)
 
         def prepare():
@@ -643,6 +761,16 @@ class DistributedTrainer:
                 or manifest['config'] != asdict(self.config)
             ):
                 raise ValueError('Checkpoint world/config differs')
+            resume_files = {f'resume_rank{i}.pt' for i in range(self.world_size)}
+            expected_files = {'model.pt'
+                              } | {f'optimizer_rank{i}.pt'
+                                   for i in range(self.world_size)}
+            if manifest.get('complete_resume'):
+                expected_files |= resume_files
+            if manifest['sha256'].keys() != expected_files or manifest['schema_version'] != (
+                2 if manifest.get('complete_resume') else 1
+            ):
+                raise ValueError('Checkpoint manifest file set or schema differs')
             for name, digest in manifest['sha256'].items():
                 if Path(name).name != name or sha256_file(directory / name) != digest:
                     raise ValueError('Checkpoint checksum/path mismatch')
@@ -668,14 +796,39 @@ class DistributedTrainer:
                 )
             ):
                 raise ValueError('Checkpoint tensor shape/dtype differs')
-            return payload, shard
+            self.optimizer.validate_state_dict(shard)
+            resume_state = None
+            if stream is not None:
+                if not manifest.get('complete_resume'):
+                    raise ValueError('Checkpoint does not contain complete resume state')
+                resume_state = torch.load(
+                    directory / f'resume_rank{self.rank}.pt', weights_only=True, map_location='cpu'
+                )
+                self._validate_resume(stream, resume_state)
+            return payload, shard, resume_state
 
-        # Validate every rank before loading; full RNG/data-stream resume is not restored.
-        payload, shard = phase('checkpoint load validation', prepare)
-        phase(
-            'checkpoint load', lambda: (
-                self.model.load_state_dict(payload['state_dict']),
-                self.optimizer.load_state_dict(shard)
+        payload, shard, resume_state = phase('checkpoint load validation', prepare)
+        if resume_state is not None:
+            all_equal(
+                (resume_state['step'], resume_state['cursor'], resume_state['total_steps']),
+                'loaded update and source cursor'
             )
-        )
+
+        def apply():
+            if resume_state is not None:
+                stream.restore_cursor(resume_state['cursor'])
+            self.model.load_state_dict(payload['state_dict'])
+            self.optimizer._load_validated_state_dict(shard)
+            self._pending_resume = None
+            self._source_progress = None
+            if resume_state is not None:
+                self.ema = resume_state['ema']
+                self.ema_beta = resume_state['ema_beta']
+                self.ema_updates = resume_state['ema_updates']
+                self.swa = resume_state['swa']
+                self.optimizer.collective_counts = resume_state['collective_counts']
+                torch.set_rng_state(resume_state['rng'])
+                self._pending_resume = (stream, resume_state)
+
+        phase('checkpoint load', apply)
         return payload['metadata']

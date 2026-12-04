@@ -1,6 +1,7 @@
 """Frozen source-runner launch, cache/code guards and recorded learning evidence."""
 
 import json
+from copy import deepcopy
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ import torch
 import torch.distributed as dist
 
 from slowrun.data.io import sha256_file
-from slowrun.distributed.plan import freeze_diagnostic, load_plan
+from slowrun.distributed.plan import diagnostic_request, freeze_diagnostic, freeze_plan, load_plan
 from slowrun.distributed.run import run_plan
 from slowrun.studies import content_hash
 from test_distributed import launch_workers
@@ -39,6 +40,38 @@ class DistributedPlanTests(unittest.TestCase):
 
     def tearDown(self):
         torch.set_num_threads(self.threads)
+
+    def test_frozen_split_identity_rejects_duplicates_overlap_and_missing_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            request, _ = diagnostic_request(folder / 'inputs', repository=ROOT, calibration=True)
+            duplicate = deepcopy(request)
+            duplicate['caches']['report'] = request['caches']['train']
+            duplicate['dataset_provenance']['report'] = dict(
+                request['dataset_provenance']['train'], start_token=10_000
+            )
+            with self.assertRaisesRegex(ValueError, 'must not overlap'):
+                freeze_plan(folder / 'duplicate', duplicate, repository=ROOT)
+            for case, mutate, message in (
+                (
+                    'overlap',
+                    lambda req: req['dataset_provenance']['calibration'].update(start_token=1),
+                    'must not overlap'
+                ),
+                ('tokenizer', lambda req: req.pop('tokenizer_provenance'), 'Tokenizer provenance'),
+                ('dataset', lambda req: req.pop('dataset_provenance'), 'Dataset provenance'), (
+                    'wrong-data',
+                    lambda req: req['dataset_provenance']['report'].update(unique_tokens=1),
+                    'differs from the actual'
+                )
+            ):
+                with self.subTest(case=case):
+                    rejected = deepcopy(request)
+                    mutate(rejected)
+                    output = folder / case
+                    with self.assertRaisesRegex(ValueError, message):
+                        freeze_plan(output, rejected, repository=ROOT)
+                    self.assertFalse((output / 'plan.json').exists())
 
     def test_full_dry_plan_cache_and_code_tampering_fail_before_training(self):
         with tempfile.TemporaryDirectory() as temp:
