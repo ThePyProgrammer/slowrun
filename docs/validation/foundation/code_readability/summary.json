@@ -1,0 +1,592 @@
+{
+  "schema_version": 1,
+  "issue": 35,
+  "baseline_revision": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+  "validated_revision": "0e87ce7386a443a5ec87c6856fb3464c5b8053a6",
+  "client_date": "2026-12-03",
+  "implementation_commits": 70,
+  "tools": {
+    "yapf": "0.43.0",
+    "pycodestyle": "2.15.0"
+  },
+  "scope": {
+    "python_files": 130,
+    "source_files": 92,
+    "example_files": 17,
+    "test_files": 20,
+    "new_tool_files": 1,
+    "python_checked": 129,
+    "python_exempt": 1,
+    "original_python_asts_equal": 129,
+    "documentation_fences": 37,
+    "documentation_fences_checked": 24,
+    "documentation_fences_exempt": 13,
+    "tensor_candidates": 171,
+    "tensor_functions_reviewed": 169,
+    "tensor_candidates_exempt": 2
+  },
+  "initial_check": {
+    "checked": 153,
+    "requiring_format": 131,
+    "targeted_lint_errors": 11747
+  },
+  "final_check": {
+    "checked": 153,
+    "changed": 0,
+    "format_failures": [],
+    "targeted_lint_errors": 0
+  },
+  "rollout": {
+    "malformed_lint_errors": 9,
+    "formatted_lint_errors": 0,
+    "power_spaces": true,
+    "ast_equal": true,
+    "formatted": "def update(x, y):\n    value = x ** 2 + y @ y\n    x = x + 1\n    if x > 0:\n        return value\n    return -1\n"
+  },
+  "tests": {
+    "full_suite": {
+      "path": "checks/full_suite.log",
+      "sha256": "e6eea85a7c36732b4257d275037654fd13ef755dd7745d46a09d929440779494",
+      "tests": 217,
+      "unittest_seconds": 142.357,
+      "passed": true
+    },
+    "attention_optimizer": {
+      "path": "checks/attention_optimizer.log",
+      "sha256": "40a14940c820c8e00ebcba5fc85f09ae724db4d900b9b34d69438d89d6ff1258",
+      "tests": 62,
+      "unittest_seconds": 9.626,
+      "passed": true
+    },
+    "distributed": {
+      "path": "checks/distributed.log",
+      "sha256": "029d2e654ce83734add09e22a0f6985e326a9476ad04df36030d9928f6f4d61c",
+      "tests": 8,
+      "unittest_seconds": 27.039,
+      "passed": true
+    }
+  },
+  "full_suite": {
+    "log": "runs/readability_full_suite.log",
+    "revision": "0e87ce7386a443a5ec87c6856fb3464c5b8053a6",
+    "command": ".venv/Scripts/python.exe -m unittest discover -s tests -v",
+    "wall_seconds": 153.3080268,
+    "exit_code": 0,
+    "unittest_tests": 217,
+    "unittest_seconds": 142.357,
+    "skips": 0
+  },
+  "corrected_invocations": [
+    {
+      "command": "Focused distributed runner from stdin",
+      "result": "8 attempted; 3 multiprocessing failures in 4.765s; Windows spawn cannot import <stdin>. Replaced harness with a real file; all 8 passed in 27.039s."
+    },
+    {
+      "command": "Focused policy/data/evaluation runner without repository root on sys.path",
+      "result": "98 attempted in 46.597s; 94 passed and 4 example-import errors. Added repository root to ignored harness; final standard unittest discovery passes all 217 including those 4."
+    }
+  ],
+  "lockfile_check": "uv lock --check passed; sandbox initially denied access to user cache lock, then the authorized cache-access retry passed.",
+  "preserved": {
+    "protected_files": 121,
+    "git_blobs": [
+      {
+        "path": "docs/validation/architecture/fixed_sparsity/README.md",
+        "git_blob": "f90cba19867a0c6dd8202fba62cb616980b373e9"
+      },
+      {
+        "path": "docs/validation/architecture/fixed_sparsity/matrix.json",
+        "git_blob": "fdbec92fb4921ef91f21e4a66a0c1300a86e0a7b"
+      },
+      {
+        "path": "docs/validation/architecture/fixed_sparsity/protocol.md",
+        "git_blob": "7f67fb92ae83aa8832edfa4f879b12999a7274c4"
+      },
+      {
+        "path": "docs/validation/architecture/fixed_sparsity/summary.json",
+        "git_blob": "39c871cc597889cc3da8bc74b9f146162453c86e"
+      },
+      {
+        "path": "docs/validation/architecture/iha/README.md",
+        "git_blob": "8e4a65e9cde8d80bddff63b5dc3d169f8fc2752d"
+      },
+      {
+        "path": "docs/validation/architecture/iha/summary.json",
+        "git_blob": "240d2fd568891e48675b73d7fd2275ca99f38ad9"
+      },
+      {
+        "path": "docs/validation/data/fim/README.md",
+        "git_blob": "3cf229393d923b9671e208aa3ea4bfafe26802ae"
+      },
+      {
+        "path": "docs/validation/data/fim/matrix.json",
+        "git_blob": "9f1d3d279b967a51f7678102e7b7d6b92018185e"
+      },
+      {
+        "path": "docs/validation/data/fim/protocol.md",
+        "git_blob": "92a66a464e545e5859a53af05d127c5b1485821c"
+      },
+      {
+        "path": "docs/validation/data/fim/summary.json",
+        "git_blob": "4411900db6c878e20b058345dcee14f6e7fc59c3"
+      },
+      {
+        "path": "docs/validation/data/input_corruption/README.md",
+        "git_blob": "b874474f590ebaaaa08712f58c025be339ab6cda"
+      },
+      {
+        "path": "docs/validation/data/input_corruption/matrix.json",
+        "git_blob": "33c54351b590eedb0a919ade88b5b6e021ca4ce5"
+      },
+      {
+        "path": "docs/validation/data/input_corruption/protocol.md",
+        "git_blob": "bbcb67553d8f21de44fbb89f9e7e3b7f77bef54b"
+      },
+      {
+        "path": "docs/validation/data/input_corruption/summary.json",
+        "git_blob": "19c787f83a4b78cd58e31f3ff0bf530621c73509"
+      },
+      {
+        "path": "docs/validation/data/r2l/README.md",
+        "git_blob": "686bbe3471c2b46d0773d0b829a2b7698daeb87c"
+      },
+      {
+        "path": "docs/validation/data/r2l/matrix.json",
+        "git_blob": "5c0c4b27f10a5c00d750d62cc369b52e1f49b1ff"
+      },
+      {
+        "path": "docs/validation/data/r2l/protocol.md",
+        "git_blob": "211d2285fc9a480a76a83699a50c79106402c8ab"
+      },
+      {
+        "path": "docs/validation/data/r2l/summary.json",
+        "git_blob": "1a2bfad4d6bccdc1995bfcc884becfcb99cccd9f"
+      },
+      {
+        "path": "docs/validation/evaluation/checkpoint_ensembles/README.md",
+        "git_blob": "cd06f6af8852a84dd23a6bdf4e09c69e524d9a2a"
+      },
+      {
+        "path": "docs/validation/evaluation/checkpoint_ensembles/matrix.json",
+        "git_blob": "ca750bbe40cb73ba005746aaea551b9eab62bd37"
+      },
+      {
+        "path": "docs/validation/evaluation/checkpoint_ensembles/protocol.md",
+        "git_blob": "8d1e4fcf7351eeb2f3deec76100d7204182f91ea"
+      },
+      {
+        "path": "docs/validation/evaluation/checkpoint_ensembles/summary.json",
+        "git_blob": "252f678eba5bf11aca6bcb9cea3f9cb427d04e18"
+      },
+      {
+        "path": "docs/validation/foundation/study_protocols/README.md",
+        "git_blob": "b4082bc9a28d93cb9c6b3d8fbdb0df7dac4dc107"
+      },
+      {
+        "path": "docs/validation/foundation/study_protocols/summary.json",
+        "git_blob": "d20f7c54fb66426ebc285c65e52f1f66c159e3bf"
+      },
+      {
+        "path": "docs/validation/objectives/distillation/README.md",
+        "git_blob": "f5afa8aedecbef2021758ca4c8596e60bd13ba76"
+      },
+      {
+        "path": "docs/validation/objectives/distillation/matrix.json",
+        "git_blob": "cc88c2118e41304e9e5ae1c6c95209f73ac77eb0"
+      },
+      {
+        "path": "docs/validation/objectives/distillation/protocol.md",
+        "git_blob": "415c098568587db6c5fa1d6c36ef723491499424"
+      },
+      {
+        "path": "docs/validation/objectives/distillation/summary.json",
+        "git_blob": "79276054099561130e376080c24d76fe30eeb7b9"
+      },
+      {
+        "path": "docs/validation/objectives/entropy_dropout/README.md",
+        "git_blob": "cf039221b2f72d5c9b06774c9f277037ced58b9b"
+      },
+      {
+        "path": "docs/validation/objectives/entropy_dropout/matrix.json",
+        "git_blob": "68aa9cecfe7945b9b54a87d77da75fb92f5a394a"
+      },
+      {
+        "path": "docs/validation/objectives/entropy_dropout/protocol.md",
+        "git_blob": "b715e693eae990369b10555016654fed948c1e48"
+      },
+      {
+        "path": "docs/validation/objectives/entropy_dropout/summary.json",
+        "git_blob": "cdb5993ef58888ab40cff40fabd7a32df4cb0f74"
+      },
+      {
+        "path": "docs/validation/objectives/mir/README.md",
+        "git_blob": "9b72eb7f120ae480dca34770aef79e7aac6ec388"
+      },
+      {
+        "path": "docs/validation/objectives/mir/learning_curves.png",
+        "git_blob": "31141211ceb7439524db99ef14e372db025980ee"
+      },
+      {
+        "path": "docs/validation/objectives/mir/matrix.json",
+        "git_blob": "9d50534db4b311ed3d4dfd18c7686a3b49e75d82"
+      },
+      {
+        "path": "docs/validation/objectives/mir/protocol.md",
+        "git_blob": "745efe155078b1da7ad0448104eb04d225b9f5e3"
+      },
+      {
+        "path": "docs/validation/objectives/mir/summary.json",
+        "git_blob": "bc5772afaf8da72272e25b55d8abd09f82b7dd98"
+      },
+      {
+        "path": "docs/validation/objectives/perturbed_teacher/README.md",
+        "git_blob": "f523667b4c7fbb976e1c4456046c0223227ef65b"
+      },
+      {
+        "path": "docs/validation/objectives/perturbed_teacher/matrix.json",
+        "git_blob": "94bc4805c2666fa01d924b05aa60c466ba05b1bb"
+      },
+      {
+        "path": "docs/validation/objectives/perturbed_teacher/protocol.md",
+        "git_blob": "3d02f73a46ec7ce50618cbef57cfd2369a55caca"
+      },
+      {
+        "path": "docs/validation/objectives/perturbed_teacher/summary.json",
+        "git_blob": "a7e59454c16060f3aad753b7cc7b937f0b35d571"
+      },
+      {
+        "path": "docs/validation/optimization/functional_sam/README.md",
+        "git_blob": "e1347d319bc2435bdfc27887165301f2dc5ea997"
+      },
+      {
+        "path": "docs/validation/optimization/functional_sam/matrix.json",
+        "git_blob": "ef7b72bb514d6a3635be2b5283697002fb2e9a1a"
+      },
+      {
+        "path": "docs/validation/optimization/functional_sam/protocol.md",
+        "git_blob": "d2f6c20a1562677d0030ed5951912bb63aea4f3f"
+      },
+      {
+        "path": "docs/validation/optimization/functional_sam/summary.json",
+        "git_blob": "ce7bade2d903d48b287543bd4fab0ee231d7053a"
+      },
+      {
+        "path": "docs/validation/regularization/stochastic_depth/README.md",
+        "git_blob": "1f1ddde41dbf6f0c23293d67d32a91807ee7ff3b"
+      },
+      {
+        "path": "docs/validation/regularization/stochastic_depth/protocol.md",
+        "git_blob": "89c87f7cf607dcf9e40eb84ffeb7f5e34251264f"
+      },
+      {
+        "path": "docs/validation/regularization/stochastic_depth/summary.json",
+        "git_blob": "3e34c9b1281782a80daab4fd0b5d11ae00722ed9"
+      },
+      {
+        "path": "docs/validation/runtime/attention_windows/README.md",
+        "git_blob": "87dd89eb6a9d80fbfcc4ebfb9a516564190b1e60"
+      },
+      {
+        "path": "docs/validation/runtime/attention_windows/matrix.json",
+        "git_blob": "26a5104e97ee1249774c4e65b9a9f431b3af7978"
+      },
+      {
+        "path": "docs/validation/runtime/attention_windows/protocol.md",
+        "git_blob": "6fdcec5a61b47a174d4abece6a83786556987748"
+      },
+      {
+        "path": "docs/validation/runtime/attention_windows/summary.json",
+        "git_blob": "cd82f073bacca122582ade8d036d4737c08575c9"
+      },
+      {
+        "path": "docs/validation/runtime/distributed_runner/README.md",
+        "git_blob": "7991fec64860088e690cf3eef004ac39f849646b"
+      },
+      {
+        "path": "docs/validation/runtime/distributed_runner/h100_template.json",
+        "git_blob": "63790b94bdc0c97c434f2c1514544733eccffe12"
+      },
+      {
+        "path": "docs/validation/runtime/distributed_runner/matrix.json",
+        "git_blob": "b4c63b7674fe29186e832eaf5e8a4e8276b77dfc"
+      },
+      {
+        "path": "docs/validation/runtime/distributed_runner/protocol.md",
+        "git_blob": "8a3cda4037d7f2f193fa77d70ee70c47e3d00101"
+      },
+      {
+        "path": "docs/validation/runtime/distributed_runner/protocol_v2.md",
+        "git_blob": "d777fecd44d6ca02078e22fd67681d44f024a012"
+      },
+      {
+        "path": "docs/validation/runtime/distributed_runner/summary.json",
+        "git_blob": "d112155a45d61e7ad1bc1244e9cfdfce1b0dda10"
+      },
+      {
+        "path": "docs/validation/studies/compute_allocation/README.md",
+        "git_blob": "1ed03ff3ad7b02f5b93abead811340383757c721"
+      },
+      {
+        "path": "docs/validation/studies/compute_allocation/matrix.json",
+        "git_blob": "77a80f24abba7dc7d2cf5491bff0ad805e7d884e"
+      },
+      {
+        "path": "docs/validation/studies/compute_allocation/protocol.md",
+        "git_blob": "64c88700a955c1de0d4cb3c4a1692a4bfbf4e2c3"
+      },
+      {
+        "path": "docs/validation/studies/compute_allocation/summary.json",
+        "git_blob": "6f444aedc954b7fd0e32a6bd8240cb4bbf9f708c"
+      },
+      {
+        "path": "notebooks/README.md",
+        "git_blob": "88c9c7d989fee907b002330c7949530ea49c2e41"
+      },
+      {
+        "path": "notebooks/tiny_track_colab(UPD) (2).ipynb",
+        "git_blob": "7590d54d80810cd0afa50c71d42e5d5fd1b26a1f"
+      },
+      {
+        "path": "notebooks/tiny_track_composable.ipynb",
+        "git_blob": "bda25dec955422d0c0cb1f49a5206515277d5001"
+      },
+      {
+        "path": "notebooks/tiny_track_current.ipynb",
+        "git_blob": "708912b20e66820f3b7c23e524f7ec15a565a646"
+      },
+      {
+        "path": "scripts/01_baseline/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/01_baseline/train.py",
+        "git_blob": "68eead95cd88c96c7efa90a403da5aa8af4dca5a"
+      },
+      {
+        "path": "scripts/02_swiglu/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/02_swiglu/train.py",
+        "git_blob": "942371d7b6a5c87d95f40d679c39669fa533408c"
+      },
+      {
+        "path": "scripts/03_unet/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/03_unet/train.py",
+        "git_blob": "ba2716945d383ad7507914cb22c1f347f6e7cfed"
+      },
+      {
+        "path": "scripts/04_attention_gating/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/04_attention_gating/train.py",
+        "git_blob": "759dcc3cc764b8d409ca1f76d5ea7dfd11e36130"
+      },
+      {
+        "path": "scripts/05_warmdown/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/05_warmdown/train.py",
+        "git_blob": "3440094b7b29666ab004e6d92099bf01f6d6542c"
+      },
+      {
+        "path": "scripts/06_partial_rope_key_offset/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/06_partial_rope_key_offset/train.py",
+        "git_blob": "62273c96064ff4beb7bfc5cf2224c8ba31719004"
+      },
+      {
+        "path": "scripts/07_weight_decay_schedule/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/07_weight_decay_schedule/train.py",
+        "git_blob": "71cdf8fbe0cf7ef6f7244a80f00fffa7f6fc3c9e"
+      },
+      {
+        "path": "scripts/08_ema/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/08_ema/train.py",
+        "git_blob": "7774484afbfe703ee24406a67a61153827cc8d12"
+      },
+      {
+        "path": "scripts/09_swa/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/09_swa/train.py",
+        "git_blob": "4a3f8ab793bd921ca25f87c74a2cd61524f305dd"
+      },
+      {
+        "path": "scripts/10_document_shuffling/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/10_document_shuffling/train.py",
+        "git_blob": "476fa0c1015d7ab6b4bc56dac4807e8f469264e7"
+      },
+      {
+        "path": "scripts/11_learnable_xsa/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/11_learnable_xsa/train.py",
+        "git_blob": "04f2055c03b434c4adf5d5132cd893e0df2dba7b"
+      },
+      {
+        "path": "scripts/12_recurrence/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/12_recurrence/train.py",
+        "git_blob": "6045624a6318c488b47c8ab56fbf078315e2ad28"
+      },
+      {
+        "path": "scripts/13_fp8_mtp_full_xsa/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/13_fp8_mtp_full_xsa/cuda_kernels.py",
+        "git_blob": "1ad44fc337648023ea550952b2993cad99950b84"
+      },
+      {
+        "path": "scripts/13_fp8_mtp_full_xsa/train.py",
+        "git_blob": "cc02906fb5b9e2f86f8e1046bb04cc992c1427e8"
+      },
+      {
+        "path": "scripts/14_recurrence_merged/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/14_recurrence_merged/cuda_kernels.py",
+        "git_blob": "1ad44fc337648023ea550952b2993cad99950b84"
+      },
+      {
+        "path": "scripts/14_recurrence_merged/train.py",
+        "git_blob": "d8adca8a4c0a91f8c1f417af44d2dd1504e21b05"
+      },
+      {
+        "path": "scripts/15_meta_gradient/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/15_meta_gradient/cuda_kernels.py",
+        "git_blob": "1ad44fc337648023ea550952b2993cad99950b84"
+      },
+      {
+        "path": "scripts/15_meta_gradient/train.py",
+        "git_blob": "d4778d5789cdb5661c419c95d5936d5d4f9a1f7a"
+      },
+      {
+        "path": "scripts/LICENSE",
+        "git_blob": "2c3ed12b2f3557c06b377292317ce8c9465c5831"
+      },
+      {
+        "path": "scripts/README.md",
+        "git_blob": "f2dd36bc52c94b38acbd34d57a3954d2b7385fe0"
+      },
+      {
+        "path": "scripts/current/cuda_kernels.py",
+        "git_blob": "1ad44fc337648023ea550952b2993cad99950b84"
+      },
+      {
+        "path": "scripts/current/train.py",
+        "git_blob": "6b7f7b484bac7d7ba8e2af083acb55e3895fd732"
+      },
+      {
+        "path": "scripts/manifest.json",
+        "git_blob": "ef831e415c740010959b7161f224a0865a7746ab"
+      },
+      {
+        "path": "scripts/pr_067_varlen_ttt/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/pr_067_varlen_ttt/eval.py",
+        "git_blob": "cb7786db6c15c496989df6722759f9842566b3e4"
+      },
+      {
+        "path": "scripts/pr_067_varlen_ttt/prepare_varlen_data.py",
+        "git_blob": "26e761746d68083dcb20359f3f2f9fe82a88d955"
+      },
+      {
+        "path": "scripts/pr_067_varlen_ttt/train.py",
+        "git_blob": "ac57c5be3d8a2adbd0039c5651faa343fdf55b04"
+      },
+      {
+        "path": "scripts/pr_102_posthoc_soup/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/pr_102_posthoc_soup/cuda_kernels.py",
+        "git_blob": "1ad44fc337648023ea550952b2993cad99950b84"
+      },
+      {
+        "path": "scripts/pr_102_posthoc_soup/soup.json",
+        "git_blob": "ef5052db5fa24d57dd5211350a48962d25c85dcf"
+      },
+      {
+        "path": "scripts/pr_102_posthoc_soup/train.py",
+        "git_blob": "665c3635501cb27181d931431f752b3dd006a547"
+      },
+      {
+        "path": "scripts/pr_105_holdout_soup/LICENSE",
+        "git_blob": "99f207a458f73d42df621932add68e7ba641cb5f"
+      },
+      {
+        "path": "scripts/pr_105_holdout_soup/cuda_kernels.py",
+        "git_blob": "1ad44fc337648023ea550952b2993cad99950b84"
+      },
+      {
+        "path": "scripts/pr_105_holdout_soup/soup.json",
+        "git_blob": "2571ac511af848f284b37cce3be4181a3a293b31"
+      },
+      {
+        "path": "scripts/pr_105_holdout_soup/train.py",
+        "git_blob": "665c3635501cb27181d931431f752b3dd006a547"
+      },
+      {
+        "path": "src/slowrun/THIRD_PARTY_NOTICES",
+        "git_blob": "689e5bbd361153594b93085e7252d9cc16804a09"
+      },
+      {
+        "path": "src/slowrun/backends/_tiny_fp8_kernels.py",
+        "git_blob": "1ad44fc337648023ea550952b2993cad99950b84"
+      },
+      {
+        "path": "src/slowrun/recipes/catalog.json",
+        "git_blob": "3fd9bffa3f5c17accfa28b402ba628206724e571"
+      },
+      {
+        "path": "src/slowrun/recipes/soup_102.json",
+        "git_blob": "ef5052db5fa24d57dd5211350a48962d25c85dcf"
+      },
+      {
+        "path": "src/slowrun/recipes/soup_105.json",
+        "git_blob": "2571ac511af848f284b37cce3be4181a3a293b31"
+      }
+    ],
+    "kernel": {
+      "path": "src/slowrun/backends/_tiny_fp8_kernels.py",
+      "raw_sha256": "d4ce7e124280b8f3e1b2ed3b7caf7435c36a6b96c0e7b9bcdfcb3e3292a2e5f7",
+      "matches_initial_raw_bytes": true
+    },
+    "note": "Tracked protected material has identical Git blobs to baseline. Kernel raw bytes additionally match the preregistered working-tree SHA. Historical Windows newline conversion is not claimed to be a new cross-platform raw-byte identity for every JSON file."
+  },
+  "limitations": [
+    "CPU PyTorch 2.15.0+cpu on Python 3.12; Gloo available, CUDA/NCCL unavailable.",
+    "No GPU campaign, FA3, FP8 CUDA/Triton, compiled performance, leaderboard gain or training-speed claim. Deferred hardware acceptance remains #37; campaign #18 remains separate.",
+    "Identical ASTs prove executable syntax preservation, not a new certification of pre-existing numerical correctness or hardware behavior.",
+    "No assertions, tolerances, runtime docstrings, public names, checkpoint keys, import order or algorithm expressions changed. New readability utility is excluded from the original-code AST count.",
+    "CI outcome is recorded separately after pushing; issue stays open pending review/merge."
+  ]
+}

@@ -1,0 +1,13 @@
+test_hard_peer_exit_is_bounded_and_owned_process_group_tears_down (test_distributed.SourceDistributedTests.test_hard_peer_exit_is_bounded_and_owned_process_group_tears_down) ... ok
+test_import_and_invalid_launch_do_not_initialize_a_process_group (test_distributed.SourceDistributedTests.test_import_and_invalid_launch_do_not_initialize_a_process_group) ... ok
+test_packed_stream_matches_original_loader_order_across_shuffled_epochs (test_distributed.SourceDistributedTests.test_packed_stream_matches_original_loader_order_across_shuffled_epochs) ... ok
+test_schedule_matches_source_rounding_momentum_and_cosine (test_distributed.SourceDistributedTests.test_schedule_matches_source_rounding_momentum_and_cosine) ... ok
+test_source_kernels_match_bitwise_with_warm_state_padding_and_cautious_decay (test_distributed.SourceDistributedTests.test_source_kernels_match_bitwise_with_warm_state_padding_and_cautious_decay) ... ok
+test_two_rank_shards_and_all_training_objectives_match_independent_references (test_distributed.SourceDistributedTests.test_two_rank_shards_and_all_training_objectives_match_independent_references) ... ok
+test_full_dry_plan_cache_and_code_tampering_fail_before_training (test_distributed_plan.DistributedPlanTests.test_full_dry_plan_cache_and_code_tampering_fail_before_training) ... ok
+test_recorded_two_rank_source_stream_learns_and_retains_complete_manifests (test_distributed_plan.DistributedPlanTests.test_recorded_two_rank_source_stream_learns_and_retains_complete_manifests) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 27.039s
+
+OK
