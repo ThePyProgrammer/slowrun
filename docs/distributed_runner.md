@@ -109,11 +109,39 @@ phase boundaries; individual Torch calls are not preempted. These very short
 CPU runs are correctness/learning diagnostics, not throughput benchmarks.
 
 `prepare --request request.json` accepts a fully resolved request with existing
-cache files and tokenizer byte counts. Use the diagnostic plan's `request` schema
-as a starting point. CUDA plans must be frozen on the actual node with explicit
-hardware, cache identities and authorized ceilings. See the
+cache files, per-split provenance, shared tokenizer provenance and byte counts.
+It rejects exact duplicate data and overlapping declared source ranges. Use the
+diagnostic plan's `request` schema as a starting point. The optional calibration
+split is independent of the report split, and each run scores the split declared
+in its plan. CUDA plans must be frozen on the actual node with explicit hardware,
+cache identities and authorized ceilings. See the
 [H100 protocol template](validation/runtime/distributed_runner/h100_template.json);
 it is deliberately incomplete and cannot be used as an executed/frozen campaign.
+
+### Prepare without GPUs
+
+```sh
+python -m slowrun.distributed rehearse --output runs/offline_rehearsal
+python -m slowrun.distributed rehearse --output runs/offline_rehearsal --run
+python -m slowrun.distributed inspect-fineweb --cache /path/to/cache --tokenizer-assets /path/to/gpt2 --output runs/fineweb_inputs --epochs EPOCHS
+```
+
+The rehearsal freezes authored-text baseline, IHA and stochastic-depth cells on
+two CPU/Gloo ranks. It runs a four-update screen, records a calibration choice,
+and scores the chosen variant and its matched baseline with a separate seed on
+the report split. Every attempt has a fresh directory with a launcher ledger and
+rank logs. Running the same command again reuses completed cells and retries
+failed or interrupted cells in fresh directories. The Tiny campaign requires
+its own target-hardware protocol and paired seeds.
+
+The FineWeb command reads the existing cache's `manifest.json`, `train.pt` and
+`val.pt`, plus local GPT-2 `vocab.bpe` and `encoder.json`. Replace `EPOCHS` with
+the chosen source configuration's epoch count. It verifies the pinned revision,
+canonical 100M/10M sizes, file hashes, token boundaries and GPT-2 assets, then
+writes the byte table, input identities and packed update counts. The nominal
+schedule horizon uses rounding. Expected executed updates count a final
+accumulation group when required. Use these data fields in a request frozen on
+the actual CUDA node.
 
 Library users enter `distributed_session` explicitly, construct an identical model
 and `DistributedTrainer` per rank, then call step/fit/evaluate/save_checkpoint on
@@ -123,12 +151,24 @@ Cooperative local errors are agreed at phase boundaries; a dead process instead
 relies on connection failure or the process-group timeout. Failed trainers cannot
 continue. Partial optimizer writes are not atomically rolled back.
 
-Checkpoint loading validates every file checksum and rank/world/config/layout,
-tensor and state shapes/dtypes before writes. A shard for another rank/world
-rejects. Restoring model/optimizer alone does not restore loader/RNG/schedule/
-averaging accumulators or constitute deterministic resume. Raw CUDA mixed dtypes
-are preserved in the distributed format rather than silently casting the whole
-model through the single-dtype model checkpoint format.
+### Resume a CPU source stream
+
+After `trainer.fit(stream, max_steps=n)` returns at an update boundary, call
+`trainer.save_checkpoint(path, stream=stream)` on every rank. In a fresh CPU/Gloo
+group with the same world size, construct the same trainer and a fresh
+`SourcePackedStream`. Call `trainer.load_checkpoint(path, stream=stream)` and then
+`trainer.fit(stream, resume=True)` on every rank. A resumed call's `max_steps`
+limits additional updates while schedules continue from the saved global step.
+The returned history covers the current call.
+
+The resumable format stores each rank's Torch RNG, source cursor, update horizon,
+EMA accumulator, recency snapshots and optimizer shard. It validates the source
+token content, packing policy, training configuration and CPU runtime settings.
+Use the same CPU environment. The default checkpoint API continues to save and
+restore weights and optimizer shards, including CUDA mixed dtypes, and accepts
+the existing version-one format. Exact resume is available for CPU source
+streams at successful update boundaries. Arbitrary iterators, failed mid-update
+attempts and CUDA continuation remain outside that guarantee.
 
 The [versioned validation contracts](validation/runtime/distributed_runner/protocol.md)
 and [source-layout addendum](validation/runtime/distributed_runner/protocol_v2.md)

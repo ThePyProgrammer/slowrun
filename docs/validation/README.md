@@ -10,6 +10,7 @@ claims; use each topic's limitations and linked GitHub issue for current status.
 | --- | --- | --- |
 | Foundation | `study_protocols` | [Reproducible study protocols](foundation/study_protocols/README.md) |
 | Foundation | `code_readability` | [Maintained-code readability audit and regression evidence](foundation/code_readability/README.md) |
+| Foundation | `offline_readiness` | [Draft roadmap capability and evidence matrix](foundation/offline_readiness/README.md) |
 | Architecture | `iha` | [Lightweight head mixing](architecture/iha/README.md) |
 | Regularization | `stochastic_depth` | [Block stochastic depth](regularization/stochastic_depth/README.md) |
 | Data | `input_corruption` | [Protected input corruption](data/input_corruption/README.md) |
