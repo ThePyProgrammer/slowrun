@@ -16,13 +16,20 @@ from slowrun.training import EntropyDropoutSpec, TrainingSpec, build_entropy_cac
 
 # scorer is a verified TeacherArtifact from a completed plain-CE fixed-live study.
 cache = build_entropy_cache(scorer, train_dataset, data_spec, byte_counts, cache_dir)
-training = TrainingSpec(entropy_dropout=EntropyDropoutSpec(
-    cache=cache, mode='targeted', max_rate=0.5, fraction=0.5,
-    midpoint=0.5, sharpness=12, seed=1729, protected_ids=(),
-))
+training = TrainingSpec(
+    entropy_dropout=EntropyDropoutSpec(
+        cache=cache,
+        mode='targeted',
+        max_rate=0.5,
+        fraction=0.5,
+        midpoint=0.5,
+        sharpness=12,
+        seed=1729,
+        protected_ids=(),
+    )
+)
 # Standalone Trainer callers explicitly request training source metadata:
-loader = train_dataset.batches(model.spec, data_spec, training=True,
-                              include_source_indices=True)
+loader = train_dataset.batches(model.spec, data_spec, training=True, include_source_indices=True)
 ```
 
 `mode='random'` uses the same targeted draws to determine each row's count, then

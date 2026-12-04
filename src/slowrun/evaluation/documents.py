@@ -18,7 +18,9 @@ def evaluate_documents(model, documents, byte_counts, spec=None):
     """
     spec = spec or EvaluationSpec(mode="strided")
     if spec.mode not in ("strided", "ttt") or not 1 <= spec.stride <= model.spec.context_length:
-        raise ValueError("Document evaluation requires strided/ttt mode and stride <= context length")
+        raise ValueError(
+            "Document evaluation requires strided/ttt mode and stride <= context length"
+        )
     if spec.adaptation_steps < 0 or spec.adaptation_lr <= 0:
         raise ValueError("Invalid adaptation step count or learning rate")
     device = next(model.parameters()).device
@@ -26,6 +28,7 @@ def evaluate_documents(model, documents, byte_counts, spec=None):
     model.eval()
 
     def score_document(tokens, optimizer=None):
+        # start/end index the next unseen targets; adapter updates use only tokens before start.
         for start in range(1, tokens.numel(), spec.stride):
             if optimizer is not None and start > 1:
                 prefix = tokens[max(0, start - model.spec.context_length):start]
@@ -35,6 +38,8 @@ def evaluate_documents(model, documents, byte_counts, spec=None):
                         logits = model(prefix[:-1][None])
                         F.cross_entropy(logits.flatten(0, 1), prefix[1:]).backward()
                         optimizer.step()
+
+            # Forward [1, context_time, vocab]; offset discards already scored overlap.
             end = min(tokens.numel(), start + spec.stride)
             window = max(0, end - 1 - model.spec.context_length)
             with torch.no_grad():

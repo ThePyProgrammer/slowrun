@@ -9,16 +9,21 @@ from .config import MIRSpec, ObjectiveSpec
 
 
 class CrossEntropy:
+
     def token_losses(self, model, tokens, targets, **kwargs):
         logits = model(tokens, **kwargs)
-        return F.cross_entropy(logits.flatten(0, 1), targets.flatten(), ignore_index=-1,
-                               reduction="none").view_as(targets)
+        # [batch, time, vocab] -> [batch * time, vocab] for CE; restore
+        # [batch, time] losses so ignored labels/masks keep their anchor layout.
+        return F.cross_entropy(
+            logits.flatten(0, 1), targets.flatten(), ignore_index=-1, reduction="none"
+        ).view_as(targets)
 
     def __call__(self, model, tokens, targets, *, loss_mask=None, **kwargs):
         return reduce_loss(self.token_losses(model, tokens, targets, **kwargs), targets, loss_mask)
 
 
 def reduce_loss(losses, targets, loss_mask=None):
+    # Boolean selection merges all target axes into one valid-target vector.
     mask = targets != -1
     if loss_mask is not None:
         if loss_mask.shape != targets.shape:
@@ -26,6 +31,7 @@ def reduce_loss(losses, targets, loss_mask=None):
         mask = mask & loss_mask.bool()
     if not mask.any():
         raise ValueError("An objective requires at least one valid target")
+
     return losses[mask].mean()
 
 
@@ -45,29 +51,44 @@ class SharedHeadMTP(CrossEntropy):
         self.weights, self.alignment = tuple(weights), alignment
 
     def token_losses(self, model, tokens, targets, **kwargs):
+        # Features: [batch, time, model_width]; logits retain batch/time and
+        # use padded vocab only for the source flattened-offset convention.
         features = model.forward_features(tokens, **kwargs)
         logits = model.head(features, padded=self.alignment == "upstream_flat")
         losses = logits.sum(-1) * 0.0
         document_ids = kwargs.get("document_ids")
+
         for offset, weight in enumerate(self.weights):
             if self.alignment == "upstream_flat":
+                # Flatten to tokens N = batch * time; score N-offset anchors
+                # against shifted labels, including crossings between rows.
                 count = targets.numel() - offset
                 if count <= 0:
                     break
                 scores, labels = logits.flatten(0, 1)[:count], targets.flatten()[offset:]
                 term = F.cross_entropy(scores, labels, ignore_index=-1, reduction="none")
+                # Missing tail predictions contribute zeros at their anchors.
                 losses = losses + F.pad(term * weight, (0, offset)).view_as(targets)
             else:
+                # Keep rows separate: labels/term are [batch, time-offset].
                 count = targets.size(1) - offset
                 if count <= 0:
                     break
                 labels = targets[:, offset:]
-                term = F.cross_entropy(logits[:, :count].reshape(-1, logits.size(-1)), labels.reshape(-1),
-                                       ignore_index=-1, reduction="none").view_as(labels)
+                term = F.cross_entropy(
+                    logits[:, :count].reshape(-1, logits.size(-1)),
+                    labels.reshape(-1),
+                    ignore_index=-1,
+                    reduction="none"
+                ).view_as(labels)
                 if document_ids is not None:
-                    valid = (document_ids[:, :count] == document_ids[:, offset:]) & (document_ids[:, :count] >= 0)
+                    # Equal nonnegative IDs prevent cross-document offsets;
+                    # this [batch, time-offset] mask matches term, not vocab.
+                    valid = (document_ids[:, :count]
+                             == document_ids[:, offset:]) & (document_ids[:, :count] >= 0)
                     term = term * valid
                 losses = losses + F.pad(term * weight, (0, offset))
+
         return losses
 
 
@@ -87,12 +108,15 @@ def build_objective(spec=None, *, step=0, total_steps=1, teacher=None):
     spec = spec or ObjectiveSpec()
     if spec.distillation is not None:
         spec.distillation.validate()
-        if spec.kind!='ce' or spec.backend!='torch' or spec.mir is not None:
+        if spec.kind != 'ce' or spec.backend != 'torch' or spec.mir is not None:
             raise ValueError('Distillation requires plain Torch CE')
-        alpha=spec.distillation.effective_alpha(step,total_steps)
-        if alpha==0: return CrossEntropy()
+        alpha = spec.distillation.effective_alpha(step, total_steps)
+        if alpha == 0:
+            return CrossEntropy()
         from .distillation import DistillationObjective
-        return DistillationObjective(spec.distillation,teacher,alpha,step=step,total_steps=total_steps)
+        return DistillationObjective(
+            spec.distillation, teacher, alpha, step=step, total_steps=total_steps
+        )
     if spec.mir is not None:
         if not isinstance(spec.mir, MIRSpec):
             raise ValueError("mir must be an MIRSpec or None")

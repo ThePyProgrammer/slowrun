@@ -7,15 +7,25 @@ teacher study; a bare external checkpoint cannot establish a fixed-data result.
 
 ```python
 from slowrun.training import (
-    TeacherArtifact, DistillationSpec, ObjectiveSpec, TrainingSpec, Trainer,
+    TeacherArtifact,
+    DistillationSpec,
+    ObjectiveSpec,
+    TrainingSpec,
+    Trainer,
 )
 
 teacher = TeacherArtifact.from_study('runs/teacher/protocol.json', 'runs/teacher/run')
-objective = ObjectiveSpec(distillation=DistillationSpec(
-    teacher=teacher, tokenizer_sha256=datasets['train'].tokenizer_sha256,
-    training_cache_sha256=datasets['train'].identity()['cache_sha256'],
-    alpha=0.5, temperature=2, temperature_squared=True, anneal='constant',
-))
+objective = ObjectiveSpec(
+    distillation=DistillationSpec(
+        teacher=teacher,
+        tokenizer_sha256=datasets['train'].tokenizer_sha256,
+        training_cache_sha256=datasets['train'].identity()['cache_sha256'],
+        alpha=0.5,
+        temperature=2,
+        temperature_squared=True,
+        anneal='constant',
+    )
+)
 trainer = Trainer(student, TrainingSpec(objective=objective))
 ```
 

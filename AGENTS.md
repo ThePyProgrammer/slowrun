@@ -13,6 +13,16 @@ Distinguish implemented components, source-fidelity differences, and unverified
 hardware paths. Never equate a CPU smoke test with learning or a leaderboard
 result. Do not launch costly training merely to write or resolve documentation.
 
+## Code readability
+
+Follow [the readability guide](docs/code_readability.md). Use the pinned YAPF
+formatter and targeted pycodestyle checks through `python tools/readability.py`.
+Separate mechanical formatting from stage/shape explanations in small commits.
+For whitespace/comment-only edits, compare ASTs against the pre-edit revision.
+Preserve arithmetic, dtype/device/RNG/collective order, public names and checkpoint
+keys. Archived scripts, frozen evidence and the unmodified FP8 kernel mirror are
+protected; use the audit's explicit exemptions rather than blanket exclusions.
+
 ## Issue writing
 
 When creating or substantially rewriting an issue, include these sections:

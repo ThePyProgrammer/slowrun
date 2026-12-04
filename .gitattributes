@@ -1,0 +1,3 @@
+# Preserve byte-identical upstream Python mirrors on Windows checkouts too.
+/scripts/**/*.py -text
+/src/slowrun/backends/_tiny_fp8_kernels.py -text

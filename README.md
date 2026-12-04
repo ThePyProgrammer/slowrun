@@ -17,7 +17,11 @@ from slowrun import build_gpt, recipes, specs as S
 
 recipe = recipes.tiny_baseline
 spec = recipe.model_spec(
-    width=64, depth=4, heads=4, context_length=32, vocab_size=128,
+    width=64,
+    depth=4,
+    heads=4,
+    context_length=32,
+    vocab_size=128,
 )
 spec = replace(spec, block=replace(spec.block, mlp=S.SwiGLU()), topology=S.UNet())
 model = build_gpt(spec, backend="sdpa")
@@ -110,6 +114,9 @@ policies, backends, checkpoints, and extension points.
 Before comparing experiments, read the **[Tiny Track testing guide](docs/tiny_track_testing.md)**
 for source-fidelity gaps, batch and schedule accounting, evaluation protocols,
 GPU validation, and a checklist for recording reproducible runs.
+
+For contributor formatting, function-stage spacing, tensor-shape comments and
+behavior-preserving review checks, see the [readability guide](docs/code_readability.md).
 
 ## Run examples
 

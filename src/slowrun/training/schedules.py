@@ -32,11 +32,14 @@ def schedule(cfg, step, total, steps_per_epoch):
     if total <= 0 or steps_per_epoch <= 0:
         raise ValueError("Total steps and steps per epoch must be positive")
     warmdown = round(cfg.warmdown_ratio * total)
-    lr_mult = 1.0 if warmdown <= 0 or step <= total - warmdown else max(0.0, (total - step) / warmdown)
+    lr_mult = 1.0 if warmdown <= 0 or step <= total - warmdown else max(
+        0.0, (total - step) / warmdown
+    )
     swa_start = total - min(cfg.swa_last_epochs, cfg.num_epochs) * steps_per_epoch
     if cfg.swa_last_epochs and step >= swa_start:
         pos = (step - swa_start) % steps_per_epoch
-        lr_mult = 0.05 + (max(lr_mult, 0.05) - 0.05) * (1 + math.cos(math.pi * pos / steps_per_epoch)) / 2
+        lr_mult = 0.05 + (max(lr_mult, 0.05)
+                          - 0.05) * (1 + math.cos(math.pi * pos / steps_per_epoch)) / 2
     epoch = step / steps_per_epoch
     # Preserve absolute WD phase epochs; short smoke runs need not reach the final ramp.
     if epoch <= cfg.wd_phase1_epoch:
@@ -45,7 +48,9 @@ def schedule(cfg, step, total, steps_per_epoch):
         mix = (epoch - cfg.wd_phase1_epoch) / (cfg.wd_phase2_epoch - cfg.wd_phase1_epoch)
         wd = cfg.weight_decay + mix * (cfg.wd_mid - cfg.weight_decay)
     else:
-        mix = min(1, (epoch - cfg.wd_phase2_epoch) / max(1e-9, cfg.num_epochs - cfg.wd_phase2_epoch))
+        mix = min(
+            1, (epoch - cfg.wd_phase2_epoch) / max(1e-9, cfg.num_epochs - cfg.wd_phase2_epoch)
+        )
         wd = cfg.wd_mid + mix * (cfg.wd_end - cfg.wd_mid)
     return lr_mult, wd
 
@@ -81,7 +86,7 @@ def build_iteration_schedule(
     if schedule_name == "constant":
         avg_iterations = float(max_iterations)
         return IterationSchedule(
-            stages=(IterationScheduleStage(0.0, 1.0, max_iterations),),
+            stages=(IterationScheduleStage(0.0, 1.0, max_iterations), ),
             avg_iterations=avg_iterations,
         )
 
@@ -93,19 +98,16 @@ def build_iteration_schedule(
     transition_duration = min(max(transition_ratio, 0.0), 1.0)
 
     if min_iterations == max_iterations or transition_duration >= 1.0 - 1e-9:
-        stages = (IterationScheduleStage(0.0, 1.0, max_iterations),)
+        stages = (IterationScheduleStage(0.0, 1.0, max_iterations), )
     elif transition_duration <= 1e-9:
-        stages = (IterationScheduleStage(0.0, 1.0, min_iterations),)
+        stages = (IterationScheduleStage(0.0, 1.0, min_iterations), )
     else:
         transition_start = 1.0 - transition_duration
         stages = (
             IterationScheduleStage(0.0, transition_start, min_iterations),
             IterationScheduleStage(transition_start, 1.0, max_iterations),
         )
-    avg_iterations = sum(
-        (stage.end_frac - stage.start_frac) * stage.iterations
-        for stage in stages
-    )
+    avg_iterations = sum((stage.end_frac - stage.start_frac) * stage.iterations for stage in stages)
     return IterationSchedule(
         stages=stages,
         avg_iterations=avg_iterations,
@@ -137,13 +139,13 @@ def get_expected_scheduled_iterations(schedule, step, total_steps):
     return float(get_scheduled_iterations(schedule, step, total_steps))
 
 
-def learning_rate_multiplier(step, total_steps, *, warmup_ratio=0.0,
-                             warmdown_ratio=0.4, final_fraction=0.0):
+def learning_rate_multiplier(
+    step, total_steps, *, warmup_ratio=0.0, warmdown_ratio=0.4, final_fraction=0.0
+):
     """Upstream linear warmup, hold, and linear warmdown schedule."""
     if total_steps < 1 or step < 0:
         raise ValueError("Use positive total steps and a nonnegative step")
-    if not (0 <= warmup_ratio <= 1 and 0 <= warmdown_ratio <= 1
-            and 0 <= final_fraction <= 1):
+    if not (0 <= warmup_ratio <= 1 and 0 <= warmdown_ratio <= 1 and 0 <= final_fraction <= 1):
         raise ValueError("Schedule fractions must be in [0, 1]")
     warmup = round(warmup_ratio * total_steps)
     warmdown = round(warmdown_ratio * total_steps)

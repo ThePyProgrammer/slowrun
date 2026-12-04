@@ -45,24 +45,43 @@ from slowrun.studies import StudyData, StudyProtocol, run_study
 
 # Existing tensors/cache files and normal library specs are supplied explicitly.
 train = StudyData(
-    train_cache, corpus_id="corpus-and-revision", dataset_revision=dataset_revision,
-    tokenizer_sha256=tokenizer_sha256, start_token=train_offset,
+    train_cache,
+    corpus_id="corpus-and-revision",
+    dataset_revision=dataset_revision,
+    tokenizer_sha256=tokenizer_sha256,
+    start_token=train_offset,
 )
 report = StudyData(
-    report_cache, corpus_id="corpus-and-revision", dataset_revision=dataset_revision,
-    tokenizer_sha256=tokenizer_sha256, start_token=report_offset,
+    report_cache,
+    corpus_id="corpus-and-revision",
+    dataset_revision=dataset_revision,
+    tokenizer_sha256=tokenizer_sha256,
+    start_token=report_offset,
 )
 datasets = {"train": train, "report": report}
 protocol = StudyProtocol.create(
-    model=model_spec, training=training_spec, data=data_spec, runtime=runtime_spec,
-    datasets=datasets, byte_counts=byte_counts, repository=repository,
-    source_commit=recipe.source["commit"], seed=42, claim="portable_study",
-    max_wall_seconds=600, candidates=("live",), fixed_candidate="live",
+    model=model_spec,
+    training=training_spec,
+    data=data_spec,
+    runtime=runtime_spec,
+    datasets=datasets,
+    byte_counts=byte_counts,
+    repository=repository,
+    source_commit=recipe.source["commit"],
+    seed=42,
+    claim="portable_study",
+    max_wall_seconds=600,
+    candidates=("live", ),
+    fixed_candidate="live",
     decision_rule="Report the fixed baseline; no claim of improvement.",
 )
 frozen_path = protocol.freeze("runs/my_plan/protocol.json")
 result = run_study(
-    frozen_path, datasets, byte_counts, "runs/my_plan/run", repository=repository,
+    frozen_path,
+    datasets,
+    byte_counts,
+    "runs/my_plan/run",
+    repository=repository,
 )
 ```
 

@@ -16,9 +16,14 @@ config = DistillationSpec(
     teacher=teacher_artifact,
     tokenizer_sha256=teacher_artifact.tokenizer_sha256,
     training_cache_sha256=teacher_artifact.training_cache_sha256,
-    alpha=0.5, temperature=2.0,
+    alpha=0.5,
+    temperature=2.0,
     perturbation=TokenNoiseSpec(
-        mode='both', sigma=0.4, k=8, until_update=18, seed=1729,
+        mode='both',
+        sigma=0.4,
+        k=8,
+        until_update=18,
+        seed=1729,
         protected_ids=(),
     ),
 )

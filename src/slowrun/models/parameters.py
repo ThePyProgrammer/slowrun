@@ -16,14 +16,17 @@ class ParameterInfo:
 
 
 class RoleLinear(nn.Linear):
+
     def __init__(self, in_features, out_features, *, role="projection", bias=False):
         super().__init__(in_features, out_features, bias=bias)
         self.parameter_roles = {"weight": role, "bias": "bias"}
-        self.register_buffer('weight_mask',None)
+        self.register_buffer('weight_mask', None)
 
     def forward(self, inputs):
-        if self.weight_mask is None: return super().forward(inputs)
-        return F.linear(inputs,self.weight.masked_fill(~self.weight_mask,0),self.bias)
+        # Mask physical [out_features, in_features] coordinates before F.linear contracts inputs.
+        if self.weight_mask is None:
+            return super().forward(inputs)
+        return F.linear(inputs, self.weight.masked_fill(~self.weight_mask, 0), self.bias)
 
 
 def parameter_info(model):
@@ -56,6 +59,8 @@ def parameter_info(model):
             item = found.setdefault(id(parameter), [name, parameter, set(), [], scope])
             item[2].add(role)
             item[3].append(name)
+
+    # Resolve roles once per parameter identity, preserving aliases from tied weights.
     result = []
     for name, parameter, roles, aliases, scope in found.values():
         if roles == {"embedding", "readout"}:

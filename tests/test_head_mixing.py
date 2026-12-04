@@ -21,7 +21,6 @@ from slowrun.training.adapters import lora_adapters
 from slowrun.training.config import OptimizerSpec, TrainingSpec
 from slowrun.training.parameter_groups import build_optimizer
 
-
 REPOSITORY = Path(__file__).resolve().parents[1]
 
 
@@ -36,25 +35,40 @@ def tearDownModule():
 
 
 def spec(*, enabled=True, kv_heads=4, mix_values=True, topology=None):
-    return S.GPT(vocab_size=31, width=32, depth=2, context_length=8,
-        block=S.Block(attention=S.Attention(heads=4, kv_heads=kv_heads,
-            head_mixing=S.HeadMixing(mix_values=mix_values) if enabled else None)),
+    return S.GPT(
+        vocab_size=31,
+        width=32,
+        depth=2,
+        context_length=8,
+        block=S.Block(
+            attention=S.Attention(
+                heads=4,
+                kv_heads=kv_heads,
+                head_mixing=S.HeadMixing(mix_values=mix_values) if enabled else None
+            )
+        ),
         topology=topology or S.Sequential(),
-        initialization=S.Initialization(zero_outputs=False, readout_std=0.1))
+        initialization=S.Initialization(zero_outputs=False, readout_std=0.1)
+    )
 
 
 def explicit_mix(values, mix, heads):
     """Independent reference: sum already-projected activations, never weights."""
+    # [..., heads * head_width] -> [..., input_head, head_width]; mix[output_head, input_head].
     values = values.reshape(*values.shape[:-1], heads, -1)
-    return torch.stack([sum(mix[i, j] * values[..., j, :] for j in range(heads))
-                        for i in range(heads)], dim=-2).flatten(-2)
+    return torch.stack(
+        [sum(mix[i, j] * values[..., j, :] for j in range(heads)) for i in range(heads)], dim=-2
+    ).flatten(-2)
 
 
 def explicit_attention(attention, x, anchor, positions, documents):
+    # x/anchor: [batch, time, width]; Q has query heads while K/V retain kv_heads.
     b, t, _ = x.shape
     mixing = attention.head_mixing
-    q = explicit_mix(attention.c_q(x), mixing.q_mix, attention.heads).view(b, t, attention.heads, attention.head_dim)
-    k = explicit_mix(attention.c_k(x), mixing.k_mix, attention.kv_heads).view(b, t, attention.kv_heads, attention.head_dim)
+    q = explicit_mix(attention.c_q(x), mixing.q_mix,
+                     attention.heads).view(b, t, attention.heads, attention.head_dim)
+    k = explicit_mix(attention.c_k(x), mixing.k_mix,
+                     attention.kv_heads).view(b, t, attention.kv_heads, attention.head_dim)
     v = attention.c_v(x)
     if mixing.v_mix is not None:
         v = explicit_mix(v, mixing.v_mix, attention.kv_heads)
@@ -73,6 +87,7 @@ def explicit_attention(attention, x, anchor, positions, documents):
 
 
 class HeadMixingTests(unittest.TestCase):
+
     def test_disabled_has_no_extra_parameters_or_state_and_old_specs_load(self):
         model = build_gpt(spec(enabled=False))
         self.assertFalse(any('head_mixing' in name for name in model.state_dict()))
@@ -93,7 +108,9 @@ class HeadMixingTests(unittest.TestCase):
                 mixed = build_gpt(spec(kv_heads=kv_heads)).eval()
                 self.assertTrue(torch.equal(torch.random.get_rng_state(), baseline_rng))
                 for name, p in baseline.named_parameters():
-                    torch.testing.assert_close(dict(mixed.named_parameters())[name], p, rtol=0, atol=0)
+                    torch.testing.assert_close(
+                        dict(mixed.named_parameters())[name], p, rtol=0, atol=0
+                    )
                 x = torch.randint(31, (2, 8))
                 expected, actual = baseline(x), mixed(x)
                 torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
@@ -102,8 +119,12 @@ class HeadMixingTests(unittest.TestCase):
                 (actual * weights).sum().backward()
                 for name, p in baseline.named_parameters():
                     if p.grad is not None:
-                        torch.testing.assert_close(dict(mixed.named_parameters())[name].grad, p.grad, rtol=1e-5, atol=1e-6)
-                self.assertGreater(float(mixed.blocks[0].attention.head_mixing.q_mix.grad.norm()), 0)
+                        torch.testing.assert_close(
+                            dict(mixed.named_parameters())[name].grad, p.grad, rtol=1e-5, atol=1e-6
+                        )
+                self.assertGreater(
+                    float(mixed.blocks[0].attention.head_mixing.q_mix.grad.norm()), 0
+                )
 
     def test_nonidentity_projection_outputs_and_all_gradients_match_activation_reference(self):
         for kv_heads in (4, 2, 1):
@@ -116,14 +137,19 @@ class HeadMixingTests(unittest.TestCase):
                     for module in (a, reference):
                         with torch.no_grad():
                             for p in module.head_mixing.parameters():
-                                p.copy_(torch.eye(p.size(0)) + 0.1 * torch.arange(p.numel()).reshape_as(p) / p.numel())
+                                p.copy_(
+                                    torch.eye(p.size(0))
+                                    + 0.1 * torch.arange(p.numel()).reshape_as(p) / p.numel()
+                                )
                     x = torch.randn(2, 7, 32, requires_grad=True)
                     z = x.detach().clone().requires_grad_()
                     actual = a.head_mixing(x, a.c_q, a.c_k, a.c_v)
-                    expected = (explicit_mix(reference.c_q(z), reference.head_mixing.q_mix, 4),
-                                explicit_mix(reference.c_k(z), reference.head_mixing.k_mix, kv_heads),
-                                explicit_mix(reference.c_v(z), reference.head_mixing.v_mix, kv_heads)
-                                if mix_values else reference.c_v(z))
+                    expected = (
+                        explicit_mix(reference.c_q(z), reference.head_mixing.q_mix, 4),
+                        explicit_mix(reference.c_k(z), reference.head_mixing.k_mix, kv_heads),
+                        explicit_mix(reference.c_v(z), reference.head_mixing.v_mix, kv_heads)
+                        if mix_values else reference.c_v(z)
+                    )
                     coefficients = [torch.randn_like(y) for y in actual]
                     # Mean scalar probes have the same scale convention as the
                     # training loss; do not amplify FP32 reduction-order noise.
@@ -134,7 +160,12 @@ class HeadMixingTests(unittest.TestCase):
                     torch.testing.assert_close(x.grad, z.grad, rtol=1e-5, atol=1e-6)
                     for name, p in a.named_parameters():
                         if p.grad is not None:
-                            torch.testing.assert_close(p.grad, dict(reference.named_parameters())[name].grad, rtol=1e-5, atol=1e-6)
+                            torch.testing.assert_close(
+                                p.grad,
+                                dict(reference.named_parameters())[name].grad,
+                                rtol=1e-5,
+                                atol=1e-6
+                            )
 
     def test_double_precision_unnormalized_gradient_probe_confirms_projection_algebra(self):
         torch.manual_seed(29)
@@ -146,24 +177,33 @@ class HeadMixingTests(unittest.TestCase):
         x = torch.randn(2, 7, 32, dtype=torch.float64, requires_grad=True)
         z = x.detach().clone().requires_grad_()
         actual = a.head_mixing(x, a.c_q, a.c_k, a.c_v)
-        expected = (explicit_mix(reference.c_q(z), reference.head_mixing.q_mix, 4),
-                    explicit_mix(reference.c_k(z), reference.head_mixing.k_mix, 2),
-                    explicit_mix(reference.c_v(z), reference.head_mixing.v_mix, 2))
+        expected = (
+            explicit_mix(reference.c_q(z), reference.head_mixing.q_mix,
+                         4), explicit_mix(reference.c_k(z), reference.head_mixing.k_mix, 2),
+            explicit_mix(reference.c_v(z), reference.head_mixing.v_mix, 2)
+        )
         coefficients = [torch.randn_like(y) for y in actual]
         sum((y * c).sum() for y, c in zip(actual, coefficients)).backward()
         sum((y * c).sum() for y, c in zip(expected, coefficients)).backward()
+
         torch.testing.assert_close(x.grad, z.grad, rtol=1e-10, atol=1e-12)
         for name, p in a.named_parameters():
             if p.grad is not None:
-                torch.testing.assert_close(p.grad, dict(reference.named_parameters())[name].grad, rtol=1e-10, atol=1e-12)
+                torch.testing.assert_close(
+                    p.grad, dict(reference.named_parameters())[name].grad, rtol=1e-10, atol=1e-12
+                )
 
     def test_full_attention_order_with_value_residual_rope_norm_shift_xsa_gates_and_documents(self):
         base = spec(kv_heads=2)
-        attention = replace(base.block.attention, qk_norm=S.RMSNorm(),
+        attention = replace(
+            base.block.attention,
+            qk_norm=S.RMSNorm(),
             value_residual=S.ValueResidual(channels=4, layers='all'),
             key_shift=S.KeyShift(start_fraction=0.5, layers='all'),
-            post_attention=(S.LearnableXSA(initial=0.1), S.HeadGate(channels=4)))
-        a = build_gpt(replace(base, block=replace(base.block, attention=attention))).blocks[0].attention.eval()
+            post_attention=(S.LearnableXSA(initial=0.1), S.HeadGate(channels=4))
+        )
+        a = build_gpt(replace(base, block=replace(base.block,
+                                                  attention=attention))).blocks[0].attention.eval()
         with torch.no_grad():
             for p in a.head_mixing.parameters():
                 p.add_(torch.randn_like(p) * 0.05)
@@ -175,6 +215,7 @@ class HeadMixingTests(unittest.TestCase):
         docs = torch.tensor([[0, 0, 0, 0, 1, 1, 1, 1]]).expand(2, -1)
         actual = a(x, anchor, positions, docs)
         expected = explicit_attention(reference, z, anchor, positions, docs)
+
         torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
         weights = torch.randn_like(actual)
         (actual * weights).sum().backward()
@@ -182,7 +223,9 @@ class HeadMixingTests(unittest.TestCase):
         torch.testing.assert_close(x.grad, z.grad, rtol=1e-5, atol=1e-6)
         for name, p in a.named_parameters():
             if p.grad is not None:
-                torch.testing.assert_close(p.grad, dict(reference.named_parameters())[name].grad, rtol=1e-5, atol=1e-6)
+                torch.testing.assert_close(
+                    p.grad, dict(reference.named_parameters())[name].grad, rtol=1e-5, atol=1e-6
+                )
 
     def test_optimizer_role_is_unique_adamw_zero_decay_and_has_source_lr_policy(self):
         model = build_gpt(spec(kv_heads=2))
@@ -190,6 +233,7 @@ class HeadMixingTests(unittest.TestCase):
         optimizer = build_optimizer(model, config)
         mixes = {id(info.parameter) for info in model.parameter_info() if info.role == 'head_mix'}
         group = next(g for g in optimizer.param_groups if g.get('role') == 'head_mix')
+
         self.assertEqual({id(p) for p in group['params']}, mixes)
         self.assertEqual(group['kind'], 'adamw')
         self.assertEqual(group['lr'], 0.03)
@@ -241,13 +285,16 @@ class HeadMixingTests(unittest.TestCase):
         for value in (True, S.HeadMixing(mix_values='yes')):
             with patch('slowrun.models.builder.GPT') as allocate:
                 with self.assertRaises(ValueError):
-                    build_gpt(replace(spec(), block=S.Block(attention=S.Attention(head_mixing=value))))
+                    build_gpt(
+                        replace(spec(), block=S.Block(attention=S.Attention(head_mixing=value)))
+                    )
                 allocate.assert_not_called()
         model = build_gpt(spec()).eval()
         originals = list(model.parameters())
         with lora_adapters(model):
             with self.assertRaisesRegex(ValueError, 'without adapters or hooks'):
                 model(torch.ones(1, 8, dtype=torch.long))
+
         self.assertEqual([id(p) for p in model.parameters()], [id(p) for p in originals])
         # Hooked projection calls are rejected rather than quietly bypassed.
         handle = model.blocks[0].attention.c_q.register_forward_hook(lambda m, a, y: y)
@@ -261,17 +308,30 @@ class HeadMixingTests(unittest.TestCase):
         baseline, datasets, byte_counts = diagnostic_protocol(REPOSITORY)
         payload = baseline.to_dict()
         architecture = S.from_dict(payload['model'])
-        architecture = replace(architecture, block=replace(architecture.block,
-            attention=replace(architecture.block.attention, head_mixing=S.HeadMixing())))
+        architecture = replace(
+            architecture,
+            block=replace(
+                architecture.block,
+                attention=replace(architecture.block.attention, head_mixing=S.HeadMixing())
+            )
+        )
         payload['model'] = architecture.to_dict()
         protocol = StudyProtocol.from_dict(payload)
         with tempfile.TemporaryDirectory() as temporary:
             path = protocol.freeze(Path(temporary) / 'protocol.json')
-            result = run_study(path, datasets, byte_counts, Path(temporary) / 'run', repository=REPOSITORY)
+            result = run_study(
+                path, datasets, byte_counts, Path(temporary) / 'run', repository=REPOSITORY
+            )
             self.assertEqual(result['status'], 'complete')
-            self.assertLess(result['final_training_ce']['val_loss'], result['initial_training_ce']['val_loss'])
+            self.assertLess(
+                result['final_training_ce']['val_loss'], result['initial_training_ce']['val_loss']
+            )
             trained = load_model(Path(temporary) / 'run/live.pt')
-            self.assertGreater(float((trained.blocks[0].attention.head_mixing.q_mix.detach() - torch.eye(4)).norm()), 0)
+            self.assertGreater(
+                float(
+                    (trained.blocks[0].attention.head_mixing.q_mix.detach() - torch.eye(4)).norm()
+                ), 0
+            )
 
 
 if __name__ == '__main__':

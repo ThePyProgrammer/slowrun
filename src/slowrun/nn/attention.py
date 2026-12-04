@@ -24,12 +24,19 @@ def flash_attn_func(q, k, v, causal=False, window_size=(-1, -1)):
     left, right = window_size
     if left < -1 or right < -1:
         raise ValueError("Window bounds must be -1 or nonnegative")
+    # Input q: [batch, query_time, query_heads, key_width]; k/v use
+    # [batch, key_time, kv_heads, key_or_value_width]. SDPA swaps time/heads.
     q, k, v = (tensor.transpose(1, 2) for tensor in (q, k, v))
     tq, tk = q.size(2), k.size(2)
     gqa = q.size(1) != k.size(1)
+    # GQA broadcasts KV groups to query heads inside SDPA, not along time.
+    # Only square causal attention can use SDPA's built-in causal alignment.
     if window_size == (-1, -1) and (not causal or tq == tk):
         result = F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=gqa)
     else:
+        # Right-align queries to the end of the key sequence (cached decoding).
+        # [query_time, 1] versus [1, key_time] -> [query_time, key_time].
+        # True means visible; this mask broadcasts across batch/query_heads.
         rows = tk - tq + torch.arange(tq, device=q.device)[:, None]
         columns = torch.arange(tk, device=q.device)[None, :]
         mask = torch.ones((tq, tk), dtype=torch.bool, device=q.device)
@@ -40,4 +47,6 @@ def flash_attn_func(q, k, v, causal=False, window_size=(-1, -1)):
         if right >= 0:
             mask &= columns <= rows + right
         result = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, enable_gqa=gqa)
+
+    # [batch, query_heads, query_time, value_width] -> caller's time/head layout.
     return result.transpose(1, 2)

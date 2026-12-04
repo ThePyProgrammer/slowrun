@@ -20,6 +20,7 @@ def generate(model, encoder, prompt, max_new_tokens=120, temperature=0.7, top_k=
     try:
         for _ in range(max_new_tokens):
             x = torch.tensor([ids[-cfg.sequence_len:]], device=device)
+            # [1, context_time, logical_vocab] -> final token's [logical_vocab] distribution.
             logits = model(x, iterations=cfg.num_iterations)[0, -1]
             logits[BOS_ID] = -float("inf")
             if temperature <= 0:

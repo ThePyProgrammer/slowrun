@@ -15,9 +15,18 @@ from .metrics import LossMetrics
 
 
 @torch.no_grad()
-def evaluate_batches(model, batches, byte_counts, *, device=None, dtype=torch.float32,
-                     max_batches=0, model_kwargs=None, loss_keyword="reduction",
-                     distributed=False):
+def evaluate_batches(
+    model,
+    batches,
+    byte_counts,
+    *,
+    device=None,
+    dtype=torch.float32,
+    max_batches=0,
+    model_kwargs=None,
+    loss_keyword="reduction",
+    distributed=False
+):
     """Evaluate finite batches and restore the original model training mode.
 
     Batches supply (inputs, targets), optionally followed by an epoch field.
@@ -47,7 +56,13 @@ def evaluate_batches(model, batches, byte_counts, *, device=None, dtype=torch.fl
 
 def evaluate(model, data, byte_counts, cfg, device, dtype, iterations):
     """Compatibility entry point for the portable Tiny Track recipe."""
-    metrics = evaluate_batches(model, data.batches(), byte_counts, device=device,
-                              dtype=dtype, max_batches=cfg.eval_batches,
-                              model_kwargs={"iterations": iterations})
+    metrics = evaluate_batches(
+        model,
+        data.batches(),
+        byte_counts,
+        device=device,
+        dtype=dtype,
+        max_batches=cfg.eval_batches,
+        model_kwargs={"iterations": iterations}
+    )
     return dict(**metrics, iterations=iterations)

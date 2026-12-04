@@ -15,7 +15,11 @@ what to verify before comparing scores or spending the full run budget.
 from slowrun import build_gpt, recipes
 
 spec = recipes.tiny_current.model_spec(
-    width=64, depth=4, heads=4, context_length=32, vocab_size=128,
+    width=64,
+    depth=4,
+    heads=4,
+    context_length=32,
+    vocab_size=128,
 )
 model = build_gpt(spec, backend="sdpa")
 print(model.describe())
@@ -44,11 +48,15 @@ builder validates dimensions and allocates independent modules for each layer.
 from slowrun import build_gpt, specs as S
 
 spec = S.GPT(
-    vocab_size=128, width=64, depth=4, context_length=32,
+    vocab_size=128,
+    width=64,
+    depth=4,
+    context_length=32,
     block=S.Block(
         norm=S.RMSNorm(affine=False),
         attention=S.Attention(
-            heads=4, kv_heads=2,
+            heads=4,
+            kv_heads=2,
             position=S.RoPE(rotary_fraction=0.5),
             qk_norm=S.RMSNorm(),
             value_residual=S.ValueResidual(layers="alternating"),
@@ -100,8 +108,7 @@ RoPE pairing.
 ### Stochastic depth
 
 ```python
-spec = replace(spec, block=replace(spec.block,
-    stochastic_depth=S.StochasticDepth(max_rate=0.05)))
+spec = replace(spec, block=replace(spec.block, stochastic_depth=S.StochasticDepth(max_rate=0.05)))
 ```
 
 This optional training regularizer sometimes ignores a block's combined
@@ -183,8 +190,10 @@ width and returning a fresh `nn.Module`:
 ```python
 from torch import nn
 
+
 def my_mlp(width):
     return nn.Sequential(nn.Linear(width, 2 * width), nn.GELU(), nn.Linear(2 * width, width))
+
 
 custom = replace(spec, block=replace(spec.block, mlp=my_mlp))
 custom_model = build_gpt(custom)
@@ -273,8 +282,12 @@ from dataclasses import replace
 from slowrun.training import CorruptionSpec
 
 # GPT-2 example: declare the actual tokenizer vocabulary and every special ID.
-training = replace(training, corruption=CorruptionSpec(
-    vocab_size=50257, protected_ids=(50256,), rate=0.05, kind="replace", seed=42))
+training = replace(
+    training,
+    corruption=CorruptionSpec(
+        vocab_size=50257, protected_ids=(50256, ), rate=0.05, kind="replace", seed=42
+    )
+)
 ```
 
 The declared contiguous tokenizer vocabulary must equal `model.spec.vocab_size`,
@@ -326,9 +339,17 @@ offset-conditioned objective.
 from slowrun.experiment import DataSpec, R2LSpec
 
 # Register these IDs in your actual tokenizer/model vocabulary first.
-data = DataSpec(document_attention=True, r2l=R2LSpec(
-    forward_id=256, reverse_id=257, padding_id=258,
-    probability=0.5, protected_ids=(10,), seed=42))
+data = DataSpec(
+    document_attention=True,
+    r2l=R2LSpec(
+        forward_id=256,
+        reverse_id=257,
+        padding_id=258,
+        probability=0.5,
+        protected_ids=(10, ),
+        seed=42
+    )
+)
 ```
 
 This example uses ASCII tokens plus three declared special IDs in a 259-token
@@ -382,9 +403,20 @@ See the [frozen contract](validation/data/r2l/protocol.md).
 from slowrun.experiment import DataSpec, FIMSpec
 
 # Example: byte vocabulary 0..255 plus five registered special IDs, vocab_size=261.
-data = DataSpec(document_attention=True, fim=FIMSpec(
-    prefix_id=256, suffix_id=257, middle_id=258, forward_id=259, padding_id=260,
-    psm_rate=0.25, spm_rate=0.25, protected_ids=(10,), seed=42))
+data = DataSpec(
+    document_attention=True,
+    fim=FIMSpec(
+        prefix_id=256,
+        suffix_id=257,
+        middle_id=258,
+        forward_id=259,
+        padding_id=260,
+        psm_rate=0.25,
+        spm_rate=0.25,
+        protected_ids=(10, ),
+        seed=42
+    )
+)
 ```
 
 FIM splits content into prefix P, middle M and suffix S. This source-traced
@@ -441,9 +473,20 @@ from slowrun.training import MIRSpec, ObjectiveSpec
 
 # Byte tokenizer example with an explicitly registered special mask ID256.
 # The model's logical vocabulary is257 and the mask has zero byte count.
-training = replace(training, objective=ObjectiveSpec(mir=MIRSpec(
-    vocab_size=257, mask_token_id=256, protected_ids=(256,),
-    weight=0.4, min_rate=0.0, max_rate=0.5, seed=42)))
+training = replace(
+    training,
+    objective=ObjectiveSpec(
+        mir=MIRSpec(
+            vocab_size=257,
+            mask_token_id=256,
+            protected_ids=(256, ),
+            weight=0.4,
+            min_rate=0.0,
+            max_rate=0.5,
+            seed=42
+        )
+    )
+)
 ```
 
 Masked-input regularization (MIR) optimizes the **unnormalized sum**

@@ -20,6 +20,7 @@ def evaluate_soup(model, soup, batches, byte_counts):
     device = next(model.parameters()).device
     live, was_training = parameter_snapshot(model), model.training
     model.eval()
+    # Keep one [batch, time] correct-target log-probability matrix per cached batch.
     mixed = [None] * len(batches)
     normalizer = sum(soup.weights)
     objective, metrics = CrossEntropy(), LossMetrics()
@@ -34,7 +35,11 @@ def evaluate_soup(model, soup, batches, byte_counts):
                 tokens, targets = batch.pop("tokens"), batch.pop("targets")
                 batch.pop("loss_mask", None)
                 log_prob = log_weight - objective.token_losses(model, tokens, targets, **batch)
-                mixed[index] = log_prob if mixed[index] is None else torch.logaddexp(mixed[index], log_prob)
+                mixed[index] = log_prob if mixed[index] is None else torch.logaddexp(
+                    mixed[index], log_prob
+                )
+
+        # Combine member probabilities before applying target masks and metric reductions.
         for log_prob, batch in zip(mixed, batches):
             targets = batch["targets"].to(device)
             if batch.get("loss_mask") is not None:

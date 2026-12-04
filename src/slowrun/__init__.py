@@ -5,5 +5,6 @@ from .models import build_gpt
 
 __all__ = ["build_gpt", "specs"]
 
+
 def main() -> None:
     print("Hello from slowrun!")

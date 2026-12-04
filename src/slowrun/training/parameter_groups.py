@@ -11,8 +11,14 @@ def build_parameter_groups(model, spec=None):
     spec = spec or OptimizerSpec()
     if not math.isfinite(spec.head_mix_lr) or spec.head_mix_lr < 0:
         raise ValueError("Head mixing learning rate must be finite and nonnegative")
-    if min(spec.matrix_lr, spec.embedding_lr, spec.readout_lr, spec.scalar_lr, spec.weight_decay) < 0 or spec.lr_multiplier <= 0:
-        raise ValueError("Learning rates/weight decay must be nonnegative and LR multiplier positive")
+    if (
+        min(spec.matrix_lr, spec.embedding_lr, spec.readout_lr, spec.scalar_lr, spec.weight_decay)
+        < 0 or spec.lr_multiplier <= 0
+    ):
+        raise ValueError(
+            "Learning rates/weight decay must be nonnegative and LR multiplier positive"
+        )
+
     buckets = defaultdict(list)
     for info in model.parameter_info():
         p, role = info.parameter, info.role
@@ -24,7 +30,9 @@ def build_parameter_groups(model, spec=None):
                 raise ValueError(f"Muon projection {info.name} must be a matrix")
             kind, lr, wd = "muon", spec.matrix_lr, spec.weight_decay
         elif role in ("embedding", "tied_embedding", "readout"):
-            kind, lr, wd = "adamw", (spec.readout_lr if role == "readout" else spec.embedding_lr), spec.weight_decay
+            kind, lr, wd = "adamw", (
+                spec.readout_lr if role == "readout" else spec.embedding_lr
+            ), spec.weight_decay
         else:
             kind, lr = "adamw", spec.scalar_lr
             if role in ("residual_scale", "skip"):
@@ -43,10 +51,26 @@ def build_parameter_groups(model, spec=None):
             elif role not in ("norm", "bias", "adapter"):
                 raise ValueError(f"Unknown optimizer role {role!r} for {info.name}")
         rate = lr if role == "head_mix" else lr * spec.lr_multiplier
-        buckets[(kind, rate, wd, betas, tuple(p.shape) if kind == "muon" else (), role == "head_mix")].append(p)
-    groups = [dict(kind=kind, params=params, lr=lr, initial_lr=lr, weight_decay=wd,
-                   initial_wd=wd, betas=betas, momentum=0.95, **({"role": "head_mix"} if head_mix else {}))
-              for (kind, lr, wd, betas, _, head_mix), params in buckets.items()]
+        buckets[
+            (kind, rate, wd, betas, tuple(p.shape) if kind == "muon" else
+             (), role == "head_mix")].append(p)
+    # Group Muon matrices by physical shape; parameter objects/role ownership
+    # remain unchanged for both portable and distributed optimizer consumers.
+    groups = [
+        dict(
+            kind=kind,
+            params=params,
+            lr=lr,
+            initial_lr=lr,
+            weight_decay=wd,
+            initial_wd=wd,
+            betas=betas,
+            momentum=0.95,
+            **({
+                "role": "head_mix"
+            } if head_mix else {})
+        ) for (kind, lr, wd, betas, _, head_mix), params in buckets.items()
+    ]
     assigned = [id(p) for group in groups for p in group["params"]]
     expected = {id(p) for p in model.parameters() if p.requires_grad}
     if len(assigned) != len(set(assigned)) or set(assigned) != expected:
@@ -55,8 +79,10 @@ def build_parameter_groups(model, spec=None):
 
 
 def build_optimizer(model, spec=None):
-    spec=spec or OptimizerSpec()
-    groups=build_parameter_groups(model,spec)
-    from slowrun.models.sparsity import masked_parameters,validate_fixed_masks
+    spec = spec or OptimizerSpec()
+    groups = build_parameter_groups(model, spec)
+    from slowrun.models.sparsity import masked_parameters, validate_fixed_masks
     validate_fixed_masks(model)
-    return MuonAdamW(groups, row_equilibrate=spec.row_equilibrate,parameter_masks=masked_parameters(model))
+    return MuonAdamW(
+        groups, row_equilibrate=spec.row_equilibrate, parameter_masks=masked_parameters(model)
+    )

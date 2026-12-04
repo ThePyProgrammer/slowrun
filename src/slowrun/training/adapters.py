@@ -9,6 +9,7 @@ from torch.nn import functional as F
 
 
 class LoRALinear(nn.Module):
+
     def __init__(self, base, rank, *, seed=42):
         super().__init__()
         if rank < 1:
@@ -16,10 +17,19 @@ class LoRALinear(nn.Module):
         self.base = base
         self.in_features, self.out_features = base.in_features, base.out_features
         generator = torch.Generator(device=base.weight.device).manual_seed(seed)
-        self.A = nn.Parameter(torch.empty(rank, base.in_features, device=base.weight.device,
-                                          dtype=base.weight.dtype).uniform_(-1 / math.sqrt(base.in_features),
-                                                                          1 / math.sqrt(base.in_features), generator=generator))
-        self.B = nn.Parameter(torch.zeros(base.out_features, rank, device=base.weight.device, dtype=base.weight.dtype))
+        self.A = nn.Parameter(
+            torch.empty(rank, base.in_features, device=base.weight.device,
+                        dtype=base.weight.dtype).uniform_(
+                            -1 / math.sqrt(base.in_features),
+                            1 / math.sqrt(base.in_features),
+                            generator=generator
+                        )
+        )
+        self.B = nn.Parameter(
+            torch.zeros(
+                base.out_features, rank, device=base.weight.device, dtype=base.weight.dtype
+            )
+        )
         self.parameter_roles = {"A": "adapter", "B": "adapter"}
 
     @property
@@ -35,6 +45,7 @@ class LoRALinear(nn.Module):
         return self.base.softcap
 
     def forward(self, x, *, padded=False):
+        # [..., in_features] -> [..., rank] -> [..., out_features]; no dense delta is formed.
         delta = F.linear(F.linear(x, self.A), self.B)
         if hasattr(self.base, "vocab_size"):
             # The readout must add its adapter before softcapping and slicing.
@@ -58,8 +69,12 @@ def lora_adapters(model, rank=8, *, seed=42, roles=("projection", "output_projec
     candidates = []
     for name, module in model.named_modules():
         declarations = getattr(module, "parameter_roles", {})
-        if isinstance(module, nn.Linear) and isinstance(declarations, dict) and declarations.get("weight") in roles:
+        if (
+            isinstance(module, nn.Linear) and isinstance(declarations, dict)
+            and declarations.get("weight") in roles
+        ):
             candidates.append((name, module))
+    # Discover replacements before mutation; finally restores modules and requires_grad flags.
     try:
         model._adapters_active = True
         for parameter, _ in flags:

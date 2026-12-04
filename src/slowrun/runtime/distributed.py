@@ -15,8 +15,9 @@ def get_dist_info():
         rank, world_size = dist.get_rank(), dist.get_world_size()
         return True, rank, int(os.environ.get("LOCAL_RANK", rank)), world_size
     if all(key in os.environ for key in ("RANK", "LOCAL_RANK", "WORLD_SIZE")):
-        rank, local_rank, world_size = (int(os.environ[key]) for key in
-                                        ("RANK", "LOCAL_RANK", "WORLD_SIZE"))
+        rank, local_rank, world_size = (
+            int(os.environ[key]) for key in ("RANK", "LOCAL_RANK", "WORLD_SIZE")
+        )
         if world_size < 1 or not 0 <= rank < world_size or local_rank < 0:
             raise ValueError("Invalid distributed rank configuration")
         return True, rank, local_rank, world_size
@@ -25,7 +26,9 @@ def get_dist_info():
 
 def print0(*args, **kwargs):
     """Print on rank zero, without requiring a process group."""
-    rank = dist.get_rank() if dist.is_available() and dist.is_initialized() else int(os.environ.get("RANK", 0))
+    rank = dist.get_rank() if dist.is_available() and dist.is_initialized() else int(
+        os.environ.get("RANK", 0)
+    )
     if rank == 0:
         print(*args, **kwargs)
 

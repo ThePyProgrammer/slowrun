@@ -12,5 +12,10 @@ from .constants import BOS_ID
 
 def token_byte_counts(encoder, bos_id=BOS_ID):
     """Build a tokenizer byte lookup table, assigning zero bytes to BOS/EOT."""
-    return torch.tensor([0 if i == bos_id else len(encoder.decode_single_token_bytes(i))
-                         for i in range(encoder.n_vocab)], dtype=torch.int64)
+    return torch.tensor(
+        [
+            0 if i == bos_id else len(encoder.decode_single_token_bytes(i))
+            for i in range(encoder.n_vocab)
+        ],
+        dtype=torch.int64
+    )

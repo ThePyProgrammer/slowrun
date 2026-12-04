@@ -12,6 +12,7 @@ import torch.distributed as dist
 
 
 class TrajectorySoup:
+
     def __init__(self, spec, model, *, rank=0, world_size=1, device="cpu"):
         self.spec = copy.deepcopy(spec)
         self.blocks, self.horizon = self.spec["blocks"], self.spec["horizon"]
@@ -25,28 +26,50 @@ class TrajectorySoup:
         self.basis_size = len(self.blocks[0]["basis"][0])
         next_step = 1
         for index, block in enumerate(self.blocks):
-            if block["start"] != next_step or block["stop"] < block["start"] or len(block["basis"]) != block["stop"] - block["start"] + 1:
+            if (
+                block["start"] != next_step or block["stop"] < block["start"]
+                or len(block["basis"]) != block["stop"] - block["start"] + 1
+            ):
                 raise ValueError("Soup blocks must cover consecutive 1-based steps")
-            if any(len(row) != self.basis_size or any(not math.isfinite(x) for x in row) for row in block["basis"]):
+            if any(
+                len(row) != self.basis_size or any(not math.isfinite(x) for x in row)
+                for row in block["basis"]
+            ):
                 raise ValueError("Invalid sketch basis")
             for coefficients in self.coefficients:
-                if len(coefficients) != len(self.blocks) or len(coefficients[index]) != self.basis_size or any(not math.isfinite(x) for x in coefficients[index]):
+                if (
+                    len(coefficients) != len(self.blocks)
+                    or len(coefficients[index]) != self.basis_size
+                    or any(not math.isfinite(x) for x in coefficients[index])
+                ):
                     raise ValueError("Invalid member coefficients")
             next_step = block["stop"] + 1
         if next_step != self.horizon + 1 or world_size < 1 or not 0 <= rank < world_size:
             raise ValueError("Invalid horizon or rank configuration")
-        if world_size > 1 and (not dist.is_initialized() or dist.get_world_size() != world_size or dist.get_rank() != rank):
+        if (
+            world_size > 1 and (
+                not dist.is_initialized() or dist.get_world_size() != world_size
+                or dist.get_rank() != rank
+            )
+        ):
             raise ValueError("Sharded soup requires a matching initialized process group")
+
+        # Flatten logical parameter storage into contiguous rank-owned coordinate intervals.
         self.params, self.world_size = list(model.parameters()), world_size
         self.total = sum(p.numel() for p in self.params)
         self.chunk = math.ceil(self.total / world_size)
-        self.start, self.end = min(rank * self.chunk, self.total), min((rank + 1) * self.chunk, self.total)
+        self.start, self.end = min(rank * self.chunk,
+                                   self.total), min((rank + 1) * self.chunk, self.total)
         self.plan, offset = [], 0
         for parameter in self.params:
             low, high = max(offset, self.start), min(offset + parameter.numel(), self.end)
             if low < high:
-                self.plan.append((parameter, low - offset, high - offset, low - self.start, high - self.start))
+                self.plan.append(
+                    (parameter, low - offset, high - offset, low - self.start, high - self.start)
+                )
             offset += parameter.numel()
+
+        # Each basis/member is a vector of this rank's owned coordinates, not a model copy.
         self.live = torch.zeros(self.end - self.start, dtype=torch.float32, device=device)
         self.sketch = [torch.zeros_like(self.live) for _ in range(self.basis_size)]
         self.members = [torch.zeros_like(self.live) for _ in self.names]
@@ -66,6 +89,8 @@ class TrajectorySoup:
         for basis, weight in zip(self.sketch, block["basis"][self.position]):
             basis.add_(self.live, alpha=weight)
         self.position += 1
+
+        # Fold the completed block's basis into members, then reuse zeroed sketch storage.
         if step == block["stop"]:
             for member, coefficients in zip(self.members, self.coefficients):
                 for basis, weight in zip(self.sketch, coefficients[self.block]):
@@ -86,6 +111,8 @@ class TrajectorySoup:
             full = torch.cat(parts)[:self.total]
         else:
             full = padded[:self.total]
+
+        # Remove rank padding before restoring every parameter's physical shape.
         offset = 0
         for parameter in self.params:
             parameter.copy_(full[offset:offset + parameter.numel()].view_as(parameter))
