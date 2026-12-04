@@ -1,0 +1,1515 @@
+{
+  "base": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+  "through_revision": "0e87ce7386a443a5ec87c6856fb3464c5b8053a6",
+  "commits": [
+    {
+      "revision": "5ef2fae2c00906a2ee67a7752f11f325dbb0bd52",
+      "title": "Set Python readability conventions and pinned checks"
+    },
+    {
+      "revision": "0ae4abf2fa9de96d5fed9dc0134154ecefea9a2c",
+      "title": "Record maintained-code audit and readability contract"
+    },
+    {
+      "revision": "402a0eef4bc3c436a36ad11b60ce00c0fc614a5f",
+      "title": "Format head mixing and attention execution"
+    },
+    {
+      "revision": "ce855afaac4472295fc8c8022084c8101a91e022",
+      "title": "Explain attention layouts and head-mixing contractions"
+    },
+    {
+      "revision": "33ee7d7bd5894f2496da80ed6c327a77e74b705c",
+      "title": "Format portable optimizer and objective modules"
+    },
+    {
+      "revision": "aa6a68301b2f177e5011dc55cda4bd4911e6060d",
+      "title": "Explain optimizer reductions and MTP alignment"
+    },
+    {
+      "revision": "458247af4c52ef234a0fd5bb71ec50a731e47840",
+      "title": "Format distributed optimizer and process-group controls"
+    },
+    {
+      "revision": "1be436a242d517055de3094e6ca504440a1d2cf2",
+      "title": "Explain distributed ownership and update stages"
+    },
+    {
+      "revision": "8dc176d4917f4f9a3f5b2b4ff0e4853ee014f54c",
+      "title": "Format distributed trainer lifecycle"
+    },
+    {
+      "revision": "43d1d638888f705bc4659259a38b88325e567a41",
+      "title": "Explain distributed trainer normalization and lifecycle"
+    },
+    {
+      "revision": "2c223651290572dbb8ab77b7fb42576a70156d07",
+      "title": "Format distributed stream and frozen-plan entry points"
+    },
+    {
+      "revision": "f17d08b159fab7d3552c487cb05946a1b18ed6fe",
+      "title": "Require stable AST-preserving formatter output"
+    },
+    {
+      "revision": "04dd642e22001eca70b3107802131199ade5e9eb",
+      "title": "Explain source stream packing and recording boundaries"
+    },
+    {
+      "revision": "28db545eec3b523b00382a71132943a11920447d",
+      "title": "Format rotary, normalization and attention modifiers"
+    },
+    {
+      "revision": "a9272f54c11d42d577f8131490e060c8de4f0c2a",
+      "title": "Document rotary broadcasting and attention modifier shapes"
+    },
+    {
+      "revision": "18f021cc07fc61cb19ad4ef11dc93f55a59fc4cc",
+      "title": "Format GPT assembly and execution topology"
+    },
+    {
+      "revision": "c017a01ebf392e5ce1f5daf4099369739ba2d002",
+      "title": "Format model mask validation and checkpoint helpers"
+    },
+    {
+      "revision": "7c9cefde14dc648449d2f96ff3d144156951c557",
+      "title": "Explain model feature flow, recurrence and mask ownership"
+    },
+    {
+      "revision": "3e0288fbdec4e92bb32c3680cb9ab79877d91f86",
+      "title": "Format single-device trainer orchestration"
+    },
+    {
+      "revision": "d35839baea820b7f70cb1795eb6719492ed5f2d1",
+      "title": "Explain trainer weighting, gradient strategies and update accounting"
+    },
+    {
+      "revision": "3ec91de33e0f4cd2d22ca9c164ed3ab774c585ff",
+      "title": "Format adapters and distillation providers"
+    },
+    {
+      "revision": "23fd2c59bad695c98b881ba1ee28cc40f72d539a",
+      "title": "Format training policies and parameter averaging"
+    },
+    {
+      "revision": "cd8ab8014b24cc53c04f9a8aef2b1e16bf416190",
+      "title": "Explain distillation reductions and token-noise projections"
+    },
+    {
+      "revision": "b96253e39ed53b14a93693acce912fe916f42fd3",
+      "title": "Clarify corruption masks, averaging and window stages"
+    },
+    {
+      "revision": "122a0eebfde123ce9463f0b37a87442be1a20baa",
+      "title": "Format regularization and entropy scoring modules"
+    },
+    {
+      "revision": "ed6fc477ae60bded349c5049dbf4efcaedaed75a",
+      "title": "Explain regularization branches and source-aligned entropy"
+    },
+    {
+      "revision": "8b3a01666ff810f9ac8d5d4ab42f5680513a0985",
+      "title": "Explain sharpness probes and trajectory sketch coordinates"
+    },
+    {
+      "revision": "5b3a5375f11e8a6b7f993cfe225265dd3d287e7a",
+      "title": "Format packed and document-aware data loaders"
+    },
+    {
+      "revision": "4fefddf98748582af643c1048c48eb5ba13cc137",
+      "title": "Format document-local FIM and reversal transforms"
+    },
+    {
+      "revision": "970a1bbf6245077a9f412d07c0d1e4b5c12dbeee",
+      "title": "Explain data row packing, source offsets and target masks"
+    },
+    {
+      "revision": "26a1215263a2c7bbc909d5247da6e8aa76c47129",
+      "title": "Format data preparation and metadata utilities"
+    },
+    {
+      "revision": "32b9e7e399a240b7ffd65bbbf5eda0cff31eac44",
+      "title": "Format evaluation loops and loss metrics"
+    },
+    {
+      "revision": "36345de85a937764a369845bd457a0607732b3e5",
+      "title": "Format calibrated probability ensemble scoring"
+    },
+    {
+      "revision": "5c9563c16f010bb7a135ea94be1fa9a0f2cae142",
+      "title": "Explain target-weighted metrics and prefix-only evaluation"
+    },
+    {
+      "revision": "c54f4be7846e39733d8ed3d30228403139e24646",
+      "title": "Format maintained attention and FP8 adapters"
+    },
+    {
+      "revision": "1359e21863ab0e134d82288eb603073f9fcf8e0e",
+      "title": "Document backend masks and FP8 adapter tensor contracts"
+    },
+    {
+      "revision": "a7aad04833722c509b6fbc146de3542c1fceb51d",
+      "title": "Format frozen study protocols and data identities"
+    },
+    {
+      "revision": "746c454c1e595946b7c39f24df93613cb02e737b",
+      "title": "Format recorded study execution stages"
+    },
+    {
+      "revision": "f97465bd7f0347fd6276b985cebba16842302328",
+      "title": "Format calibration allocation models and study CLI"
+    },
+    {
+      "revision": "73f7e20b78116341184681a74ebbcb21ea0c709e",
+      "title": "Format declarative specs and recipe assembly"
+    },
+    {
+      "revision": "6114c3c5a9ad9761ef8136515aaff86df4983813",
+      "title": "Format runtime helpers and package exports"
+    },
+    {
+      "revision": "3970d9cd647add0c576b9d77be49b8cb48caa818",
+      "title": "Clarify study recording, calibration fits and recipe stages"
+    },
+    {
+      "revision": "d59c947f7939c8b8e4896c4b9ba74b85cea9637e",
+      "title": "Format maintained Q Labs model and optimizer adapter"
+    },
+    {
+      "revision": "2178600910965b590c5e745df10ea2a86861a47c",
+      "title": "Format Q Labs training and inference orchestration"
+    },
+    {
+      "revision": "e34237356765791f8b98967e415ee83c94832a1d",
+      "title": "Format Q Labs configuration and compatibility exports"
+    },
+    {
+      "revision": "9677758430b346013676dab3658d96cfff793d6f",
+      "title": "Clarify Q Labs value injection and compatibility tensor layouts"
+    },
+    {
+      "revision": "35444c1c53b88c365add3015d848566c79fe8426",
+      "title": "Format model-building and architecture study examples"
+    },
+    {
+      "revision": "1d23ff8199ebfc393d088e5e2cb30da618569118",
+      "title": "Format corruption and document-transform examples"
+    },
+    {
+      "revision": "0e6b355985516ab8344a0af0bd530dfd2719175e",
+      "title": "Format teacher and entropy study examples"
+    },
+    {
+      "revision": "4852c9a9b1c099855efcf793939f692d102e57b6",
+      "title": "Format sharpness, sparsity and window study examples"
+    },
+    {
+      "revision": "c8921036aabeda252f450564dfde3a26afda1d50",
+      "title": "Format allocation, ensemble and distributed study examples"
+    },
+    {
+      "revision": "48e538492d911940fb338f95dbf50fc8a4b64b73",
+      "title": "Format attention and composition reference tests"
+    },
+    {
+      "revision": "fecf155dcf6b53dea0fb58f00e8daf97a72359bc",
+      "title": "Format fixed-sparsity and stochastic-depth invariants"
+    },
+    {
+      "revision": "8494afd4fa04ee51e57711ac44fc76e82bd23dda",
+      "title": "Format corruption and document-transform reference tests"
+    },
+    {
+      "revision": "c857fb483299b045c8c344c9cca960892dfe1cba",
+      "title": "Format teacher, token-noise and entropy regression tests"
+    },
+    {
+      "revision": "27b394abebfc902777f6514a92de8eee4c68290c",
+      "title": "Format sharpness and scheduled-window reference tests"
+    },
+    {
+      "revision": "30d8d74a1684ad4fd1137d85d33245a47091d068",
+      "title": "Format distributed kernel and recording reference tests"
+    },
+    {
+      "revision": "ef0a2bb93dcba128b4fa8ad12c54682ed8d888a3",
+      "title": "Format study, allocation and ensemble regression tests"
+    },
+    {
+      "revision": "d329c145a70a391c1775b47d7daaef926317d14b",
+      "title": "Separate architecture and data example stages"
+    },
+    {
+      "revision": "776daff1f3d97403273e3e3f2ae36d6ca17aaeda",
+      "title": "Separate training-workflow example stages"
+    },
+    {
+      "revision": "b218a20982697e2d99865af67ec3c8b6ab32c7a0",
+      "title": "Separate model and data test setup from assertions"
+    },
+    {
+      "revision": "879e30e57cd49fd5944b352728c936c7625180f9",
+      "title": "Separate policy and recording test setup from assertions"
+    },
+    {
+      "revision": "98ddf9e465b2a96a99c2513cbaffffac6640b481",
+      "title": "Document independent attention and masked-update reference axes"
+    },
+    {
+      "revision": "b5e1e395260ccf9ff1c70fd3f22a7869fa43a157",
+      "title": "Document independent loss, VJP and distributed reference axes"
+    },
+    {
+      "revision": "934c7ca3825c394763919dda775b813ffe5439dd",
+      "title": "Keep model and optimizer conditions readable"
+    },
+    {
+      "revision": "01bb3e73d6b9e254a6b18b54a626f26d448d7cc3",
+      "title": "Keep runner and metadata conditions readable"
+    },
+    {
+      "revision": "ff70adb1db8289a2561c2a26a9f097324358b7b7",
+      "title": "Keep data, backend and compatibility conditions readable"
+    },
+    {
+      "revision": "274e0d035c72c7073063b311b5fbc856e902e158",
+      "title": "Keep example conditions readable"
+    },
+    {
+      "revision": "32ca29456c641f43b18e3984a66a0cee331e9075",
+      "title": "Keep reference-test conditions readable"
+    },
+    {
+      "revision": "0e87ce7386a443a5ec87c6856fb3464c5b8053a6",
+      "title": "Format maintained Python documentation examples"
+    }
+  ],
+  "batches": [
+    {
+      "title": "Format head mixing and attention execution",
+      "commit": "402a0eef4bc3c436a36ad11b60ce00c0fc614a5f",
+      "before": "0ae4abf2fa9de96d5fed9dc0134154ecefea9a2c",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/nn/head_mixing.py",
+        "src/slowrun/nn/attention.py",
+        "src/slowrun/nn/transformer.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 3.5556025998666883
+    },
+    {
+      "title": "Explain attention layouts and head-mixing contractions",
+      "commit": "ce855afaac4472295fc8c8022084c8101a91e022",
+      "before": "402a0eef4bc3c436a36ad11b60ce00c0fc614a5f",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/nn/head_mixing.py",
+        "src/slowrun/nn/attention.py",
+        "src/slowrun/nn/transformer.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed HeadMixing fuse/project/forward; GQA and cached-query masks in flash_attn_func; Attention projection/modifier/backend/merge stages; scalar stochastic-depth residual broadcasting.",
+      "verification_and_commit_seconds": 4.077627900056541
+    },
+    {
+      "title": "Format portable optimizer and objective modules",
+      "commit": "33ee7d7bd5894f2496da80ed6c327a77e74b705c",
+      "before": "ce855afaac4472295fc8c8022084c8101a91e022",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/training/optim.py",
+        "src/slowrun/training/objectives.py",
+        "src/slowrun/training/meta.py",
+        "src/slowrun/training/parameter_groups.py",
+        "src/slowrun/training/losses.py",
+        "src/slowrun/training/schedules.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.680271400138736
+    },
+    {
+      "title": "Explain optimizer reductions and MTP alignment",
+      "commit": "aa6a68301b2f177e5011dc55cda4bd4911e6060d",
+      "before": "33ee7d7bd5894f2496da80ed6c327a77e74b705c",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/training/optim.py",
+        "src/slowrun/training/objectives.py",
+        "src/slowrun/training/losses.py",
+        "src/slowrun/training/meta.py",
+        "src/slowrun/training/parameter_groups.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed portable Muon tall/wide Gram matrices, coordinate masks versus aggregate variance, Adam active clocks, source/document MTP offset anchors and flat helper output, episode sequence splitting/global adaptation norm, and semantic group ownership.",
+      "verification_and_commit_seconds": 4.468826099764556
+    },
+    {
+      "title": "Format distributed optimizer and process-group controls",
+      "commit": "458247af4c52ef234a0fd5bb71ec50a731e47840",
+      "before": "aa6a68301b2f177e5011dc55cda4bd4911e6060d",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/distributed/optim.py",
+        "src/slowrun/distributed/collectives.py",
+        "src/slowrun/distributed/config.py",
+        "src/slowrun/distributed/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.017558199819177
+    },
+    {
+      "title": "Explain distributed ownership and update stages",
+      "commit": "1be436a242d517055de3094e6ca504440a1d2cf2",
+      "before": "458247af4c52ef234a0fd5bb71ec50a731e47840",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/distributed/optim.py",
+        "src/slowrun/distributed/collectives.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed source scalar casts, batched Gram and variance axes, physical/logical readout coordinates, global gradient presence, shard validation and collective order.",
+      "verification_and_commit_seconds": 4.370879200287163
+    },
+    {
+      "title": "Format distributed trainer lifecycle",
+      "commit": "8dc176d4917f4f9a3f5b2b4ff0e4853ee014f54c",
+      "before": "1be436a242d517055de3094e6ca504440a1d2cf2",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/distributed/trainer.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 5.847255700267851
+    },
+    {
+      "title": "Explain distributed trainer normalization and lifecycle",
+      "commit": "43d1d638888f705bc4659259a38b88325e567a41",
+      "before": "8dc176d4917f4f9a3f5b2b4ff0e4853ee014f54c",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/distributed/trainer.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed source schedules, rank synchronization and RNG, local meta restore, accumulation normalization, stream epoch termination, evaluation totals and checkpoint limits.",
+      "verification_and_commit_seconds": 4.891083199996501
+    },
+    {
+      "title": "Format distributed stream and frozen-plan entry points",
+      "commit": "2c223651290572dbb8ab77b7fb42576a70156d07",
+      "before": "43d1d638888f705bc4659259a38b88325e567a41",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/distributed/data.py",
+        "src/slowrun/distributed/plan.py",
+        "src/slowrun/distributed/run.py",
+        "src/slowrun/distributed/__main__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.715684700291604
+    },
+    {
+      "title": "Explain source stream packing and recording boundaries",
+      "commit": "04dd642e22001eca70b3107802131199ade5e9eb",
+      "before": "f17d08b159fab7d3552c487cb05946a1b18ed6fe",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/distributed/data.py",
+        "src/slowrun/distributed/plan.py",
+        "src/slowrun/distributed/run.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed rank/time packing, epoch shuffle paths, token shifts, input identities, timed phases and final rank publication.",
+      "verification_and_commit_seconds": 4.163935800082982
+    },
+    {
+      "title": "Format rotary, normalization and attention modifiers",
+      "commit": "28db545eec3b523b00382a71132943a11920447d",
+      "before": "04dd642e22001eca70b3107802131199ade5e9eb",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/nn/modifiers.py",
+        "src/slowrun/nn/mlp.py",
+        "src/slowrun/nn/position.py",
+        "src/slowrun/nn/rotary.py",
+        "src/slowrun/nn/norm.py",
+        "src/slowrun/nn/normalization.py",
+        "src/slowrun/nn/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.815109900198877
+    },
+    {
+      "title": "Document rotary broadcasting and attention modifier shapes",
+      "commit": "a9272f54c11d42d577f8131490e060c8de4f0c2a",
+      "before": "28db545eec3b523b00382a71132943a11920447d",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/nn/modifiers.py",
+        "src/slowrun/nn/position.py",
+        "src/slowrun/nn/rotary.py",
+        "src/slowrun/nn/norm.py",
+        "src/slowrun/nn/mlp.py",
+        "src/slowrun/nn/normalization.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed split-half rotations, grouped-value expansion, head gates, document boundary shifts, MLP feature axes and RMS reductions; corrected inverse-RMS explanatory comment.",
+      "verification_and_commit_seconds": 3.6365932002663612
+    },
+    {
+      "title": "Format GPT assembly and execution topology",
+      "commit": "18f021cc07fc61cb19ad4ef11dc93f55a59fc4cc",
+      "before": "a9272f54c11d42d577f8131490e060c8de4f0c2a",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/models/gpt.py",
+        "src/slowrun/models/topology.py",
+        "src/slowrun/models/parameters.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.427322499919683
+    },
+    {
+      "title": "Format model mask validation and checkpoint helpers",
+      "commit": "c017a01ebf392e5ce1f5daf4099369739ba2d002",
+      "before": "18f021cc07fc61cb19ad4ef11dc93f55a59fc4cc",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/models/sparsity.py",
+        "src/slowrun/models/validation.py",
+        "src/slowrun/models/checkpoint.py",
+        "src/slowrun/models/builder.py",
+        "src/slowrun/models/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.939293399918824
+    },
+    {
+      "title": "Explain model feature flow, recurrence and mask ownership",
+      "commit": "7c9cefde14dc648449d2f96ff3d144156951c557",
+      "before": "c017a01ebf392e5ce1f5daf4099369739ba2d002",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/models/gpt.py",
+        "src/slowrun/models/topology.py",
+        "src/slowrun/models/parameters.py",
+        "src/slowrun/models/sparsity.py",
+        "src/slowrun/models/checkpoint.py",
+        "src/slowrun/models/validation.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed readout padding, tied identities, embedding-to-features flow, skip scalar broadcasting, recurrent graph retention, physical masks, strict state loading and spec validation stages.",
+      "verification_and_commit_seconds": 4.815818500239402
+    },
+    {
+      "title": "Format single-device trainer orchestration",
+      "commit": "3e0288fbdec4e92bb32c3680cb9ab79877d91f86",
+      "before": "7c9cefde14dc648449d2f96ff3d144156951c557",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/training/trainer.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 5.222014200408012
+    },
+    {
+      "title": "Explain trainer weighting, gradient strategies and update accounting",
+      "commit": "d35839baea820b7f70cb1795eb6719492ed5f2d1",
+      "before": "3e0288fbdec4e92bb32c3680cb9ab79877d91f86",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/training/trainer.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed policy ownership guards, window restoration, target-weighted accumulation, sequence meta splits, scaler/clipping order, real-update averaging and fixed-horizon fit.",
+      "verification_and_commit_seconds": 4.76241819979623
+    },
+    {
+      "title": "Format adapters and distillation providers",
+      "commit": "3ec91de33e0f4cd2d22ca9c164ed3ab774c585ff",
+      "before": "d35839baea820b7f70cb1795eb6719492ed5f2d1",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/training/adapters.py",
+        "src/slowrun/training/distillation.py",
+        "src/slowrun/training/teacher.py",
+        "src/slowrun/training/token_noise.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 6.656332000158727
+    },
+    {
+      "title": "Format training policies and parameter averaging",
+      "commit": "23fd2c59bad695c98b881ba1ee28cc40f72d539a",
+      "before": "3ec91de33e0f4cd2d22ca9c164ed3ab774c585ff",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/training/averaging.py",
+        "src/slowrun/training/sparsity.py",
+        "src/slowrun/training/windows.py",
+        "src/slowrun/training/corruption.py",
+        "src/slowrun/training/config.py",
+        "src/slowrun/training/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 8.024304400198162
+    },
+    {
+      "title": "Explain distillation reductions and token-noise projections",
+      "commit": "cd8ab8014b24cc53c04f9a8aef2b1e16bf416190",
+      "before": "23fd2c59bad695c98b881ba1ee28cc40f72d539a",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/training/adapters.py",
+        "src/slowrun/training/distillation.py",
+        "src/slowrun/training/token_noise.py",
+        "src/slowrun/training/teacher.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed low-rank projection axes, logical-vocabulary masking, KL direction/reductions, independent noise streams, sparse embedding contractions and teacher immutability.",
+      "verification_and_commit_seconds": 6.062933799810708
+    },
+    {
+      "title": "Clarify corruption masks, averaging and window stages",
+      "commit": "b96253e39ed53b14a93693acce912fe916f42fd3",
+      "before": "cd8ab8014b24cc53c04f9a8aef2b1e16bf416190",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/training/corruption.py",
+        "src/slowrun/training/averaging.py",
+        "src/slowrun/training/windows.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed per-row rate broadcasting, fixed RNG layouts, parameter-shaped EMA correction, snapshot validation and planned-update windows/restoration.",
+      "verification_and_commit_seconds": 4.4942768001928926
+    },
+    {
+      "title": "Format regularization and entropy scoring modules",
+      "commit": "122a0eebfde123ce9463f0b37a87442be1a20baa",
+      "before": "b96253e39ed53b14a93693acce912fe916f42fd3",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/training/mir.py",
+        "src/slowrun/training/entropy_cache.py",
+        "src/slowrun/training/entropy_dropout.py",
+        "src/slowrun/training/sharpness.py",
+        "src/slowrun/training/soup.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 7.480947699863464
+    },
+    {
+      "title": "Explain regularization branches and source-aligned entropy",
+      "commit": "ed6fc477ae60bded349c5049dbf4efcaedaed75a",
+      "before": "122a0eebfde123ce9463f0b37a87442be1a20baa",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/training/mir.py",
+        "src/slowrun/training/entropy_cache.py",
+        "src/slowrun/training/entropy_dropout.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed per-sequence MIR rate broadcasting, dual graphs, logical entropy reduction, causal source offsets, detached mean-vector replacement and count-matched controls.",
+      "verification_and_commit_seconds": 5.097011100035161
+    },
+    {
+      "title": "Explain sharpness probes and trajectory sketch coordinates",
+      "commit": "8b3a01666ff810f9ac8d5d4ab42f5680513a0985",
+      "before": "ed6fc477ae60bded349c5049dbf4efcaedaed75a",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/training/sharpness.py",
+        "src/slowrun/training/soup.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed parameter-shaped shadow state, logits residual VJP, scalar parameter norm, paired RNG replay, deferred gradient publication and flattened soup ownership/gathers.",
+      "verification_and_commit_seconds": 4.4566982998512685
+    },
+    {
+      "title": "Format packed and document-aware data loaders",
+      "commit": "5b3a5375f11e8a6b7f993cfe225265dd3d287e7a",
+      "before": "8b3a01666ff810f9ac8d5d4ab42f5680513a0985",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/data/loaders.py",
+        "src/slowrun/data/document_batches.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.117393400054425
+    },
+    {
+      "title": "Format document-local FIM and reversal transforms",
+      "commit": "4fefddf98748582af643c1048c48eb5ba13cc137",
+      "before": "5b3a5375f11e8a6b7f993cfe225265dd3d287e7a",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/data/fim.py",
+        "src/slowrun/data/reversal.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 6.930035300087184
+    },
+    {
+      "title": "Explain data row packing, source offsets and target masks",
+      "commit": "970a1bbf6245077a9f412d07c0d1e4b5c12dbeee",
+      "before": "4fefddf98748582af643c1048c48eb5ba13cc137",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/data/loaders.py",
+        "src/slowrun/data/document_batches.py",
+        "src/slowrun/data/fim.py",
+        "src/slowrun/data/reversal.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed global permutation rank slices, T+1 token shifts, aligned source indices, boundary ignore labels, protected-span reversal and FIM control/padding roles.",
+      "verification_and_commit_seconds": 5.942040100228041
+    },
+    {
+      "title": "Format data preparation and metadata utilities",
+      "commit": "26a1215263a2c7bbc909d5247da6e8aa76c47129",
+      "before": "970a1bbf6245077a9f412d07c0d1e4b5c12dbeee",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/data/fineweb.py",
+        "src/slowrun/data/io.py",
+        "src/slowrun/data/tokenizer.py",
+        "src/slowrun/data/constants.py",
+        "src/slowrun/data/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.477979900315404
+    },
+    {
+      "title": "Format evaluation loops and loss metrics",
+      "commit": "32b9e7e399a240b7ffd65bbbf5eda0cff31eac44",
+      "before": "26a1215263a2c7bbc909d5247da6e8aa76c47129",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/evaluation/metrics.py",
+        "src/slowrun/evaluation/documents.py",
+        "src/slowrun/evaluation/composable.py",
+        "src/slowrun/evaluation/evaluator.py",
+        "src/slowrun/evaluation/mixtures.py",
+        "src/slowrun/evaluation/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.3381859003566206
+    },
+    {
+      "title": "Format calibrated probability ensemble scoring",
+      "commit": "36345de85a937764a369845bd457a0607732b3e5",
+      "before": "32b9e7e399a240b7ffd65bbbf5eda0cff31eac44",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/evaluation/ensembles.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 6.608186400029808
+    },
+    {
+      "title": "Explain target-weighted metrics and prefix-only evaluation",
+      "commit": "5c9563c16f010bb7a135ea94be1fa9a0f2cae142",
+      "before": "36345de85a937764a369845bd457a0607732b3e5",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/evaluation/metrics.py",
+        "src/slowrun/evaluation/documents.py",
+        "src/slowrun/evaluation/mixtures.py",
+        "src/slowrun/evaluation/ensembles.py",
+        "src/slowrun/data/fineweb.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed CE/BPB valid and zero-byte targets, global sums, strided offsets, prefix-only adapter updates, log-space member reduction and EM responsibilities.",
+      "verification_and_commit_seconds": 6.776838600169867
+    },
+    {
+      "title": "Format maintained attention and FP8 adapters",
+      "commit": "c54f4be7846e39733d8ed3d30228403139e24646",
+      "before": "5c9563c16f010bb7a135ea94be1fa9a0f2cae142",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/backends/attention.py",
+        "src/slowrun/backends/fp8.py",
+        "src/slowrun/backends/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.706528800074011
+    },
+    {
+      "title": "Document backend masks and FP8 adapter tensor contracts",
+      "commit": "1359e21863ab0e134d82288eb603073f9fcf8e0e",
+      "before": "c54f4be7846e39733d8ed3d30228403139e24646",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/backends/attention.py",
+        "src/slowrun/backends/fp8.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed document mask broadcast, GQA head axes, FA3 packed-token cumulative offsets and upstream flattened FP8 readout contract; kernel mirror remains untouched.",
+      "verification_and_commit_seconds": 4.332658699713647
+    },
+    {
+      "title": "Format frozen study protocols and data identities",
+      "commit": "a7aad04833722c509b6fbc146de3542c1fceb51d",
+      "before": "1359e21863ab0e134d82288eb603073f9fcf8e0e",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/studies/protocol.py",
+        "src/slowrun/studies/data.py",
+        "src/slowrun/studies/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.08390640001744
+    },
+    {
+      "title": "Format recorded study execution stages",
+      "commit": "746c454c1e595946b7c39f24df93613cb02e737b",
+      "before": "a7aad04833722c509b6fbc146de3542c1fceb51d",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/studies/runner.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 10.920170800294727
+    },
+    {
+      "title": "Format calibration allocation models and study CLI",
+      "commit": "f97465bd7f0347fd6276b985cebba16842302328",
+      "before": "746c454c1e595946b7c39f24df93613cb02e737b",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/studies/allocation.py",
+        "src/slowrun/studies/__main__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 5.907859900034964
+    },
+    {
+      "title": "Format declarative specs and recipe assembly",
+      "commit": "73f7e20b78116341184681a74ebbcb21ea0c709e",
+      "before": "f97465bd7f0347fd6276b985cebba16842302328",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/specs.py",
+        "src/slowrun/experiment.py",
+        "src/slowrun/recipes/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.942575100343674
+    },
+    {
+      "title": "Format runtime helpers and package exports",
+      "commit": "6114c3c5a9ad9761ef8136515aaff86df4983813",
+      "before": "73f7e20b78116341184681a74ebbcb21ea0c709e",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/runtime",
+        "src/slowrun/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 3.9813175997696817
+    },
+    {
+      "title": "Clarify study recording, calibration fits and recipe stages",
+      "commit": "3970d9cd647add0c576b9d77be49b8cb48caa818",
+      "before": "6114c3c5a9ad9761ef8136515aaff86df4983813",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/studies/allocation.py",
+        "src/slowrun/studies/runner.py",
+        "src/slowrun/studies/protocol.py",
+        "src/slowrun/experiment.py",
+        "src/slowrun/recipes/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed protocol preflight and split isolation, actual MTP work axes, finite completion/selection boundaries, allocation least-squares axes and recipe graph/data dispatch.",
+      "verification_and_commit_seconds": 14.071962699759752
+    },
+    {
+      "title": "Format maintained Q Labs model and optimizer adapter",
+      "commit": "d59c947f7939c8b8e4896c4b9ba74b85cea9637e",
+      "before": "3970d9cd647add0c576b9d77be49b8cb48caa818",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/qlabs/model.py",
+        "src/slowrun/qlabs/optim.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.341057300101966
+    },
+    {
+      "title": "Format Q Labs training and inference orchestration",
+      "commit": "2178600910965b590c5e745df10ea2a86861a47c",
+      "before": "d59c947f7939c8b8e4896c4b9ba74b85cea9637e",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/qlabs/train.py",
+        "src/slowrun/qlabs/inference.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.36807439988479
+    },
+    {
+      "title": "Format Q Labs configuration and compatibility exports",
+      "commit": "e34237356765791f8b98967e415ee83c94832a1d",
+      "before": "2178600910965b590c5e745df10ea2a86861a47c",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/qlabs/config.py",
+        "src/slowrun/qlabs/candidate.py",
+        "src/slowrun/qlabs/provenance.py",
+        "src/slowrun/qlabs/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.497269600164145
+    },
+    {
+      "title": "Clarify Q Labs value injection and compatibility tensor layouts",
+      "commit": "9677758430b346013676dab3658d96cfff793d6f",
+      "before": "e34237356765791f8b98967e415ee83c94832a1d",
+      "kind": "explanatory",
+      "paths": [
+        "src/slowrun/qlabs/model.py",
+        "src/slowrun/qlabs/train.py",
+        "src/slowrun/qlabs/optim.py",
+        "src/slowrun/qlabs/inference.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed maintained compatibility model, source readout orientation, key-tail indexing, XSA and head gates, recurrence/skip/anchor flow, unmasked accumulation, averaging and generation. Corrected misleading visual-embedding commentary only.",
+      "verification_and_commit_seconds": 3.898068599868566
+    },
+    {
+      "title": "Format model-building and architecture study examples",
+      "commit": "35444c1c53b88c365add3015d848566c79fe8426",
+      "before": "9677758430b346013676dab3658d96cfff793d6f",
+      "kind": "mechanical",
+      "paths": [
+        "examples/build_gpt.py",
+        "examples/study_baseline.py",
+        "examples/iha_study.py",
+        "examples/stochastic_depth_study.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 3.8780312999151647
+    },
+    {
+      "title": "Format corruption and document-transform examples",
+      "commit": "1d23ff8199ebfc393d088e5e2cb30da618569118",
+      "before": "35444c1c53b88c365add3015d848566c79fe8426",
+      "kind": "mechanical",
+      "paths": [
+        "examples/corruption_study.py",
+        "examples/mir_study.py",
+        "examples/r2l_study.py",
+        "examples/fim_study.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 4.754761000163853
+    },
+    {
+      "title": "Format teacher and entropy study examples",
+      "commit": "0e6b355985516ab8344a0af0bd530dfd2719175e",
+      "before": "1d23ff8199ebfc393d088e5e2cb30da618569118",
+      "kind": "mechanical",
+      "paths": [
+        "examples/distillation_study.py",
+        "examples/perturbed_teacher_study.py",
+        "examples/entropy_dropout_study.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 5.610057400073856
+    },
+    {
+      "title": "Format sharpness, sparsity and window study examples",
+      "commit": "4852c9a9b1c099855efcf793939f692d102e57b6",
+      "before": "0e6b355985516ab8344a0af0bd530dfd2719175e",
+      "kind": "mechanical",
+      "paths": [
+        "examples/functional_sam_study.py",
+        "examples/fixed_sparsity_study.py",
+        "examples/window_study.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 5.006903300061822
+    },
+    {
+      "title": "Format allocation, ensemble and distributed study examples",
+      "commit": "c8921036aabeda252f450564dfde3a26afda1d50",
+      "before": "4852c9a9b1c099855efcf793939f692d102e57b6",
+      "kind": "mechanical",
+      "paths": [
+        "examples/allocation_study.py",
+        "examples/checkpoint_ensemble_study.py",
+        "examples/distributed_study.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 7.698022100143135
+    },
+    {
+      "title": "Format attention and composition reference tests",
+      "commit": "48e538492d911940fb338f95dbf50fc8a4b64b73",
+      "before": "c8921036aabeda252f450564dfde3a26afda1d50",
+      "kind": "mechanical",
+      "paths": [
+        "tests/test_boilerplate.py",
+        "tests/test_head_mixing.py",
+        "tests/test_composition.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 5.561093300115317
+    },
+    {
+      "title": "Format fixed-sparsity and stochastic-depth invariants",
+      "commit": "fecf155dcf6b53dea0fb58f00e8daf97a72359bc",
+      "before": "48e538492d911940fb338f95dbf50fc8a4b64b73",
+      "kind": "mechanical",
+      "paths": [
+        "tests/test_fixed_sparsity.py",
+        "tests/test_stochastic_depth.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 5.3008190002292395
+    },
+    {
+      "title": "Format corruption and document-transform reference tests",
+      "commit": "8494afd4fa04ee51e57711ac44fc76e82bd23dda",
+      "before": "fecf155dcf6b53dea0fb58f00e8daf97a72359bc",
+      "kind": "mechanical",
+      "paths": [
+        "tests/test_corruption.py",
+        "tests/test_mir.py",
+        "tests/test_reversal.py",
+        "tests/test_fim.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 10.434148400090635
+    },
+    {
+      "title": "Format teacher, token-noise and entropy regression tests",
+      "commit": "c857fb483299b045c8c344c9cca960892dfe1cba",
+      "before": "8494afd4fa04ee51e57711ac44fc76e82bd23dda",
+      "kind": "mechanical",
+      "paths": [
+        "tests/test_distillation.py",
+        "tests/test_token_noise.py",
+        "tests/test_entropy_dropout.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 9.33747830009088
+    },
+    {
+      "title": "Format sharpness and scheduled-window reference tests",
+      "commit": "27b394abebfc902777f6514a92de8eee4c68290c",
+      "before": "c857fb483299b045c8c344c9cca960892dfe1cba",
+      "kind": "mechanical",
+      "paths": [
+        "tests/test_sharpness.py",
+        "tests/test_windows.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 7.33210919983685
+    },
+    {
+      "title": "Format distributed kernel and recording reference tests",
+      "commit": "30d8d74a1684ad4fd1137d85d33245a47091d068",
+      "before": "27b394abebfc902777f6514a92de8eee4c68290c",
+      "kind": "mechanical",
+      "paths": [
+        "tests/test_distributed.py",
+        "tests/test_distributed_plan.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 5.442427299916744
+    },
+    {
+      "title": "Format study, allocation and ensemble regression tests",
+      "commit": "ef0a2bb93dcba128b4fa8ad12c54682ed8d888a3",
+      "before": "30d8d74a1684ad4fd1137d85d33245a47091d068",
+      "kind": "mechanical",
+      "paths": [
+        "tests/test_studies.py",
+        "tests/test_allocation.py",
+        "tests/test_ensembles.py",
+        "tests/test_experiments.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "",
+      "verification_and_commit_seconds": 7.071231000125408
+    },
+    {
+      "title": "Separate architecture and data example stages",
+      "commit": "d329c145a70a391c1775b47d7daaef926317d14b",
+      "before": "ef0a2bb93dcba128b4fa8ad12c54682ed8d888a3",
+      "kind": "explanatory",
+      "paths": [
+        "examples/allocation_study.py",
+        "examples/build_gpt.py",
+        "examples/checkpoint_ensemble_study.py",
+        "examples/corruption_study.py",
+        "examples/distillation_study.py",
+        "examples/distributed_study.py",
+        "examples/entropy_dropout_study.py",
+        "examples/fim_study.py",
+        "examples/fixed_sparsity_study.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed existing setup/declaration/publication or fixture/assertion boundaries; inserted stage separation without changing behavior.",
+      "verification_and_commit_seconds": 6.225653599947691
+    },
+    {
+      "title": "Separate training-workflow example stages",
+      "commit": "776daff1f3d97403273e3e3f2ae36d6ca17aaeda",
+      "before": "d329c145a70a391c1775b47d7daaef926317d14b",
+      "kind": "explanatory",
+      "paths": [
+        "examples/functional_sam_study.py",
+        "examples/iha_study.py",
+        "examples/mir_study.py",
+        "examples/perturbed_teacher_study.py",
+        "examples/r2l_study.py",
+        "examples/stochastic_depth_study.py",
+        "examples/study_baseline.py",
+        "examples/window_study.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed existing setup/declaration/publication or fixture/assertion boundaries; inserted stage separation without changing behavior.",
+      "verification_and_commit_seconds": 4.801300399936736
+    },
+    {
+      "title": "Separate model and data test setup from assertions",
+      "commit": "b218a20982697e2d99865af67ec3c8b6ab32c7a0",
+      "before": "776daff1f3d97403273e3e3f2ae36d6ca17aaeda",
+      "kind": "explanatory",
+      "paths": [
+        "tests/test_allocation.py",
+        "tests/test_boilerplate.py",
+        "tests/test_composition.py",
+        "tests/test_corruption.py",
+        "tests/test_distillation.py",
+        "tests/test_distributed.py",
+        "tests/test_distributed_plan.py",
+        "tests/test_ensembles.py",
+        "tests/test_entropy_dropout.py",
+        "tests/test_experiments.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed existing setup/declaration/publication or fixture/assertion boundaries; inserted stage separation without changing behavior.",
+      "verification_and_commit_seconds": 10.240097499918193
+    },
+    {
+      "title": "Separate policy and recording test setup from assertions",
+      "commit": "879e30e57cd49fd5944b352728c936c7625180f9",
+      "before": "b218a20982697e2d99865af67ec3c8b6ab32c7a0",
+      "kind": "explanatory",
+      "paths": [
+        "tests/test_fim.py",
+        "tests/test_fixed_sparsity.py",
+        "tests/test_head_mixing.py",
+        "tests/test_mir.py",
+        "tests/test_reversal.py",
+        "tests/test_sharpness.py",
+        "tests/test_stochastic_depth.py",
+        "tests/test_studies.py",
+        "tests/test_token_noise.py",
+        "tests/test_windows.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed existing setup/declaration/publication or fixture/assertion boundaries; inserted stage separation without changing behavior.",
+      "verification_and_commit_seconds": 12.611367400269955
+    },
+    {
+      "title": "Document independent attention and masked-update reference axes",
+      "commit": "98ddf9e465b2a96a99c2513cbaffffac6640b481",
+      "before": "879e30e57cd49fd5944b352728c936c7625180f9",
+      "kind": "explanatory",
+      "paths": [
+        "tests/test_head_mixing.py",
+        "tests/test_fixed_sparsity.py",
+        "tests/test_boilerplate.py",
+        "tests/test_windows.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed fixed-fixture axes and independent reference contractions; no assertions or tolerances changed.",
+      "verification_and_commit_seconds": 6.251098200213164
+    },
+    {
+      "title": "Document independent loss, VJP and distributed reference axes",
+      "commit": "b5e1e395260ccf9ff1c70fd3f22a7869fa43a157",
+      "before": "98ddf9e465b2a96a99c2513cbaffffac6640b481",
+      "kind": "explanatory",
+      "paths": [
+        "tests/test_sharpness.py",
+        "tests/test_mir.py",
+        "tests/test_distributed.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed fixed-fixture axes and independent reference contractions; no assertions or tolerances changed.",
+      "verification_and_commit_seconds": 6.269713300280273
+    },
+    {
+      "title": "Keep model and optimizer conditions readable",
+      "commit": "934c7ca3825c394763919dda775b813ffe5439dd",
+      "before": "b5e1e395260ccf9ff1c70fd3f22a7869fa43a157",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/models/builder.py",
+        "src/slowrun/models/checkpoint.py",
+        "src/slowrun/models/gpt.py",
+        "src/slowrun/models/parameters.py",
+        "src/slowrun/models/sparsity.py",
+        "src/slowrun/models/topology.py",
+        "src/slowrun/models/validation.py",
+        "src/slowrun/models/__init__.py",
+        "src/slowrun/nn/attention.py",
+        "src/slowrun/nn/head_mixing.py",
+        "src/slowrun/nn/mlp.py",
+        "src/slowrun/nn/modifiers.py",
+        "src/slowrun/nn/norm.py",
+        "src/slowrun/nn/normalization.py",
+        "src/slowrun/nn/position.py",
+        "src/slowrun/nn/rotary.py",
+        "src/slowrun/nn/transformer.py",
+        "src/slowrun/nn/__init__.py",
+        "src/slowrun/training/adapters.py",
+        "src/slowrun/training/averaging.py",
+        "src/slowrun/training/config.py",
+        "src/slowrun/training/corruption.py",
+        "src/slowrun/training/distillation.py",
+        "src/slowrun/training/entropy_cache.py",
+        "src/slowrun/training/entropy_dropout.py",
+        "src/slowrun/training/losses.py",
+        "src/slowrun/training/meta.py",
+        "src/slowrun/training/mir.py",
+        "src/slowrun/training/objectives.py",
+        "src/slowrun/training/optim.py",
+        "src/slowrun/training/parameter_groups.py",
+        "src/slowrun/training/schedules.py",
+        "src/slowrun/training/sharpness.py",
+        "src/slowrun/training/soup.py",
+        "src/slowrun/training/sparsity.py",
+        "src/slowrun/training/teacher.py",
+        "src/slowrun/training/token_noise.py",
+        "src/slowrun/training/trainer.py",
+        "src/slowrun/training/windows.py",
+        "src/slowrun/training/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Added redundant outer parentheses to long boolean guards so YAPF breaks logical conditions between operands; original AST preserved.",
+      "verification_and_commit_seconds": 18.529785300139338
+    },
+    {
+      "title": "Keep runner and metadata conditions readable",
+      "commit": "01bb3e73d6b9e254a6b18b54a626f26d448d7cc3",
+      "before": "934c7ca3825c394763919dda775b813ffe5439dd",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/distributed/collectives.py",
+        "src/slowrun/distributed/config.py",
+        "src/slowrun/distributed/data.py",
+        "src/slowrun/distributed/optim.py",
+        "src/slowrun/distributed/plan.py",
+        "src/slowrun/distributed/run.py",
+        "src/slowrun/distributed/trainer.py",
+        "src/slowrun/distributed/__init__.py",
+        "src/slowrun/distributed/__main__.py",
+        "src/slowrun/studies/allocation.py",
+        "src/slowrun/studies/data.py",
+        "src/slowrun/studies/protocol.py",
+        "src/slowrun/studies/runner.py",
+        "src/slowrun/studies/__init__.py",
+        "src/slowrun/studies/__main__.py",
+        "src/slowrun/experiment.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Added redundant outer parentheses to long boolean guards so YAPF breaks logical conditions between operands; original AST preserved.",
+      "verification_and_commit_seconds": 18.357701799832284
+    },
+    {
+      "title": "Keep data, backend and compatibility conditions readable",
+      "commit": "ff70adb1db8289a2561c2a26a9f097324358b7b7",
+      "before": "01bb3e73d6b9e254a6b18b54a626f26d448d7cc3",
+      "kind": "mechanical",
+      "paths": [
+        "src/slowrun/data/constants.py",
+        "src/slowrun/data/document_batches.py",
+        "src/slowrun/data/fim.py",
+        "src/slowrun/data/fineweb.py",
+        "src/slowrun/data/io.py",
+        "src/slowrun/data/loaders.py",
+        "src/slowrun/data/reversal.py",
+        "src/slowrun/data/tokenizer.py",
+        "src/slowrun/data/__init__.py",
+        "src/slowrun/evaluation/composable.py",
+        "src/slowrun/evaluation/documents.py",
+        "src/slowrun/evaluation/ensembles.py",
+        "src/slowrun/evaluation/evaluator.py",
+        "src/slowrun/evaluation/metrics.py",
+        "src/slowrun/evaluation/mixtures.py",
+        "src/slowrun/evaluation/__init__.py",
+        "src/slowrun/qlabs/candidate.py",
+        "src/slowrun/qlabs/config.py",
+        "src/slowrun/qlabs/inference.py",
+        "src/slowrun/qlabs/model.py",
+        "src/slowrun/qlabs/optim.py",
+        "src/slowrun/qlabs/provenance.py",
+        "src/slowrun/qlabs/train.py",
+        "src/slowrun/qlabs/__init__.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Added redundant outer parentheses to long boolean guards so YAPF breaks logical conditions between operands; original AST preserved.",
+      "verification_and_commit_seconds": 9.454051899723709
+    },
+    {
+      "title": "Keep example conditions readable",
+      "commit": "274e0d035c72c7073063b311b5fbc856e902e158",
+      "before": "ff70adb1db8289a2561c2a26a9f097324358b7b7",
+      "kind": "mechanical",
+      "paths": [
+        "examples/allocation_study.py",
+        "examples/build_gpt.py",
+        "examples/checkpoint_ensemble_study.py",
+        "examples/corruption_study.py",
+        "examples/distillation_study.py",
+        "examples/distributed_study.py",
+        "examples/entropy_dropout_study.py",
+        "examples/fim_study.py",
+        "examples/fixed_sparsity_study.py",
+        "examples/functional_sam_study.py",
+        "examples/iha_study.py",
+        "examples/mir_study.py",
+        "examples/perturbed_teacher_study.py",
+        "examples/r2l_study.py",
+        "examples/stochastic_depth_study.py",
+        "examples/study_baseline.py",
+        "examples/window_study.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Added redundant outer parentheses to long boolean guards so YAPF breaks logical conditions between operands; original AST preserved.",
+      "verification_and_commit_seconds": 9.877960899844766
+    },
+    {
+      "title": "Keep reference-test conditions readable",
+      "commit": "32ca29456c641f43b18e3984a66a0cee331e9075",
+      "before": "274e0d035c72c7073063b311b5fbc856e902e158",
+      "kind": "mechanical",
+      "paths": [
+        "tests/test_allocation.py",
+        "tests/test_boilerplate.py",
+        "tests/test_composition.py",
+        "tests/test_corruption.py",
+        "tests/test_distillation.py",
+        "tests/test_distributed.py",
+        "tests/test_distributed_plan.py",
+        "tests/test_ensembles.py",
+        "tests/test_entropy_dropout.py",
+        "tests/test_experiments.py",
+        "tests/test_fim.py",
+        "tests/test_fixed_sparsity.py",
+        "tests/test_head_mixing.py",
+        "tests/test_mir.py",
+        "tests/test_reversal.py",
+        "tests/test_sharpness.py",
+        "tests/test_stochastic_depth.py",
+        "tests/test_studies.py",
+        "tests/test_token_noise.py",
+        "tests/test_windows.py"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Added redundant outer parentheses to long boolean guards so YAPF breaks logical conditions between operands; original AST preserved.",
+      "verification_and_commit_seconds": 22.44830290041864
+    },
+    {
+      "title": "Format maintained Python documentation examples",
+      "commit": "0e87ce7386a443a5ec87c6856fb3464c5b8053a6",
+      "before": "32ca29456c641f43b18e3984a66a0cee331e9075",
+      "kind": "mechanical",
+      "paths": [
+        "README.md",
+        "docs/attention_windows.md",
+        "docs/building_gpts.md",
+        "docs/checkpoint_ensembles.md",
+        "docs/code_readability.md",
+        "docs/distillation.md",
+        "docs/entropy_dropout.md",
+        "docs/fixed_sparsity.md",
+        "docs/functional_sam.md",
+        "docs/perturbed_teacher.md",
+        "docs/reproducible_studies.md"
+      ],
+      "ast_baseline": "c874c9a4c27049803e8f46ea2d92a126b621e554",
+      "existing_python_ast_equal": true,
+      "format_and_targeted_lint_pass": true,
+      "review_note": "Reviewed all 24 maintained Python fences; historical validation/source excerpts remain exempt and unchanged.",
+      "verification_and_commit_seconds": 3.916362799704075
+    }
+  ],
+  "note": "Batch paths record scope checked/reviewed; files already compliant may not appear in the commit diff. New tooling commits are listed in commits; original source AST preservation applies to all subsequent source batches."
+}
