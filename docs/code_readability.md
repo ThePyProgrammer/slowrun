@@ -17,6 +17,11 @@ The check covers maintained Python in `src/slowrun/`, `examples/`, `tests/`, and
 `tools/`, plus Python fences in the root README and current documentation guides.
 CI installs only the two pinned tools; it does not install Torch or start training.
 
+The [rollout evidence](validation/foundation/code_readability/README.md) contains
+literal before/after diffs, the complete coverage audit and regression results.
+The helper checks each formatter pass against the input AST and requires stable
+output within five passes before writing; it rejects unstable or semantic changes.
+
 ## Spacing and function stages
 
 - Use four-space indentation and a 100-column formatting target. Long literal
