@@ -6,7 +6,12 @@ Baseline: `c874c9a4c27049803e8f46ea2d92a126b621e554`; validated implementation:
 [`0e87ce7386a443a5ec87c6856fb3464c5b8053a6`](https://github.com/ThePyProgrammer/slowrun/commit/0e87ce7386a443a5ec87c6856fb3464c5b8053a6).
 All 217 existing tests pass. All 129 original Python files have identical ASTs
 (abstract syntax trees, excluding source positions). No benchmark improvement is
-claimed. The issue remains open pending PR review and merge.
+claimed. [PR #38](https://github.com/ThePyProgrammer/slowrun/pull/38) merged on
+2026-12-04 as
+[`8638ef6`](https://github.com/ThePyProgrammer/slowrun/commit/8638ef62854bb262e71578e3cf253ed5a84c8624),
+completing issue #35. The merge message was verified against the PR title and all
+73 commit titles in their original order. The merged executable code matches the
+validated revision; this closure update changes documentation only.
 
 ## Explain it to me like I'm 10: before and after
 
@@ -147,7 +152,7 @@ GitHub check remains the authoritative remote result.
 | Scope coverage | Source, maintained Q Labs adapters, distributed code, examples, tests and current Python fences included; archive/kernel exclusions are explicit. |
 | Behavior preservation | Identical ASTs for all 129 original files after every source batch; unchanged protected Git blobs, kernel raw hash, assertions and tolerances. |
 | Regression evidence | Focused references and final 217-test suite pass at recorded revisions; corrected harness attempts and GPU exclusions remain visible. |
-| Completion record | This evidence, actual commit ledger, issue field notes/checklist and PR links; keep #35 open until review/merge. |
+| Completion record | This evidence, actual commit ledger and verified issue field notes/checklist; PR #38 merged and #35 completed. |
 
 Protected material has identical tracked Git blobs to baseline: archived scripts,
 notebooks, historical validation records, source notices/licenses, recipe JSON
