@@ -24,12 +24,19 @@ from .trainer import DistributedTrainer
 
 
 def run_plan(
-    path, *, repository, rank=None, world_size=None, local_rank=None, init_method='env://'
+    path,
+    *,
+    repository,
+    rank=None,
+    world_size=None,
+    local_rank=None,
+    init_method='env://',
+    run_directory=None
 ):
     start = perf_counter()
     path = Path(path)
     plan = load_plan(path, repository=repository)
-    directory = path.parent / 'run'
+    directory = path.parent / 'run' if run_directory is None else Path(run_directory)
     request = plan['request']
     runtime = RuntimeSpec(**plan['runtime'])
     config = DistributedConfig(**plan['distributed'])
@@ -50,6 +57,16 @@ def run_plan(
         )
     )
     created = False
+    trainer = None
+    step_seconds = []
+    training_start = None
+    score_split = request.get('evaluation_split', 'report')
+    report.update(
+        evaluation_split=score_split,
+        timings={},
+        nominal_updates=plan['nominal_updates'],
+        expected_updates=plan.get('expected_updates')
+    )
     with distributed_session(
         device=runtime.device,
         rank=rank,
@@ -95,14 +112,18 @@ def run_plan(
                 )
 
             def evaluation(name):
+                tick = perf_counter()
                 data = phase('evaluation cache', lambda: loader(name))
-                return trainer.evaluate((next(data)[:2] for _ in range(data.num_steps)), counts)
+                metrics = trainer.evaluate((next(data)[:2] for _ in range(data.num_steps)), counts)
+                return metrics, perf_counter() - tick
 
             phase('initial budget', budget)
-            report['initial_train'] = evaluation('train')
+            if request.get('score_training_cache', True):
+                report['initial_train'], report['timings']['initial_train_seconds'] = evaluation(
+                    'train'
+                )
             data = phase('training cache', lambda: loader('train', request['document_shuffle']))
             ordinary_step = trainer.step
-            step_seconds = []
 
             def recorded_step(*args, **kwargs):
                 phase('step budget', budget)
@@ -118,22 +139,20 @@ def run_plan(
             # Time synchronized updates separately from setup, evaluation and checkpoint work.
             trainer.step = recorded_step
             training_start = perf_counter()
-            result = trainer.fit(data)
+            result = trainer.fit(data, max_steps=request.get('max_steps'))
             report['training_seconds'] = perf_counter() - training_start
-            report['final_train'] = evaluation('train')
-            report['report_metrics'] = evaluation('report')
-            report['learned'] = report['final_train']['val_loss'] < report['initial_train'][
-                'val_loss']
-            report['history'] = result.history
-            report['step_seconds'] = step_seconds
-            report['applied_updates'] = result.steps
-            report['nominal_updates'] = plan['nominal_updates']
-            report['valid_training_targets'] = sum(row['tokens'] for row in result.history)
-            report['input_token_presentations'] = sum(
-                row['input_token_presentations'] for row in result.history
-            )
-            report['microbatches'] = sum(row['microbatches'] for row in result.history)
-            report['objective_calls'] = sum(row['objective_calls'] for row in result.history)
+            if report['expected_updates'] is not None and result.steps != report['expected_updates']:
+                raise ValueError('Completed update count differs from the frozen plan')
+            phase('post-training budget', budget)
+            if 'initial_train' in report:
+                report['final_train'], report['timings']['final_train_seconds'] = evaluation(
+                    'train'
+                )
+                report['learned'] = report['final_train']['val_loss'] < report['initial_train'][
+                    'val_loss']
+            metrics, report['timings']['scoring_seconds'] = evaluation(score_split)
+            report[f'{score_split}_metrics'] = metrics
+            phase('pre-checkpoint budget', budget)
             report['optimizer_shards'] = {
                 str(i): {
                     k: list(v.shape) if isinstance(v, torch.Tensor) else v
@@ -141,6 +160,7 @@ def run_plan(
                 }
                 for i, state in trainer.optimizer.state_dict()['state'].items()
             }
+            tick = perf_counter()
             trainer.save_checkpoint(
                 directory / 'checkpoint',
                 metadata=dict(
@@ -151,6 +171,7 @@ def run_plan(
                     source_commit=plan['source_commit']
                 )
             )
+            report['timings']['checkpoint_seconds'] = perf_counter() - tick
             phase(
                 'final identity', lambda: None if code_identity(repository) == plan['code'] else
                 (_ for _ in ()).throw(ValueError('Code changed during run'))
@@ -158,7 +179,8 @@ def run_plan(
             phase('final budget', budget)
             if not all(
                 math.isfinite(report[name]['val_loss'])
-                for name in ('initial_train', 'final_train', 'report_metrics')
+                for name in ('initial_train', 'final_train', f'{score_split}_metrics')
+                if name in report
             ):
                 raise ValueError('Nonfinite final metrics')
             report['status'] = 'complete'
@@ -169,6 +191,20 @@ def run_plan(
             raise
         finally:
             report['wall_seconds'] = perf_counter() - start
+            if training_start is not None:
+                report.setdefault('training_seconds', perf_counter() - training_start)
+            if trainer is not None:
+                report['history'] = trainer.rows
+                report['step_seconds'] = step_seconds
+                report['applied_updates'] = len(trainer.rows)
+                for field, key in (
+                    ('valid_training_targets',
+                     'tokens'), ('input_token_presentations', 'input_token_presentations'),
+                    ('microbatches', 'microbatches'), ('objective_calls', 'objective_calls')
+                ):
+                    report[field] = sum(row[key] for row in trainer.rows)
+                if trainer.failure is not None:
+                    report['trainer_failure'] = trainer.failure
             report['peak_allocated_bytes'] = torch.cuda.max_memory_allocated(
                 device
             ) if device.type == 'cuda' else None
@@ -192,8 +228,10 @@ def run_plan(
             ]
             if any(r['status'] != 'complete' for r in ranks):
                 raise ValueError('Incomplete rank records')
-            if any(r['report_metrics'] != ranks[0]['report_metrics'] for r in ranks):
-                raise ValueError('Rank report metrics differ')
+            if any(
+                r[f'{score_split}_metrics'] != ranks[0][f'{score_split}_metrics'] for r in ranks
+            ):
+                raise ValueError('Rank evaluation metrics differ')
             summary = dict(
                 schema_version=1,
                 status='complete',
@@ -201,7 +239,9 @@ def run_plan(
                 ranks=ranks,
                 rank_wall_max_seconds=max(r['wall_seconds'] for r in ranks),
                 training_seconds_max=max(r['training_seconds'] for r in ranks),
-                note='CPU/Gloo establishes its tested subset only; NCCL/H100/FA3/FP8/compile performance not validated by this artifact.'
+                evaluation_split=score_split,
+                note='Authored-text CPU/Gloo runs provide offline diagnostic evidence.'
+                if device.type == 'cpu' else 'Use the frozen plan to interpret this CUDA run.'
             )
             write_json(directory / 'result.json', summary)
             files = sorted(p for p in directory.rglob('*') if p.is_file())

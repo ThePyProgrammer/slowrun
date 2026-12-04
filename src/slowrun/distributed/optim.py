@@ -202,7 +202,7 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
         value['distributed_layout'] = self._layout()
         return value
 
-    def load_state_dict(self, state_dict):
+    def validate_state_dict(self, state_dict):
         if state_dict.get('distributed_layout') != self._layout():
             raise ValueError('Optimizer shard rank/world/numerics/layout mismatch')
         if len(state_dict.get('param_groups', ())) != len(self.param_groups):
@@ -247,6 +247,11 @@ class ShardedMuonAdamW(torch.optim.Optimizer):
                 ):
                     raise ValueError('Optimizer shard state shape/dtype/finite check failed')
 
+    def load_state_dict(self, state_dict):
+        self.validate_state_dict(state_dict)
+        return self._load_validated_state_dict(state_dict)
+
+    def _load_validated_state_dict(self, state_dict):
         value = copy.copy(state_dict)
         value.pop('distributed_layout')
         return super().load_state_dict(value)

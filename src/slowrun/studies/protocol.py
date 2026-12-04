@@ -135,6 +135,35 @@ def _sha(value, name):
         raise ValueError(f"{name} must be a SHA-256 digest")
 
 
+def validate_study_splits(splits):
+    """Check source ranges, exact duplicate content and shared tokenizer identity."""
+    splits = list(splits)
+    for split in splits:
+        if not split["corpus_id"] or not split["dataset_revision"]:
+            raise ValueError("Split corpus identity and revision are required")
+        _positive_integer(split["unique_tokens"], "unique_tokens")
+        if type(split["start_token"]) is not int or split["start_token"] < 0:
+            raise ValueError("Invalid split source range")
+        for key in (
+            "cache_sha256", "tokens_sha256", "document_boundaries_sha256", "tokenizer_sha256"
+        ):
+            _sha(split[key], key)
+    for i, left in enumerate(splits):
+        for right in splits[i + 1:]:
+            same_source = left["corpus_id"] == right["corpus_id"]
+            overlap = max(left["start_token"], right["start_token"]) < min(
+                left["start_token"] + left["unique_tokens"],
+                right["start_token"] + right["unique_tokens"]
+            )
+            if (
+                left["tokens_sha256"] == right["tokens_sha256"]
+                or left["cache_sha256"] == right["cache_sha256"] or (same_source and overlap)
+            ):
+                raise ValueError("Train, calibration and report splits must not overlap")
+            if left["tokenizer_sha256"] != right["tokenizer_sha256"]:
+                raise ValueError("Splits must use the same tokenizer")
+
+
 @dataclass(frozen=True)
 class StudyProtocol:
     """An immutable canonical snapshot. to_dict returns a detached copy."""
@@ -375,7 +404,6 @@ class StudyProtocol:
             or set(p["splits"]) - {"train", "calibration", "report"}
         ):
             raise ValueError("Declare train/report and optional independent calibration splits")
-        splits = list(p["splits"].values())
         interval = p["validation"].get("curve_every_epochs", 0)
         if type(interval) is not int or interval < 0:
             raise ValueError("curve_every_epochs must be a nonnegative integer")
@@ -383,30 +411,7 @@ class StudyProtocol:
             raise ValueError(
                 "Learning curves require independent calibration data, never report data"
             )
-        for split in splits:
-            if not split["corpus_id"] or not split["dataset_revision"]:
-                raise ValueError("Split corpus identity and revision are required")
-            _positive_integer(split["unique_tokens"], "unique_tokens")
-            if type(split["start_token"]) is not int or split["start_token"] < 0:
-                raise ValueError("Invalid split source range")
-            for key in (
-                "cache_sha256", "tokens_sha256", "document_boundaries_sha256", "tokenizer_sha256"
-            ):
-                _sha(split[key], key)
-        for i, left in enumerate(splits):
-            for right in splits[i + 1:]:
-                same_source = left["corpus_id"] == right["corpus_id"]
-                overlap = max(left["start_token"], right["start_token"]) < min(
-                    left["start_token"] + left["unique_tokens"],
-                    right["start_token"] + right["unique_tokens"]
-                )
-                if (
-                    left["tokens_sha256"] == right["tokens_sha256"]
-                    or left["cache_sha256"] == right["cache_sha256"] or (same_source and overlap)
-                ):
-                    raise ValueError("Train, calibration and report splits must not overlap")
-                if left["tokenizer_sha256"] != right["tokenizer_sha256"]:
-                    raise ValueError("Splits must use the same tokenizer")
+        validate_study_splits(p["splits"].values())
         if (
             p["data"]["train_tokens"] != p["splits"]["train"]["unique_tokens"]
             or p["data"]["val_tokens"] != p["splits"]["report"]["unique_tokens"]

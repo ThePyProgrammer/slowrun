@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 import json
+import math
 from pathlib import Path
 import platform
 import sys
@@ -14,7 +15,7 @@ from slowrun.data.io import sha256_file
 from slowrun.experiment import RuntimeSpec
 from slowrun.runtime.distributed import gradient_accumulation_steps
 from slowrun.studies import code_identity, content_hash
-from slowrun.studies.protocol import tensor_identity, training_from_dict
+from slowrun.studies.protocol import tensor_identity, training_from_dict, validate_study_splits
 from slowrun.studies.__main__ import diagnostic_inputs, diagnostic_protocol
 from .config import DistributedConfig, SOURCE_COMMIT, SOURCE_SHA256
 from .data import SourcePackedStream
@@ -23,6 +24,71 @@ from .data import SourcePackedStream
 def write_json(path, value):
     with Path(path).open('x', encoding='utf-8') as file:
         json.dump(value, file, indent=2, allow_nan=False)
+
+
+def runtime_identity(device, world):
+    identity = dict(
+        world_size=world,
+        python=sys.version,
+        torch=torch.__version__,
+        platform=platform.platform(),
+        threads=torch.get_num_threads(),
+        float32_matmul_precision=torch.get_float32_matmul_precision(),
+        devices=['CPU'] * world
+    )
+    if device == 'cuda':
+        if not torch.cuda.is_available() or torch.cuda.device_count() < world:
+            raise ValueError('The frozen CUDA topology requires an available device per rank')
+        properties = [torch.cuda.get_device_properties(i) for i in range(world)]
+        identity.update(
+            devices=[gpu.name for gpu in properties],
+            device_memory_bytes=[gpu.total_memory for gpu in properties],
+            capabilities=[[gpu.major, gpu.minor] for gpu in properties],
+            cuda=torch.version.cuda,
+            nccl=list(torch.cuda.nccl.version())
+        )
+    return identity
+
+
+def _validate_inputs(caches, request):
+    provenance = request.get('dataset_provenance')
+    tokenizer = request.get('tokenizer_provenance')
+    if not isinstance(provenance, dict) or provenance.keys() != caches.keys():
+        raise ValueError('Dataset provenance is required for every frozen split')
+    if not isinstance(tokenizer, dict) or not tokenizer.get('name'):
+        raise ValueError('Tokenizer provenance is required')
+
+    splits = []
+    for name, cache in caches.items():
+        source = provenance[name]
+        if not isinstance(source, dict):
+            raise ValueError(f'Invalid dataset provenance for {name}')
+        identity = dict(
+            cache_sha256=cache['sha256'],
+            tokens_sha256=cache['tokens']['sha256'],
+            document_boundaries_sha256=cache['doc_starts']['sha256'],
+            unique_tokens=cache['source_unique_tokens']
+        )
+        for key in ('tokens_sha256', 'document_boundaries_sha256', 'unique_tokens'):
+            if key in source and source[key] != identity[key]:
+                raise ValueError(f'Frozen {name} provenance differs from the actual {key}')
+        if source.get('file_sha256') and source['file_sha256'] != cache['sha256']:
+            raise ValueError(f'Frozen {name} provenance differs from the actual cache file')
+        if source.get('tokenizer_sha256') != tokenizer.get('sha256'):
+            raise ValueError(f'Frozen {name} provenance requires the declared tokenizer')
+        try:
+            identity.update(
+                {
+                    key: source[key]
+                    for key in ('corpus_id', 'dataset_revision', 'start_token', 'tokenizer_sha256')
+                }
+            )
+        except KeyError as error:
+            raise ValueError(f'Missing {name} provenance field {error.args[0]}') from error
+        # Provenance binds the original storage bytes; duplicate detection compares token IDs.
+        identity['tokens_sha256'] = cache.get('token_values_sha256', identity['tokens_sha256'])
+        splits.append(identity)
+    validate_study_splits(splits)
 
 
 def freeze_plan(directory, request, *, repository):
@@ -47,6 +113,20 @@ def freeze_plan(directory, request, *, repository):
         raise ValueError('Global input-token batch and accumulation disagree')
     if request.get('candidate') != 'live':
         raise ValueError('Initial source-runner recording requires fixed live evaluation')
+    roles = set(request['caches'])
+    score_split = request.get('evaluation_split', 'report')
+    if (
+        not {'train', 'report'} <= roles or roles - {'train', 'calibration', 'report'}
+        or score_split not in ('calibration', 'report') or score_split not in roles
+    ):
+        raise ValueError(
+            'Freeze train/report and any calibration split before selecting an evaluator'
+        )
+    max_steps = request.get('max_steps')
+    if max_steps is not None and (type(max_steps) is not int or max_steps < 1):
+        raise ValueError('The frozen update limit must be a positive integer')
+    if type(request.get('score_training_cache', True)) is not bool:
+        raise ValueError('score_training_cache must be a boolean')
     if runtime.device == 'cpu':
         if runtime.precision != 'fp32' or runtime.compile or runtime.attention_backend != 'sdpa':
             raise ValueError('CPU plans require eager FP32 SDPA')
@@ -62,7 +142,7 @@ def freeze_plan(directory, request, *, repository):
 
     # Validate real inputs and record content identities before writing an executable plan.
     caches = {}
-    for name in ('train', 'report'):
+    for name in sorted(roles):
         path = Path(request['caches'][name]).resolve()
         payload = torch.load(path, weights_only=True, map_location='cpu')
         loader = SourcePackedStream(
@@ -74,51 +154,56 @@ def freeze_plan(directory, request, *, repository):
             vocab_size=model.vocab_size,
             doc_shuffle=request['document_shuffle'] if name == 'train' else False
         )
+        tokens = tensor_identity(payload['tokens'])
+        token_values = tokens if payload['tokens'].dtype == torch.int64 else loader.token_identity()
         caches[name] = dict(
             path=str(path),
             sha256=sha256_file(path),
-            tokens=tensor_identity(payload['tokens']),
+            tokens=tokens,
+            token_values_sha256=token_values['sha256'],
             doc_starts=tensor_identity(payload['doc_starts']),
             global_scored_positions=loader.total_tokens,
             complete_global_microbatches=loader.num_steps,
             source_unique_tokens=payload['tokens'].numel()
         )
+    _validate_inputs(caches, request)
+    source_updates = math.ceil(
+        caches['train']['complete_global_microbatches'] * training.epochs / accumulation
+    )
+    if max_steps is not None and max_steps > source_updates:
+        raise ValueError('Frozen update limit exceeds the packed source schedule')
     byte_path = Path(request['byte_counts']).resolve()
+    byte_sha = sha256_file(byte_path)
+    if request.get('byte_counts_sha256', byte_sha) != byte_sha:
+        raise ValueError('Frozen byte-count file differs from the declared digest')
     counts = torch.load(byte_path, weights_only=True, map_location='cpu')
-    if counts.ndim != 1 or counts.numel() != model.vocab_size or torch.any(counts < 0):
+    if (
+        counts.dtype not in (torch.int32, torch.int64) or counts.ndim != 1
+        or counts.numel() != model.vocab_size or torch.any(counts < 0)
+    ):
         raise ValueError('Invalid tokenizer byte counts')
 
     # Frozen hardware, identities and timer boundaries are checked again at execution.
     plan = dict(
-        schema_version=1,
+        schema_version=2,
         request=request,
         model=model.to_dict(),
         training=asdict(training),
         runtime=asdict(runtime),
         distributed=asdict(config),
         caches=caches,
-        byte_counts=dict(
-            path=str(byte_path), sha256=sha256_file(byte_path), tensor=tensor_identity(counts)
-        ),
+        byte_counts=dict(path=str(byte_path), sha256=byte_sha, tensor=tensor_identity(counts)),
         code=code_identity(repository),
         source_commit=SOURCE_COMMIT,
         source_sha256=SOURCE_SHA256,
-        hardware=dict(
-            world_size=world,
-            python=sys.version,
-            torch=torch.__version__,
-            platform=platform.platform(),
-            threads=torch.get_num_threads(),
-            float32_matmul_precision=torch.get_float32_matmul_precision(),
-            devices=[torch.cuda.get_device_name(i)
-                     for i in range(world)] if runtime.device == 'cuda' else ['CPU'] * world
-        ),
+        hardware=runtime_identity(runtime.device, world),
         nominal_updates=max(
             1, round(caches['train']['global_scored_positions'] * training.epochs / total)
         ),
-        tokenizer_provenance=request.get('tokenizer_provenance'),
-        dataset_provenance=request.get('dataset_provenance'),
-        decision_rule='Complete source stream epoch termination, finite metrics, rank agreement and all hashes. For diagnostic: final clean train CE below initial; serial reference at rtol1e-4/atol1e-5. Fixed live, no report selection or gain/speed claim.',
+        expected_updates=max_steps if max_steps is not None else source_updates,
+        tokenizer_provenance=request['tokenizer_provenance'],
+        dataset_provenance=request['dataset_provenance'],
+        decision_rule='Complete the frozen source schedule or explicit update limit with finite metrics, rank agreement and all hashes. Score only the declared split with fixed live weights.',
         timer='Per-rank entry through verification/group/setup/train/evaluation/checkpoints; parent launcher additionally records spawn/join wall. Checks at phase boundaries cannot preempt Torch. Final root serialization/hash separate; no prewarmed kernels; cold compile included in measured work.'
     )
     plan = json.loads(json.dumps(plan, allow_nan=False))
@@ -126,13 +211,14 @@ def freeze_plan(directory, request, *, repository):
     return plan
 
 
-def freeze_diagnostic(directory, *, repository):
+def diagnostic_request(directory, *, repository, calibration=False):
     start = perf_counter()
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
     datasets, counts = diagnostic_inputs()
     reference, *_ = diagnostic_protocol(repository)
-    for name in ('train', 'report'):
+    roles = ('train', 'calibration', 'report') if calibration else ('train', 'report')
+    for name in roles:
         payload = dict(datasets[name].payload, bos_id=0, seq_shuffle_seed=42)
         torch.save(payload, directory / f'{name}.pt')
     torch.save(counts, directory / 'byte_counts.pt')
@@ -152,12 +238,20 @@ def freeze_diagnostic(directory, *, repository):
         max_wall_seconds=180,
         candidate='live',
         caches={name: str((directory / f'{name}.pt').resolve())
-                for name in ('train', 'report')},
+                for name in roles},
         byte_counts=str((directory / 'byte_counts.pt').resolve()),
-        tokenizer_provenance='Authored ASCII byte tokenizer; one byte/token, not GPT-2.',
+        tokenizer_provenance=dict(
+            name='authored ASCII byte tokenizer', sha256=datasets['train'].tokenizer_sha256
+        ),
         dataset_provenance={name: datasets[name].identity()
-                            for name in ('train', 'report')}
+                            for name in roles}
     )
+    return request, start
+
+
+def freeze_diagnostic(directory, *, repository):
+    directory = Path(directory)
+    request, start = diagnostic_request(directory, repository=repository)
     plan = freeze_plan(directory, request, repository=repository)
     write_json(
         directory / 'preparation.json',
@@ -171,6 +265,8 @@ def load_plan(path, *, repository):
     plan = envelope['plan']
     if envelope['plan_sha256'] != content_hash(plan):
         raise ValueError('Frozen distributed plan changed')
+    if plan['schema_version'] not in (1, 2):
+        raise ValueError('Unsupported distributed plan schema')
     if code_identity(repository) != plan['code']:
         raise ValueError('Distributed code identity differs from frozen plan')
     if sha256_file(Path(repository) / 'scripts/current/train.py') != plan['source_sha256']:
@@ -182,6 +278,16 @@ def load_plan(path, *, repository):
         raise ValueError('Frozen Torch version/thread count differs')
     if torch.get_float32_matmul_precision() != plan['hardware']['float32_matmul_precision']:
         raise ValueError('Frozen float32 matmul precision differs')
+    if plan['schema_version'] == 2:
+        if runtime_identity(plan['runtime']['device'],
+                            plan['request']['world_size']) != plan['hardware']:
+            raise ValueError('Frozen distributed runtime differs')
+        _validate_inputs(plan['caches'], plan['request'])
+    else:
+        train, report = (plan['caches'][role] for role in ('train', 'report'))
+        if train['tokens']['sha256'] == report['tokens']['sha256'] or train['sha256'] == report[
+            'sha256']:
+            raise ValueError('Train and report splits must not overlap')
     for entry in list(plan['caches'].values()) + [plan['byte_counts']]:
         if sha256_file(entry['path']) != entry['sha256']:
             raise ValueError('Frozen distributed input cache changed')
