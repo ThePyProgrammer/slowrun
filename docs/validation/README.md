@@ -26,6 +26,7 @@ claims; use each topic's limitations and linked GitHub issue for current status.
 | Optimization | `functional_sam` | [Functional-SAM strategy and controls](optimization/functional_sam/README.md) |
 | Architecture | `fixed_sparsity` | [Fixed projection sparsity and masked Muon](architecture/fixed_sparsity/README.md) |
 | Runtime | `distributed_runner` | [Source-traced sharded runner: CPU evidence, H100 gate open](runtime/distributed_runner/README.md) |
+| Runtime | `h100_preparation` | [Source preflight, pinned FineWeb staging and campaign controls](runtime/h100_preparation/README.md) |
 
 Frozen JSON and image records were moved without changing their bytes. Embedded
 paths describe the original validated layout: for example, the historical

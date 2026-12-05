@@ -19,8 +19,24 @@ from slowrun.studies.protocol import training_from_dict
 from .collectives import all_equal, distributed_session, phase
 from .config import DistributedConfig
 from .data import SourcePackedStream
-from .plan import load_plan, write_json
+from .plan import load_plan, training_budget, write_json
 from .trainer import DistributedTrainer
+
+
+def verify_run_artifacts(directory):
+    """Read the published inventory and verify each named artifact."""
+    directory = Path(directory).resolve()
+    manifest = directory / 'artifacts.json'
+    if not manifest.is_file():
+        raise ValueError('Run artifact manifest is missing')
+    artifacts = json.loads(manifest.read_text(encoding='utf-8'))['sha256']
+    if not {'result.json', 'checkpoint/manifest.json'} <= artifacts.keys():
+        raise ValueError('Run artifact manifest is incomplete')
+    for name, digest in artifacts.items():
+        path = (directory / name).resolve()
+        if not path.is_relative_to(directory) or not path.is_file() or sha256_file(path) != digest:
+            raise ValueError(f'Run artifact is missing or changed: {name}')
+    return artifacts, sha256_file(manifest)
 
 
 def run_plan(
@@ -38,6 +54,7 @@ def run_plan(
     plan = load_plan(path, repository=repository)
     directory = path.parent / 'run' if run_directory is None else Path(run_directory)
     request = plan['request']
+    timed = training_budget(request)
     runtime = RuntimeSpec(**plan['runtime'])
     config = DistributedConfig(**plan['distributed'])
     world_size = int(os.environ.get('WORLD_SIZE', world_size or 0))
@@ -139,8 +156,30 @@ def run_plan(
             # Time synchronized updates separately from setup, evaluation and checkpoint work.
             trainer.step = recorded_step
             training_start = perf_counter()
-            result = trainer.fit(data, max_steps=request.get('max_steps'))
+
+            def budget_stop(steps):
+                left = timed['seconds'] - (perf_counter() - training_start)
+                return left < timed['step_reserve_seconds']
+
+            result = trainer.fit(
+                data,
+                max_steps=request.get('max_steps'),
+                stop_before_step=budget_stop if timed else None
+            )
             report['training_seconds'] = perf_counter() - training_start
+            report['training_stop_reason'] = result.stop_reason or (
+                'update_limit' if request.get('max_steps') else 'schedule_complete'
+            )
+            if timed:
+                report['training_budget'] = timed
+
+                def check_training_budget():
+                    if not result.steps:
+                        raise TimeoutError('Training budget did not allow any update')
+                    if report['training_seconds'] > timed['seconds']:
+                        raise TimeoutError('Training exceeded the frozen training-only cap')
+
+                phase('training budget result', check_training_budget)
             if report['expected_updates'] is not None and result.steps != report['expected_updates']:
                 raise ValueError('Completed update count differs from the frozen plan')
             phase('post-training budget', budget)

@@ -448,7 +448,8 @@ class DistributedTrainer:
         validation=None,
         byte_counts=None,
         epoch_observer=None,
-        resume=False
+        resume=False,
+        stop_before_step=None
     ):
         if getattr(data, 'transform_spec', None) is not None:
             raise ValueError('Distributed transforms are not validated')
@@ -501,6 +502,17 @@ class DistributedTrainer:
             self.ema_updates = 0
         result = FitResult()
 
+        def stop_at_boundary():
+            if stop_before_step is None:
+                return False
+            local = phase('planned stop', lambda: bool(stop_before_step(result.steps)))
+            stop = torch.tensor(int(local), device=self.device)
+            dist.all_reduce(stop, op=dist.ReduceOp.MAX)
+            if stop.item():
+                result.stop_reason = 'training_budget'
+                return True
+            return False
+
         def finish_epoch(epoch):
             if self.training.schedule.swa_last_epochs:
                 self.swa.append(parameter_snapshot(self.model))
@@ -517,6 +529,8 @@ class DistributedTrainer:
             current = phase('source prefetch', lambda: next(data))
             epoch = current[2]
             while epoch <= self.training.epochs and (max_steps is None or result.steps < max_steps):
+                if stop_at_boundary():
+                    break
 
                 def collect():
                     nonlocal current
@@ -554,6 +568,8 @@ class DistributedTrainer:
                     )
                 )
                 for _ in range(per):
+                    if stop_at_boundary():
+                        break
                     group = phase(
                         'finite accumulation',
                         lambda: list(islice(iterator, self.training.accumulation_steps))
@@ -564,6 +580,8 @@ class DistributedTrainer:
                     result.tokens += row['tokens']
                     if max_steps is not None and result.steps >= max_steps:
                         break
+                if result.stop_reason is not None:
+                    break
                 finish_epoch(epoch)
                 if max_steps is not None and result.steps >= max_steps:
                     break
