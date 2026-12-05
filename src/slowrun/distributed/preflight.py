@@ -325,29 +325,44 @@ def compare_in_group(spec, request, *, repository, deadline):
     return dict(updates=rows, replica_sha256=replicas)
 
 
-def run_preflight(
-    path, *, repository, rank=None, world_size=None, local_rank=None, init_method=None
-):
-    start = perf_counter()
-    path = Path(path).resolve()
-    envelope = json.loads(path.read_text(encoding='utf-8'))
+def load_preflight(path, *, repository):
+    envelope = json.loads(Path(path).read_text(encoding='utf-8'))
     protocol = envelope['protocol']
     if envelope['sha256'] != content_hash(protocol
                                           ) or protocol['code'] != code_identity(repository):
         raise ValueError('Preflight protocol or code identity changed')
     request = protocol['request']
-    deadline = start + request['max_wall_seconds']
     if runtime_identity(request['runtime']['device'],
                         request['world_size']) != protocol['hardware']:
         raise ValueError('Preflight runtime differs from its frozen identity')
+    return protocol
+
+
+def run_preflight(
+    path,
+    *,
+    repository,
+    rank=None,
+    world_size=None,
+    local_rank=None,
+    init_method=None,
+    run_directory=None
+):
+    start = perf_counter()
+    path = Path(path).resolve()
+    protocol = load_preflight(path, repository=repository)
+    protocol_sha256 = content_hash(protocol)
+    request = protocol['request']
+    deadline = start + request['max_wall_seconds']
     rank = int(os.environ.get('RANK', 0 if rank is None else rank))
     world_size = int(os.environ.get('WORLD_SIZE', 1 if world_size is None else world_size))
     local_rank = int(os.environ.get('LOCAL_RANK', 0 if local_rank is None else local_rank))
     if world_size != request['world_size']:
         raise ValueError('Preflight launch world size differs')
+    output = path.parent / 'preflight_run' if run_directory is None else Path(run_directory
+                                                                              ).resolve()
     if init_method is None:
         init_method = 'env://' if 'RANK' in os.environ else (path.parent / 'rendezvous').as_uri()
-    output = path.parent / 'preflight_run'
     with distributed_session(
         device=request['runtime']['device'],
         rank=rank,
@@ -357,7 +372,7 @@ def run_preflight(
         timeout_seconds=request['max_wall_seconds']
     ):
         phase('preflight output creation', lambda: output.mkdir() if rank == 0 else None)
-        result = dict(status='failed', rank=rank, protocol_sha256=envelope['sha256'])
+        result = dict(status='failed', rank=rank, protocol_sha256=protocol_sha256)
         try:
             phase('preflight setup budget', lambda: _check_deadline(deadline))
             result.update(
