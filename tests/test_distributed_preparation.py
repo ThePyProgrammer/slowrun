@@ -12,14 +12,15 @@ import torch.distributed as dist
 
 from slowrun.data.io import sha256_file
 from slowrun.distributed.campaign import (
-    freeze_campaign, freeze_campaign_cell, report_campaign, select_campaign
+    _require_h100, freeze_campaign, freeze_campaign_cell, report_campaign, select_campaign
 )
 from slowrun.distributed.collectives import DistributedError
 from slowrun.distributed.plan import diagnostic_request, freeze_plan, write_json
-from slowrun.distributed.preflight import freeze_preflight, run_preflight
+from slowrun.distributed.preflight import _reference_loss, freeze_preflight, run_preflight
 from slowrun.distributed.run import run_plan
 from slowrun.experiment import RuntimeSpec
 from slowrun.studies import content_hash
+from slowrun.training.config import ObjectiveSpec
 from test_distributed import launch_workers
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,12 +72,16 @@ def timed_worker(rank, folder):
     assert outcome['training_stop_reason'] == 'training_budget'
 
 
-def record_cell(root, name, cell, code, score):
+def record_cell(root, name, cell, code, score, *, hardware=None):
     """Make a deterministic result fixture bound to its exact cell request."""
     folder = root / name
     run = folder / 'run'
     (run / 'checkpoint').mkdir(parents=True)
-    plan = dict(code=code, request=cell['request'])
+    plan = dict(
+        code=code,
+        request=cell['request'],
+        hardware=hardware if hardware is not None else {'devices': ['CPU', 'CPU']}
+    )
     digest = content_hash(plan)
     write_json(folder / 'plan.json', dict(plan=plan, plan_sha256=digest))
     split = cell['request']['evaluation_split']
@@ -107,6 +112,33 @@ class H100PreparationTests(unittest.TestCase):
         threads = torch.get_num_threads()
         torch.set_num_threads(1)
         self.addCleanup(torch.set_num_threads, threads)
+
+    def test_fp8_reference_averages_token_losses_at_the_frozen_schedule_position(self):
+        objective = ObjectiveSpec(kind='mtp', backend='fp8')
+        tokens = torch.tensor([[3, 5, 7]])
+        targets = torch.tensor([[5, 7, 2]])
+        unreduced = torch.tensor([1.0, 2.0, 3.0], requires_grad=True)
+
+        def source(x, y, *, num_iterations, mtp_weights):
+            self.assertIs(x, tokens)
+            self.assertIs(y, targets)
+            self.assertEqual(num_iterations, 2)
+            # Both auxiliary weights remain active after two updates of the full schedule.
+            torch.testing.assert_close(
+                mtp_weights,
+                torch.tensor([1.0, 0.5, 0.25 * (1 - (2 / 2850) / (objective.anneal_fraction / 2))])
+            )
+            return unreduced
+
+        loss = _reference_loss(source, objective, tokens, targets, passes=2, step=2, horizon=2850)
+        self.assertEqual(loss.item(), 2.0)
+        loss.backward()
+        torch.testing.assert_close(unreduced.grad, torch.full((3, ), 1 / 3))
+
+    def test_hardware_campaign_requires_eight_h100_devices(self):
+        _require_h100({'devices': ['NVIDIA H100-SXM5-80GB'] * 8})
+        with self.assertRaisesRegex(ValueError, 'eight NVIDIA H100'):
+            _require_h100({'devices': ['NVIDIA H100 80GB HBM3'] * 7 + ['NVIDIA A100-SXM4-80GB']})
 
     @unittest.skipUnless(dist.is_gloo_available(), 'CPU/Gloo unavailable')
     def test_source_model_and_reference_optimizer_across_two_ranks(self):
@@ -224,6 +256,15 @@ class H100PreparationTests(unittest.TestCase):
                 if cell['mode'] == 'screen':
                     score = 1.5 if cell['variant'] in ('iha', 'corrupt-ce-05') else 2.0
                     record_cell(root / 'screen', name, cell, protocol['code'], score)
+                    hardware = {
+                        'devices': ['CPU', 'CPU'],
+                        'test_host': 'different'
+                    } if cell['variant'] == 'iha' else None
+                    record_cell(
+                        root / 'mixed', name, cell, protocol['code'], score, hardware=hardware
+                    )
+            with self.assertRaisesRegex(ValueError, 'different frozen hardware fingerprints'):
+                select_campaign(path, root / 'mixed', root / 'invalid.json', repository=ROOT)
             selection = root / 'selection.json'
             chosen = select_campaign(path, root / 'screen', selection, repository=ROOT)
             self.assertEqual(chosen['selected'], {'iha': 'iha', 'corruption': 'corrupt-ce-05'})

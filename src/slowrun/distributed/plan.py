@@ -42,6 +42,9 @@ def runtime_identity(device, world):
         properties = [torch.cuda.get_device_properties(i) for i in range(world)]
         identity.update(
             devices=[gpu.name for gpu in properties],
+            cuda_device_uuids=[
+                str(gpu.uuid) if getattr(gpu, 'uuid', None) else None for gpu in properties
+            ],
             device_memory_bytes=[gpu.total_memory for gpu in properties],
             capabilities=[[gpu.major, gpu.minor] for gpu in properties],
             cuda=torch.version.cuda,

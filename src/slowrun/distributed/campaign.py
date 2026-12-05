@@ -11,7 +11,7 @@ from slowrun import specs as S
 from slowrun.studies import code_identity, content_hash
 from slowrun.studies.protocol import training_from_dict, validate_study_splits
 from slowrun.training.config import CorruptionSpec
-from .plan import freeze_plan, training_budget, write_json
+from .plan import freeze_plan, runtime_identity, training_budget, write_json
 from .run import verify_run_artifacts
 
 REPORT_SEEDS = 3
@@ -186,6 +186,20 @@ def _campaign(path, repository):
     return protocol
 
 
+def _require_h100(hardware):
+    devices = hardware['devices']
+    if len(devices) != 8 or any(
+        'H100' not in name.replace('-', ' ').upper().split() for name in devices
+    ):
+        raise ValueError('Target campaign cells require eight NVIDIA H100 devices')
+
+
+def _require_matched_hardware(records):
+    hardware = [record['hardware'] for record in records.values()]
+    if hardware and any(item != hardware[0] for item in hardware[1:]):
+        raise ValueError('Campaign results use different frozen hardware fingerprints')
+
+
 def _read_result(root, name, cell, code):
     directory = Path(root) / name
     plan = _read(directory / 'plan.json')
@@ -216,6 +230,9 @@ def _read_result(root, name, cell, code):
         or result['plan_sha256'] != plan['plan_sha256'] or result['status'] != 'complete'
     ):
         raise ValueError(f'Campaign result is incomplete or does not match its cell: {name}')
+    hardware = plan['plan']['hardware']
+    if cell['request']['runtime']['device'] == 'cuda':
+        _require_h100(hardware)
     ranks = result['ranks']
     expected = cell['request']['world_size']
     if len(ranks) != expected or any(row['status'] != 'complete' for row in ranks):
@@ -241,6 +258,7 @@ def _read_result(root, name, cell, code):
         raise ValueError(f'Campaign result missed its update count: {name}')
     return dict(
         scores=scores,
+        hardware=hardware,
         updates=updates,
         training_seconds=seconds,
         training_stop_reason=rank.get('training_stop_reason'),
@@ -271,6 +289,7 @@ def _selection(protocol, results):
         name: _read_result(results, name, cell, protocol['code'])
         for name, cell in cells.items()
     }
+    _require_matched_hardware(records)
     candidates = {}
     for name, cell in cells.items():
         if cell['control'] is not None:
@@ -321,7 +340,13 @@ def freeze_campaign_cell(path, name, output, *, repository, selection=None, scre
         choice = _checked_selection(protocol, selection, screening_results)
         if name not in _report_cells(protocol, choice):
             raise ValueError('Report cell is outside the frozen selection')
-    return freeze_plan(output, cell['request'], repository=repository)
+    request = cell['request']
+    if request['runtime']['device'] == 'cuda':
+        hardware = runtime_identity('cuda', request['world_size'])
+        _require_h100(hardware)
+        if cell['mode'] != 'screen':
+            _require_matched_hardware(dict(choice['screening'], target={'hardware': hardware}))
+    return freeze_plan(output, request, repository=repository)
 
 
 def report_campaign(path, selection, screening_results, results, output, *, repository):
@@ -332,6 +357,7 @@ def report_campaign(path, selection, screening_results, results, output, *, repo
         name: _read_result(results, name, cell, protocol['code'])
         for name, cell in cells.items()
     }
+    _require_matched_hardware({**choice['screening'], **records})
     effects = {}
     for family, variant in choice['selected'].items():
         effects[family] = {}

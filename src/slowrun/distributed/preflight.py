@@ -152,6 +152,16 @@ def _check_deadline(deadline):
         raise TimeoutError('Preflight exceeded the frozen wall ceiling')
 
 
+def _reference_loss(source, objective, tokens, targets, *, passes, step, horizon):
+    weights = None
+    if objective.backend == 'fp8':
+        weights = targets.new_tensor(
+            objective_weights(objective, step, horizon), dtype=torch.float32
+        )
+    # The pinned training loop averages the FP8 kernel's per-token losses before backward.
+    return source(tokens, targets, num_iterations=passes, mtp_weights=weights).mean()
+
+
 def compare_in_group(spec, request, *, repository, deadline):
     """Compare local predictions, losses, gradients, updated weights and owner states."""
     device = torch.device('cuda', torch.cuda.current_device()
@@ -209,6 +219,7 @@ def compare_in_group(spec, request, *, repository, deadline):
     generator = torch.Generator().manual_seed(request['seed'] + candidate.rank)
     rows = []
     steps = request['steps']
+    horizon = request['schedule_updates']
     tolerance = {key: request[key] for key in ('rtol', 'atol')}
     passes = candidate.model.execution.passes
     for step in range(steps):
@@ -234,14 +245,13 @@ def compare_in_group(spec, request, *, repository, deadline):
                     logits_error = _compare(
                         predictions, source_predictions, tolerance, 'predictions'
                     )
-                local_loss = build_objective(objective_spec, step=step, total_steps=steps
+                local_loss = build_objective(objective_spec, step=step, total_steps=horizon
                                              )(candidate.runner, x, y, passes=passes)
             local_loss.backward()
             with amp_context(device, candidate.dtype):
-                weights = torch.tensor(
-                    objective_weights(objective_spec, step, steps), device=device
-                ) if fp8 else None
-                source_loss = source(x, y, num_iterations=passes, mtp_weights=weights)
+                source_loss = _reference_loss(
+                    source, objective_spec, x, y, passes=passes, step=step, horizon=horizon
+                )
             source_loss.backward()
             loss_error = _compare(local_loss, source_loss, tolerance, 'loss')
             gradient_error = 0.0
@@ -261,7 +271,7 @@ def compare_in_group(spec, request, *, repository, deadline):
         errors = phase('preflight forward/backward', local_backward)
         # Use the same scheduled controls for both optimizers. The source kernels and collectives
         # run independently, with the same group/coordinate layout defined by the matched model.
-        lr, wd, momentum = source_schedule(training, step, request['schedule_updates'])
+        lr, wd, momentum = source_schedule(training, step, horizon)
         for local, original in zip(
             candidate.optimizer.param_groups, reference_optimizer.param_groups
         ):
