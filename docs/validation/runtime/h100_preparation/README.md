@@ -95,6 +95,55 @@ The local `runs/h100_inputs_v1/campaign_request.draft.json` combines both
 requests with the source-sized recipe. Its unresolved seeds, screening update
 count, step reserve and wall budgets still require registration.
 
+## Transfer the inputs and prepare the baseline request
+
+```sh
+python -m slowrun.distributed stage-h100-inputs \
+    --inputs VERIFIED/fineweb_inputs.json --tokenizer-assets GPT2_ASSETS \
+    --screening-inputs SCREENING/campaign_inputs.json --output runs/h100-transfer
+python -m slowrun.distributed verify-h100-inputs \
+    --bundle runs/h100-transfer --sha256 BUNDLE_SHA256 --request-output runs/baseline.draft.json
+```
+
+Staging prints the digest to retain outside the bundle. Transfer the directory
+and pass that digest to `verify-h100-inputs` at its new location. The files use
+relative paths in `bundle.json`. Verification checks each file and resolves
+paths for the receiving host. The optional screening data can be resolved
+with `--screening-output`. On the pinned source entry point, set
+`TIKTOKEN_CACHE_DIR` to the bundle's `tiktoken_cache` directory. It contains the
+pinned GPT-2 assets in the format expected by tiktoken. The same transferred
+`fineweb/train.pt` and `fineweb/report.pt` can be passed to the pinned source.
+
+The baseline draft uses one eight-rank node, batch 32 per rank, context 2048,
+15 epochs, and fixed live weights for evaluation on the report split. The
+observed packing yields 2,850 updates. The draft leaves the process wall
+ceiling and collective timeout unset. Resolve them and confirm the seed,
+backend, precision, and compile settings in the published hardware protocol.
+Record the node and allocation, driver, CUDA, NCCL, Torch, Triton and FA3
+identities there before freezing a plan. Retain the scheduler job record and
+the environment specification used on the assigned node.
+
+## Supervise the #37 attempts
+
+```sh
+python -m slowrun.distributed prepare --request runs/baseline.request.json --output runs/baseline
+python -m slowrun.distributed launch --plan runs/baseline/plan.json --attempt runs/baseline/attempts/01
+```
+
+For a frozen preflight, pass its `preflight.json` to the same `launch` command
+with `--preflight` and a fresh attempt directory. `launch` checks the frozen
+code and runtime identities, rehashes the baseline inputs and prints the
+exact argument vector and rank variables for each worker. Once the protocol
+and resource ceilings are approved, add `--start` on the assigned node. The
+supervisor starts one child per rank with a fresh file rendezvous on the node
+and enforces the process deadline from before spawn. CUDA workers still use
+NCCL for the collectives. The supervisor retains `workerN.log` from startup
+and a `launcher.json` receipt with per-rank exit codes and artifact checksums.
+On Linux a timeout signals each remaining worker's process group. Keep
+the scheduler's allocation time limit as well to cover the launcher itself,
+cleanup, artifact verification and jobs interrupted before a receipt is saved.
+Use a new attempt directory after a failure and retain the earlier directory.
+
 ## Campaign entry points
 
 1. Provide `prepare-campaign --request REQUEST.json --output CAMPAIGN.json` the
@@ -108,11 +157,12 @@ count, step reserve and wall budgets still require registration.
    campaign plans use eight ranks and a 900-second training-only cap.
 2. Run only the listed screening cells first. For each cell, use
    `prepare-campaign-cell --campaign CAMPAIGN.json --cell CELL --output RESULTS/CELL`
-   on the actual node, then run the generated `plan.json` with the existing
-   distributed command. Keep failed attempts under
-   `RESULTS/CELL/attempts/ATTEMPT` with `run --run-directory`. The aggregator
-   accepts exactly one completed attempt per cell and retains incomplete attempt
-   records. Preserve scheduler and launcher logs for failures before rank JSON.
+   on the actual node. Dispatch its plan with
+   `launch-campaign-cell --campaign CAMPAIGN.json --cell CELL --results RESULTS --attempt ATTEMPT --scheduler-wall WALL.json`.
+   This previews the launch and budget by default. Add `--start` after approval
+   to create `RESULTS/CELL/attempts/ATTEMPT`. Use the same `RESULTS` root for
+   screening and reporting. The aggregator accepts exactly one complete attempt
+   per cell and retains incomplete attempts.
    CUDA cells require eight H100 devices. Selection and reporting check the
    frozen hardware fingerprints, including device UUIDs when Torch exposes them.
 3. Use `select-campaign --campaign CAMPAIGN.json --results RESULTS --output SELECTION.json`.
@@ -133,5 +183,49 @@ writing retain separate timers and consume the whole-process budget. When any
 rank has less than the frozen step reserve, all ranks stop before the next
 update. A run with zero updates or an actual cap overrun is a failed attempt.
 Freeze the timer policy, reserve, schedule and authorized campaign ceiling
-before the live comparison. Use scheduler wall records to reconcile total
-cost, including any attempt whose rank timings are missing.
+before the live comparison. The campaign launcher reads a snapshot derived
+from scheduler job or step records. Give every previous attempt a wall charge,
+including failed jobs that never wrote rank JSON. Use `other_wall_seconds`
+for separately charged setup, idle allocation time, and verification. Keep
+the raw scheduler records alongside the snapshot and avoid double-counting
+time already charged to an attempt. Round up to the scheduler's time unit.
+
+```json
+{
+    "campaign_sha256": "DIGEST_FROM_CAMPAIGN_JSON",
+    "attempt_wall_seconds": {"screen-12-base-ce/01": 84},
+    "other_wall_seconds": 18
+}
+```
+
+Start with an empty `attempt_wall_seconds` object. The launcher rejects a
+snapshot that omits a prior attempt or if the remaining authorization cannot
+cover the next frozen process ceiling. It serializes dispatch in the shared
+results directory and records the scheduler snapshot digest in each launch
+receipt. If the controller dies while holding `.launch-lock`,
+confirm its scheduler step has stopped and reconcile that attempt's charge
+before removing the empty lock directory. The scheduler still owns the final
+hard ceiling across the allocation.
+
+## Offline launch and transfer evidence
+
+The local transfer contains 844,333,939 bytes across eight files, including
+`bundle.json`. Verification matched digest
+`fd11fa1c2a007bdb9084422f7fa1dd472cfcbc3c78541054371e37dd4c825bdb`
+and produced the baseline and screening request files. GPT-2 loaded from the
+bundled cache with file fetching disabled and reported vocabulary size 50,257
+and end-of-text ID 50,256. The bundle and generated requests are local-only at
+`runs/h100-transfer-v1`, `runs/h100-transfer-v1-baseline.draft.json`, and
+`runs/h100-transfer-v1-screening.json`.
+
+The first supervisor attempt used `torchrun` and hit the Windows build's
+unavailable libuv rendezvous. The supervisor now launches the ranks directly
+using the runner's file rendezvous. The full offline suite passed 230 tests
+in 183.852 seconds before the final interruption-handling refinement. All
+nine focused tests passed in 33.140 seconds with the final implementation
+commit `16d0429`. They cover real two-rank CPU baseline and preflight launches,
+timeout and retry, changed bundle bytes, missing scheduler charges, budget
+rejection and truncated rank records. Logs are local-only at
+`runs/h100-launch-full-suite.log` and `runs/h100-launch-final-focused.log`.
+Linux process-group cleanup and the H100 execution paths still require
+validation on Linux. No GPU job ran during this work.
