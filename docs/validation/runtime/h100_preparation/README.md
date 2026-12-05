@@ -71,8 +71,18 @@ tokenizer identities. The source-format export's file hashes differ from the
 [archived preparer's published hashes](https://github.com/qlabs-eng/slowrun/blob/ee822184ef48d5dc7390f717fe61ae4df32f0526/prepare_data.py).
 The observed and expected hashes are retained locally in
 `runs/h100_inputs_v1/source_hash_comparison.json`. The cause of the difference
-is unresolved. A paired source and runner check can use the same staged payload,
-with the different archive identity declared in the protocol.
+is unresolved. For the paired runner check in #37, freeze the portable cache
+identities and pass the same train and report files to both programs. The
+pinned source takes them through `--input_bin` and `--input_val_bin`. Matching
+these inputs establishes a fair runner comparison. Reproducing the historical
+input archive remains a separate claim.
+
+A CPU spot check used the source loader and `SourcePackedStream` on those same
+files at rank zero of eight, with batch 32 and context 2048. The token and
+target tensor digests matched for the first and last microbatch of each split,
+across streams of 190 training and 19 evaluation microbatches. The check took
+8.721 seconds and ran no model updates. Its results are local-only at
+`runs/h100_inputs_v1/paired_loader_comparison.json`.
 
 The candidate screening proposal holds out the last 5M training tokens at a
 document boundary. The resulting train and calibration sizes are 94,999,663 and
@@ -103,6 +113,8 @@ count, step reserve and wall budgets still require registration.
    `RESULTS/CELL/attempts/ATTEMPT` with `run --run-directory`. The aggregator
    accepts exactly one completed attempt per cell and retains incomplete attempt
    records. Preserve scheduler and launcher logs for failures before rank JSON.
+   CUDA cells require eight H100 devices. Selection and reporting check the
+   frozen hardware fingerprints, including device UUIDs when Torch exposes them.
 3. Use `select-campaign --campaign CAMPAIGN.json --results RESULTS --output SELECTION.json`.
    Selection requires the full screening grid and compares each candidate with
    its matched CE or MTP control. It selects the lowest negative calibration CE
