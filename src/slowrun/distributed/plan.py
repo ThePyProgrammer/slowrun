@@ -91,6 +91,25 @@ def _validate_inputs(caches, request):
     validate_study_splits(splits)
 
 
+def training_budget(request):
+    """Validate a planned training clock independently of the whole-process ceiling."""
+    budget = request.get('training_budget')
+    if budget is None:
+        return None
+    if not isinstance(budget, dict) or budget.keys() != {'seconds', 'step_reserve_seconds'}:
+        raise ValueError('Training budget requires seconds and step_reserve_seconds')
+    seconds, reserve = budget['seconds'], budget['step_reserve_seconds']
+    if (
+        any(
+            type(value) not in (int, float) or not math.isfinite(value)
+            for value in (seconds, reserve)
+        ) or not 0 < reserve < seconds < request['max_wall_seconds']
+        or request.get('max_steps') is not None
+    ):
+        raise ValueError('Training budget requires 0 < reserve < training < wall and no update cap')
+    return budget
+
+
 def freeze_plan(directory, request, *, repository):
     """Requires real cache paths and hardware; a hardware template is not executable."""
     directory = Path(directory)
@@ -125,6 +144,7 @@ def freeze_plan(directory, request, *, repository):
     max_steps = request.get('max_steps')
     if max_steps is not None and (type(max_steps) is not int or max_steps < 1):
         raise ValueError('The frozen update limit must be a positive integer')
+    timed = training_budget(request)
     if type(request.get('score_training_cache', True)) is not bool:
         raise ValueError('score_training_cache must be a boolean')
     if runtime.device == 'cpu':
@@ -200,10 +220,12 @@ def freeze_plan(directory, request, *, repository):
         nominal_updates=max(
             1, round(caches['train']['global_scored_positions'] * training.epochs / total)
         ),
-        expected_updates=max_steps if max_steps is not None else source_updates,
+        expected_updates=None if timed else max_steps if max_steps is not None else source_updates,
         tokenizer_provenance=request['tokenizer_provenance'],
         dataset_provenance=request['dataset_provenance'],
-        decision_rule='Complete the frozen source schedule or explicit update limit with finite metrics, rank agreement and all hashes. Score only the declared split with fixed live weights.',
+        decision_rule='Complete one or more updates within the separate training cap. Stop all ranks at an update boundary when any rank has insufficient declared reserve.'
+        if timed else
+        'Complete the frozen source schedule or explicit update limit with finite metrics, rank agreement and all hashes. Score only the declared split with fixed live weights.',
         timer='Per-rank entry through verification/group/setup/train/evaluation/checkpoints; parent launcher additionally records spawn/join wall. Checks at phase boundaries cannot preempt Torch. Final root serialization/hash separate; no prewarmed kernels; cold compile included in measured work.'
     )
     plan = json.loads(json.dumps(plan, allow_nan=False))

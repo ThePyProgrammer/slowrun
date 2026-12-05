@@ -90,6 +90,7 @@ class FitResult:
     validation: list[dict] = field(default_factory=list)
     steps: int = 0
     tokens: int = 0
+    stop_reason: str | None = None
 
 
 class Trainer:

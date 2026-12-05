@@ -1,11 +1,9 @@
 """Behavior and source comparisons for the GPT building-block API."""
 
-import ast
 from dataclasses import replace
 import json
 import math
 from pathlib import Path
-from types import SimpleNamespace
 import unittest
 
 import torch
@@ -14,9 +12,9 @@ from torch.nn import functional as F
 
 from slowrun import build_gpt, recipes, specs as S
 from slowrun.backends import SDPA
+from slowrun.distributed.source_reference import copy_reference, reference_model
 from slowrun.experiment import DataSpec, RuntimeSpec, build_batches
 from slowrun.models.parameters import RoleLinear
-from slowrun.nn.attention import flash_attn_func
 from slowrun.nn.modifiers import shift_keys
 from slowrun.training.config import MetaGradientSpec, ObjectiveSpec, ScheduleSpec, TrainingSpec
 from slowrun.training.objectives import CrossEntropy, SharedHeadMTP
@@ -45,99 +43,6 @@ def small_spec(**kwargs):
     )
 
 
-def reference_model(directory, spec):
-    """Compile only trusted model declarations, never the runner's module scope."""
-    source = (Path(__file__).resolve().parents[1] / 'scripts' / directory
-              / 'train.py').read_text(encoding='utf-8')
-    wanted = {
-        'norm', 'has_ve', 'apply_rotary_emb', 'CausalSelfAttention', 'MLP', 'Block',
-        'CastedLinearT', 'GPT'
-    }
-    nodes = [
-        node for node in ast.parse(source).body
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in wanted
-    ]
-    namespace = dict(
-        torch=torch,
-        nn=nn,
-        F=F,
-        math=math,
-        flash_attn=SimpleNamespace(flash_attn_func=flash_attn_func),
-        print0=lambda *args: None,
-        TRAIN_BACKPROP_ITERATIONS=1
-    )
-    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(directory), 'exec'), namespace)
-    attention = spec.block.attention
-    xsa = next((op for op in attention.post_attention if isinstance(op, S.LearnableXSA)), None)
-    cfg = SimpleNamespace(
-        vocab_size=spec.vocab_size,
-        n_embd=spec.width,
-        n_layer=spec.depth,
-        n_head=attention.heads,
-        n_kv_head=attention.kv_heads or attention.heads,
-        sequence_len=spec.context_length,
-        window_pattern='SSSL',
-        dropout=0.0,
-        xsa_mode=xsa.layers if xsa else 'off',
-        xsa_eps=1e-4,
-        num_iterations=spec.topology.passes if isinstance(spec.topology, S.Recurrent) else 1
-    )
-    return namespace['GPT'](cfg)
-
-
-def copy_reference(reference, model):
-    """Return matching parameter pairs, including the source's transposed head."""
-    pairs = [(model.embedding.weight, reference.transformer.wte.weight, False)]
-    transposed = reference.lm_head.weight.shape != model.head.weight.shape
-    pairs.append((model.head.weight, reference.lm_head.weight, transposed))
-    for index, block in enumerate(model.blocks):
-        original = reference.transformer.h[index]
-        for name in ('c_q', 'c_k', 'c_v', 'c_proj'):
-            pairs.append(
-                (getattr(block.attention, name).weight, getattr(original.attn, name).weight, False)
-            )
-        for name in ('c_fc', 'c_gate', 'c_proj'):
-            if hasattr(block.mlp, name):
-                pairs.append(
-                    (getattr(block.mlp, name).weight, getattr(original.mlp, name).weight, False)
-                )
-        pairs.extend(
-            (
-                (block.residual.scale, reference.resid_lambdas[index], False),
-                (block.residual.anchor_scale, reference.x0_lambdas[index], False)
-            )
-        )
-        value = block.attention.value_residual
-        if value is not None:
-            pairs.extend(
-                (
-                    (value.projection.weight, reference.ve_projs[str(index)].weight, False),
-                    (value.gate.weight, original.attn.ve_gate.weight, False)
-                )
-            )
-        for operation in block.attention.post_attention:
-            if type(operation).__name__ == 'HeadGate':
-                pairs.append((operation.gate.weight, original.attn.attn_gate.weight, False))
-            else:
-                pairs.append((operation.alpha, reference.xsa_alphas[index], False))
-    if model.execution.skip_weights is not None:
-        for edge, (source, _) in enumerate(model.execution.pairs):
-            pairs.append(
-                (
-                    model.execution.skip_weights[edge],
-                    reference.skip_weights[spec_encoder_count(model) - 1 - source], False
-                )
-            )
-    with torch.no_grad():
-        for destination, source, transpose in pairs:
-            destination.copy_(source.T if transpose else source)
-    return pairs
-
-
-def spec_encoder_count(model):
-    return model.spec.depth // 2
-
-
 class SourceParityTests(unittest.TestCase):
 
     def test_archived_architectures_match_with_the_same_weights(self):
@@ -153,7 +58,10 @@ class SourceParityTests(unittest.TestCase):
                     width=32, depth=4, heads=4, context_length=8, vocab_size=31
                 )
                 torch.manual_seed(123)
-                reference = reference_model(recipe.source['directory'], spec).float().eval()
+                reference, _ = reference_model(
+                    Path(__file__).resolve().parents[1], recipe.source['directory'], spec
+                )
+                reference = reference.float().eval()
                 with torch.no_grad():
                     for parameter in reference.parameters():
                         parameter.normal_(0, 0.1)
