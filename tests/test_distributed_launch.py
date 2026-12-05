@@ -2,8 +2,11 @@
 
 import json
 from pathlib import Path
+import signal
+import subprocess
 import sys
 import tempfile
+from time import perf_counter, sleep
 import unittest
 from unittest.mock import patch
 
@@ -59,6 +62,64 @@ class LaunchTests(unittest.TestCase):
             Path(request['caches']['train']).write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'input cache changed'):
                 launch_attempt(path, root / 'attempts/03', repository=ROOT)
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux scheduler signal handling')
+    def test_scheduler_sigterm_stops_workers_and_records_interruption(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            request, _ = diagnostic_request(root / 'inputs', repository=ROOT)
+            freeze_plan(root / 'plan', request, repository=ROOT)
+            attempt = root / 'cancelled'
+            worker = 'import subprocess, sys, time\n' \
+                     'child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])\n' \
+                     'print(child.pid, flush=True)\ntime.sleep(30)'
+            supervisor = '''
+import sys
+from pathlib import Path
+from unittest.mock import patch
+import torch
+from slowrun.distributed.launch import launch_attempt
+torch.set_num_threads(1)
+with patch('slowrun.distributed.launch._command', return_value=[sys.executable, '-c', sys.argv[3]]):
+    result = launch_attempt(sys.argv[1], sys.argv[2], repository=Path.cwd(), start=True)
+raise SystemExit(result['status'] != 'interrupted')
+'''
+            with subprocess.Popen(
+                [
+                    sys.executable, '-c', supervisor,
+                    str(root / 'plan/plan.json'),
+                    str(attempt), worker
+                ],
+                cwd=ROOT,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True
+            ) as process:
+                try:
+                    logs = [attempt / f'worker{rank}.log' for rank in range(2)]
+                    deadline = perf_counter() + 15
+                    while not all(path.is_file() and path.stat().st_size for path in logs):
+                        if process.poll() is not None or perf_counter() >= deadline:
+                            self.fail('Supervisor did not start both rank workers')
+                        sleep(.05)
+                    children = [int(path.read_text().strip()) for path in logs]
+                    process.send_signal(signal.SIGTERM)
+                    output, _ = process.communicate(timeout=10)
+                    self.assertEqual(process.returncode, 0, output)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+            receipt = json.loads((attempt / 'launcher.json').read_text(encoding='utf-8'))
+            self.assertEqual(receipt['status'], 'interrupted')
+            self.assertEqual(receipt['exit_codes'], [-signal.SIGKILL] * 2)
+            for child in children:
+                stat = Path(f'/proc/{child}/stat')
+                # A killed grandchild can remain a zombie until the host reaps it.
+                try:
+                    state = stat.read_text().rsplit(')', 1)[1].split()[0]
+                except FileNotFoundError:
+                    continue
+                self.assertIn(state, ('X', 'Z'))
 
     @unittest.skipUnless(dist.is_gloo_available(), 'CPU/Gloo unavailable')
     def test_supervised_workers_keep_complete_artifacts(self):

@@ -1,11 +1,13 @@
 """Supervise one frozen single-node attempt and retain its launch evidence."""
 
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import signal
 import subprocess
 import sys
+from threading import current_thread, main_thread
 from time import perf_counter, sleep
 
 from slowrun.data.io import sha256_file
@@ -41,8 +43,31 @@ def _signal_process_tree(process):
             pass
 
 
-def _wait_for_workers(processes, deadline):
+@contextmanager
+def _watch_termination():
+    requested = False
+
+    def remember(_signum, _frame):
+        nonlocal requested
+        requested = True
+
+    def check():
+        if requested:
+            raise InterruptedError('Launcher received SIGTERM')
+
+    # Record the signal first so a worker spawned during Popen is still tracked for cleanup.
+    watch = os.name != 'nt' and current_thread() is main_thread()
+    previous = signal.signal(signal.SIGTERM, remember) if watch else None
+    try:
+        yield check
+    finally:
+        if watch:
+            signal.signal(signal.SIGTERM, previous)
+
+
+def _wait_for_workers(processes, deadline, check_termination):
     while True:
+        check_termination()
         exit_codes = [process.poll() for process in processes]
         for rank, code in enumerate(exit_codes):
             if code not in (None, 0):
@@ -110,6 +135,11 @@ def launch_attempt(
     if not start:
         return dict(launch, status='dry_run', workers_launched=False)
 
+    with _watch_termination() as check_termination:
+        return _execute_attempt(launch, attempt, repository, world, preflight, check_termination)
+
+
+def _execute_attempt(launch, attempt, repository, world, preflight, check_termination):
     attempt.mkdir(parents=True, exist_ok=False)
     ledger = dict(launch, status='failed', workers_launched=False, failure=None)
     tick = perf_counter()
@@ -117,6 +147,7 @@ def launch_attempt(
     processes = []
     try:
         for rank, worker in enumerate(launch['workers']):
+            check_termination()
             if perf_counter() >= deadline:
                 raise TimeoutError('Launcher deadline exceeded during worker startup')
             with (attempt / f'worker{rank}.log').open('xb') as log:
@@ -131,15 +162,18 @@ def launch_attempt(
                     )
                 )
                 ledger['workers_launched'] = True
-        _wait_for_workers(processes, deadline)
+        _wait_for_workers(processes, deadline, check_termination)
         ledger['process_wall_seconds'] = perf_counter() - tick
         ledger['artifact_sha256'] = _verify_result(
             attempt / 'run', world, launch['plan_sha256'], preflight
         )
+        check_termination()
         ledger['status'] = 'complete'
     except BaseException as exc:
         if isinstance(exc, TimeoutError):
             ledger['status'] = 'timed_out'
+        elif isinstance(exc, (InterruptedError, KeyboardInterrupt)):
+            ledger['status'] = 'interrupted'
         ledger['failure'] = dict(type=type(exc).__name__, message=str(exc))
         cleanup_failures = []
         if 'process_wall_seconds' not in ledger:

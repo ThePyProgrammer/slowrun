@@ -96,12 +96,13 @@ def record_cell(root, name, cell, code, score, *, hardware=None, supervised=Fals
     )
     write_json(run / 'result.json', dict(status='complete', plan_sha256=digest, ranks=[rank, rank]))
     write_json(run / 'checkpoint/manifest.json', {})
+    (run / 'checkpoint/weights.pt').write_bytes(b'weights fixture')
     write_json(
         run / 'artifacts.json',
         dict(
             sha256={
                 rel: sha256_file(run / rel)
-                for rel in ('result.json', 'checkpoint/manifest.json')
+                for rel in ('result.json', 'checkpoint/manifest.json', 'checkpoint/weights.pt')
             }
         )
     )
@@ -312,6 +313,25 @@ class H100PreparationTests(unittest.TestCase):
             self.assertEqual(
                 dispatch()['campaign_budget']['scheduler_wall_seconds_before_launch'], 38
             )
+            write_json(
+                attempts / '02/launcher.json',
+                dict(
+                    status='interrupted',
+                    process_wall_seconds=4,
+                    wall_seconds=4.5,
+                    campaign_budget=dict(
+                        campaign_sha256=accounting['campaign_sha256'],
+                        scheduler_wall_seconds_before_launch=35
+                    )
+                )
+            )
+            with self.assertRaisesRegex(ValueError, 'below already recorded campaign wall'):
+                dispatch()
+            accounting['other_wall_seconds'] = 12
+            scheduler.write_text(json.dumps(accounting), encoding='utf-8')
+            self.assertEqual(
+                dispatch()['campaign_budget']['scheduler_wall_seconds_before_launch'], 40
+            )
 
             for name, cell in protocol['cells'].items():
                 if cell['mode'] == 'screen':
@@ -345,6 +365,9 @@ class H100PreparationTests(unittest.TestCase):
                     selection=selection,
                     screening_results=root / 'screen'
                 )
+            weights = root / 'screen/screen-12-base-mtp/run/checkpoint/weights.pt'
+            original_weights = weights.read_bytes()
+            weights.write_bytes(b'changed checkpoint')
             plan = freeze_campaign_cell(
                 path,
                 key,
@@ -355,6 +378,31 @@ class H100PreparationTests(unittest.TestCase):
             )
             self.assertEqual(plan['expected_updates'], 6)
             self.assertEqual(plan['request']['evaluation_split'], 'report')
+            with self.assertRaisesRegex(
+                ValueError, 'artifact is missing or changed: checkpoint/weights.pt'
+            ):
+                report_campaign(
+                    path,
+                    selection,
+                    root / 'screen',
+                    root / 'report',
+                    root / 'summary.json',
+                    repository=ROOT
+                )
+            weights.write_bytes(original_weights)
+            manifest = weights.parent.parent / 'artifacts.json'
+            original_manifest = manifest.read_bytes()
+            manifest.write_bytes(original_manifest + b'\n')
+            with self.assertRaisesRegex(ValueError, 'Frozen selection differs'):
+                freeze_campaign_cell(
+                    path,
+                    key,
+                    root / 'changed-inventory',
+                    repository=ROOT,
+                    selection=selection,
+                    screening_results=root / 'screen'
+                )
+            manifest.write_bytes(original_manifest)
 
             for name, cell in protocol['cells'].items():
                 if cell['mode'] != 'screen' and cell['variant'] in (

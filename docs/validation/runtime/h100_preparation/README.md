@@ -139,7 +139,8 @@ supervisor starts one child per rank with a fresh file rendezvous on the node
 and enforces the process deadline from before spawn. CUDA workers still use
 NCCL for the collectives. The supervisor retains `workerN.log` from startup
 and a `launcher.json` receipt with per-rank exit codes and artifact checksums.
-On Linux a timeout signals each remaining worker's process group. Keep
+On Linux a timeout or a scheduler `SIGTERM` stops each remaining worker's
+process group. A handled `SIGTERM` leaves an interrupted receipt. Keep
 the scheduler's allocation time limit as well to cover the launcher itself,
 cleanup, artifact verification and jobs interrupted before a receipt is saved.
 Use a new attempt directory after a failure and retain the earlier directory.
@@ -165,6 +166,9 @@ Use a new attempt directory after a failure and retain the earlier directory.
    per cell and retains incomplete attempts.
    CUDA cells require eight H100 devices. Selection and reporting check the
    frozen hardware fingerprints, including device UUIDs when Torch exposes them.
+   Preparing and dispatching confirmation cells rechecks the frozen scores and
+   artifact inventories. Selection and final reporting verify the full
+   checkpoint payloads.
 3. Use `select-campaign --campaign CAMPAIGN.json --results RESULTS --output SELECTION.json`.
    Selection requires the full screening grid and compares each candidate with
    its matched CE or MTP control. It selects the lowest negative calibration CE
@@ -199,8 +203,9 @@ time already charged to an attempt. Round up to the scheduler's time unit.
 ```
 
 Start with an empty `attempt_wall_seconds` object. The launcher rejects a
-snapshot that omits a prior attempt or if the remaining authorization cannot
-cover the next frozen process ceiling. It serializes dispatch in the shared
+snapshot that omits a prior attempt, drops below already recorded wall time,
+or leaves too little authorization for the next frozen process ceiling.
+It serializes dispatch in the shared
 results directory and records the scheduler snapshot digest in each launch
 receipt. If the controller dies while holding `.launch-lock`,
 confirm its scheduler step has stopped and reconcile that attempt's charge

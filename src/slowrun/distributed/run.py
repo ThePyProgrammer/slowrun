@@ -23,18 +23,20 @@ from .plan import load_plan, training_budget, write_json
 from .trainer import DistributedTrainer
 
 
-def verify_run_artifacts(directory):
-    """Read the published inventory and verify each named artifact."""
+def verify_run_artifacts(directory, *, verify_payloads=True):
+    """Verify the published inventory and, by default, each named artifact."""
     directory = Path(directory).resolve()
     manifest = directory / 'artifacts.json'
     if not manifest.is_file():
         raise ValueError('Run artifact manifest is missing')
     artifacts = json.loads(manifest.read_text(encoding='utf-8'))['sha256']
-    if not {'result.json', 'checkpoint/manifest.json'} <= artifacts.keys():
+    records = {'result.json', 'checkpoint/manifest.json'}
+    if not records <= artifacts.keys():
         raise ValueError('Run artifact manifest is incomplete')
-    for name, digest in artifacts.items():
+    for name in artifacts if verify_payloads else sorted(records):
         path = (directory / name).resolve()
-        if not path.is_relative_to(directory) or not path.is_file() or sha256_file(path) != digest:
+        if not path.is_relative_to(directory
+                                   ) or not path.is_file() or sha256_file(path) != artifacts[name]:
             raise ValueError(f'Run artifact is missing or changed: {name}')
     return artifacts, sha256_file(manifest)
 

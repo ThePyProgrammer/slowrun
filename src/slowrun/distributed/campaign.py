@@ -196,7 +196,7 @@ def _require_matched_hardware(records):
         raise ValueError('Campaign results use different frozen hardware fingerprints')
 
 
-def _read_result(root, name, cell, code):
+def _read_result(root, name, cell, code, *, verify_payloads=True):
     directory = Path(root) / name
     plan = _read(directory / 'plan.json')
     attempts = [directory / 'run', *sorted((directory / 'attempts').glob('*'))]
@@ -232,7 +232,7 @@ def _read_result(root, name, cell, code):
     if len(completed) != 1:
         raise ValueError(f'Expected exactly one completed attempt for campaign cell: {name}')
     run, ledger = completed[0]
-    manifest, manifest_sha = verify_run_artifacts(run)
+    manifest, manifest_sha = verify_run_artifacts(run, verify_payloads=verify_payloads)
     if ledger is not None and (
         ledger['plan_sha256'] != plan['plan_sha256'] or ledger['artifact_sha256'] != {
             'result.json': manifest['result.json'],
@@ -288,7 +288,8 @@ def _read_result(root, name, cell, code):
             ) for row in ranks
         ],
         plan_sha256=plan['plan_sha256'],
-        result_sha256=manifest['result.json']
+        result_sha256=manifest['result.json'],
+        artifact_manifest_sha256=manifest_sha
     )
 
 
@@ -300,10 +301,10 @@ def _delta(candidate, baseline):
     return cand['val_loss'] - control['val_loss']
 
 
-def _selection(protocol, results):
+def _selection(protocol, results, *, verify_payloads=True):
     cells = {name: cell for name, cell in protocol['cells'].items() if cell['mode'] == 'screen'}
     records = {
-        name: _read_result(results, name, cell, protocol['code'])
+        name: _read_result(results, name, cell, protocol['code'], verify_payloads=verify_payloads)
         for name, cell in cells.items()
     }
     _require_matched_hardware(records)
@@ -326,9 +327,9 @@ def select_campaign(path, results, output, *, repository):
     return selection
 
 
-def _checked_selection(protocol, path, results):
+def _checked_selection(protocol, path, results, *, verify_payloads=True):
     saved = _read_envelope(path)
-    if saved != _selection(protocol, results):
+    if saved != _selection(protocol, results, verify_payloads=verify_payloads):
         raise ValueError('Frozen selection differs from the recorded calibration results')
     return saved
 
@@ -354,7 +355,9 @@ def _cell_for_stage(protocol, name, selection, screening_results):
             raise ValueError(
                 'Report cells require the frozen selection and its calibration records'
             )
-        choice = _checked_selection(protocol, selection, screening_results)
+        # The saved selection binds verified results and artifact inventories. Recheck the small
+        # records here and rehash the checkpoint payloads when producing the final report.
+        choice = _checked_selection(protocol, selection, screening_results, verify_payloads=False)
         if name not in _report_cells(protocol, choice):
             raise ValueError('Report cell is outside the frozen selection')
     return cell, choice
@@ -383,6 +386,8 @@ def _scheduler_seconds(protocol, root, accounting):
     ):
         raise ValueError('Scheduler accounting requires nonnegative finite wall seconds')
     seen = set()
+    charged_floor = 0
+    launcher_walls = []
     for name in protocol['cells']:
         folder = root / name
         if (folder / 'run').exists():
@@ -397,11 +402,28 @@ def _scheduler_seconds(protocol, root, accounting):
             ledger = attempt / 'launcher.json'
             if key not in charged:
                 raise ValueError(f'Missing scheduler wall for prior attempt: {key}')
-            if ledger.is_file() and charged[key] < _read(ledger).get('process_wall_seconds', 0):
-                raise ValueError(f'Scheduler wall is below recorded process wall: {key}')
+            if ledger.is_file():
+                receipt = _read(ledger)
+                process_wall = receipt.get('process_wall_seconds', 0)
+                if charged[key] < process_wall:
+                    raise ValueError(f'Scheduler wall is below recorded process wall: {key}')
+                launcher_walls.append(receipt.get('wall_seconds', process_wall))
+                prior_budget = receipt.get('campaign_budget')
+                if prior_budget is not None:
+                    if prior_budget['campaign_sha256'] != accounting['campaign_sha256']:
+                        raise ValueError(f'Launcher receipt belongs to a different campaign: {key}')
+                    charged_floor = max(
+                        charged_floor,
+                        math.fsum(
+                            [prior_budget['scheduler_wall_seconds_before_launch'], charged[key]]
+                        )
+                    )
     if seen != charged.keys():
         raise ValueError('Scheduler attempt identities differ from the shared campaign results')
-    return math.fsum([overhead, *charged.values()])
+    used = math.fsum([overhead, *charged.values()])
+    if max(charged_floor, math.fsum(launcher_walls)) - used > 1e-9:
+        raise ValueError('Scheduler accounting is below already recorded campaign wall')
+    return used
 
 
 @contextmanager
