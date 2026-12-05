@@ -140,3 +140,66 @@ def inspect_fineweb(
     )
     write_json(output / 'fineweb_inputs.json', record)
     return record
+
+
+def prepare_screening_inputs(inputs, output, *, calibration_tokens):
+    """Set aside a document-boundary tail for selection and keep the canonical report cache."""
+    if type(calibration_tokens) is not int or calibration_tokens < 1:
+        raise ValueError('Choose a positive calibration token budget')
+    record = json.loads(Path(inputs).read_text(encoding='utf-8'))
+    provenance = record['dataset_provenance']
+    paths = {
+        role: _verify_asset(Path(path), provenance[role]['file_sha256'])
+        for role, path in record['caches'].items()
+    }
+    _verify_asset(Path(record['byte_counts']), record['byte_counts_sha256'])
+    payload = load_tensors(paths['train'])
+    tokens, starts = payload['tokens'], payload['doc_starts']
+    first = int(torch.searchsorted(starts, tokens.numel() - calibration_tokens, right=True)) - 1
+    if first < 1 or first >= starts.numel():
+        raise ValueError('Calibration needs nonempty training and calibration document ranges')
+    cut = int(starts[first])
+    for count in (cut, tokens.numel() - cut):
+        if not complete_global_microbatches(
+            count, record['batch_size'], record['context_length'], record['world_size']
+        ):
+            raise ValueError('Each screening split needs a complete global microbatch')
+
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    original = provenance['train']
+    baseline = dict(
+        caches=record['caches'],
+        dataset_provenance=provenance,
+        byte_counts=record['byte_counts'],
+        byte_counts_sha256=record['byte_counts_sha256'],
+        tokenizer_provenance=record['tokenizer_provenance']
+    )
+    screen_paths = {'report': record['caches']['report']}
+    screen_provenance = {'report': provenance['report']}
+    for role, begin, end, boundaries in (
+        ('train', 0, cut, starts[:first]),
+        ('calibration', cut, tokens.numel(), starts[first:] - cut)
+    ):
+        # Cloning the slice keeps torch.save from retaining the full parent token storage.
+        split = dict(payload, tokens=tokens[begin:end].clone(), doc_starts=boundaries.clone())
+        path = output / f'{role}.pt'
+        torch.save(split, path)
+        data = StudyData(
+            split,
+            corpus_id=original['corpus_id'],
+            dataset_revision=original['dataset_revision'],
+            tokenizer_sha256=original['tokenizer_sha256'],
+            start_token=original['start_token'] + begin
+        )
+        screen_paths[role] = str(path)
+        screen_provenance[role] = dict(data.identity(), file_sha256=sha256_file(path))
+    staged = dict(
+        screen=dict(baseline, caches=screen_paths, dataset_provenance=screen_provenance),
+        confirmation=baseline,
+        calibration_requested_tokens=calibration_tokens,
+        calibration_actual_tokens=tokens.numel() - cut,
+        canonical_inputs_sha256=sha256_file(inputs)
+    )
+    write_json(output / 'campaign_inputs.json', staged)
+    return staged

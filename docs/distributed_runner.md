@@ -143,6 +143,10 @@ schedule horizon uses rounding. Expected executed updates count a final
 accumulation group when required. Use these data fields in a request frozen on
 the actual CUDA node.
 
+Use the [H100 preparation guide](validation/runtime/h100_preparation/README.md)
+for the pinned-source preflight, the staged FineWeb inputs, and the two-stage
+campaign commands.
+
 Library users enter `distributed_session` explicitly, construct an identical model
 and `DistributedTrainer` per rank, then call step/fit/evaluate/save_checkpoint on
 every rank in the same order. Same seed before model construction is the source

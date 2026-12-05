@@ -16,18 +16,7 @@ from slowrun import specs as S
 from slowrun.data.io import sha256_file
 from slowrun.studies import content_hash
 from .plan import diagnostic_request, freeze_plan, load_plan, write_json
-from .run import run_plan
-
-
-def _verify_run_artifacts(directory):
-    manifest = directory / 'artifacts.json'
-    if not manifest.is_file():
-        raise ValueError('Rehearsal artifact manifest is missing')
-    for name, digest in _read_record(manifest)['sha256'].items():
-        path = (directory / name).resolve()
-        if not path.is_relative_to(directory) or not path.is_file() or sha256_file(path) != digest:
-            raise ValueError(f'Rehearsal artifact is missing or changed: {name}')
-    return sha256_file(manifest)
+from .run import run_plan, verify_run_artifacts
 
 
 def _worker(rank, plan_path, repository, attempt, hook):
@@ -91,7 +80,7 @@ def launch_cpu_plan(plan_path, attempt, *, repository, timeout_seconds, worker_h
         result = json.loads(result_path.read_text(encoding='utf-8'))
         if result['status'] != 'complete' or result['plan_sha256'] != content_hash(plan):
             raise ValueError('Workers did not publish a matching complete result')
-        manifest_sha = _verify_run_artifacts(result_path.parent)
+        _, manifest_sha = verify_run_artifacts(result_path.parent)
         if perf_counter() - start > timeout_seconds:
             raise TimeoutError('CPU launcher deadline exceeded')
         status = 'complete'
@@ -203,7 +192,8 @@ def _run_cell(output, job, repository, deadline):
     if ledger['plan_sha256'] != job['sha256'] or sha256_file(result_path
                                                              ) != ledger['result_sha256']:
         raise ValueError('Completed rehearsal attempt identity differs')
-    if _verify_run_artifacts(result_path.parent) != ledger['artifact_manifest_sha256']:
+    _, manifest_sha = verify_run_artifacts(result_path.parent)
+    if manifest_sha != ledger['artifact_manifest_sha256']:
         raise ValueError('Completed rehearsal artifact manifest differs')
     result = _read_record(result_path)
     split = plan['request']['evaluation_split']
