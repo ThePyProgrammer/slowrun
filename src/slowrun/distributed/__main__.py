@@ -7,9 +7,13 @@ from pathlib import Path
 import torch
 
 from slowrun.experiment import RuntimeSpec
-from .campaign import freeze_campaign, freeze_campaign_cell, report_campaign, select_campaign
+from .campaign import (
+    freeze_campaign, freeze_campaign_cell, launch_campaign_cell, report_campaign, select_campaign
+)
 from .plan import freeze_diagnostic, freeze_plan
 from .fineweb import inspect_fineweb, prepare_screening_inputs
+from .h100_inputs import stage_h100_inputs, verify_h100_inputs
+from .launch import launch_attempt
 from .preflight import freeze_preflight, run_preflight
 from .rehearsal import prepare_rehearsal, run_rehearsal
 from .run import run_plan
@@ -28,6 +32,7 @@ def main():
     execute = sub.add_parser('run')
     execute.add_argument('--plan', type=Path, required=True)
     execute.add_argument('--run-directory', type=Path)
+    execute.add_argument('--rendezvous-file', type=Path)
     preflight = sub.add_parser('prepare-preflight', help='Freeze a pinned-source parity check')
     preflight.add_argument('--output', type=Path, required=True)
     preflight.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
@@ -45,6 +50,13 @@ def main():
     preflight.add_argument('--max-wall-seconds', type=float, default=120)
     check = sub.add_parser('run-preflight')
     check.add_argument('--plan', type=Path, required=True)
+    check.add_argument('--run-directory', type=Path)
+    check.add_argument('--rendezvous-file', type=Path)
+    launch = sub.add_parser('launch', help='Dry-run or supervise one baseline or preflight attempt')
+    launch.add_argument('--plan', type=Path, required=True)
+    launch.add_argument('--attempt', type=Path, required=True)
+    launch.add_argument('--preflight', action='store_true')
+    launch.add_argument('--start', action='store_true', help='Run the verified command')
     rehearse = sub.add_parser('rehearse', help='Freeze or run the two-rank authored-text rehearsal')
     rehearse.add_argument('--output', type=Path, required=True)
     rehearse.add_argument('--run', action='store_true')
@@ -65,6 +77,16 @@ def main():
     split.add_argument('--inputs', type=Path, required=True)
     split.add_argument('--output', type=Path, required=True)
     split.add_argument('--calibration-tokens', type=int, required=True)
+    bundle = sub.add_parser('stage-h100-inputs', help='Copy verified inputs into a transfer bundle')
+    bundle.add_argument('--inputs', type=Path, required=True)
+    bundle.add_argument('--tokenizer-assets', type=Path, required=True)
+    bundle.add_argument('--screening-inputs', type=Path)
+    bundle.add_argument('--output', type=Path, required=True)
+    verify = sub.add_parser('verify-h100-inputs', help='Verify and relocate a staged input bundle')
+    verify.add_argument('--bundle', type=Path, required=True)
+    verify.add_argument('--sha256', required=True)
+    verify.add_argument('--request-output', type=Path)
+    verify.add_argument('--screening-output', type=Path)
     campaign = sub.add_parser(
         'prepare-campaign', help='Freeze the campaign cell matrix without a GPU'
     )
@@ -78,6 +100,16 @@ def main():
     cell.add_argument('--output', type=Path, required=True)
     cell.add_argument('--selection', type=Path)
     cell.add_argument('--screening-results', type=Path)
+    dispatch = sub.add_parser(
+        'launch-campaign-cell', help='Check scheduler wall and supervise a cell'
+    )
+    dispatch.add_argument('--campaign', type=Path, required=True)
+    dispatch.add_argument('--cell', required=True)
+    dispatch.add_argument('--results', type=Path, required=True)
+    dispatch.add_argument('--attempt', required=True)
+    dispatch.add_argument('--scheduler-wall', type=Path, required=True)
+    dispatch.add_argument('--selection', type=Path)
+    dispatch.add_argument('--start', action='store_true', help='Run the verified command')
     select = sub.add_parser(
         'select-campaign', help='Read completed calibration cells and freeze a selection'
     )
@@ -120,8 +152,25 @@ def main():
         freeze_preflight(args.output, repository=Path.cwd(), request=request)
         print(json.dumps(dict(plan=str(args.output / 'preflight.json'))))
     elif args.command == 'run-preflight':
-        result = run_preflight(args.plan, repository=Path.cwd())
+        init_method = args.rendezvous_file.resolve().as_uri() if args.rendezvous_file else None
+        result = run_preflight(
+            args.plan,
+            repository=Path.cwd(),
+            run_directory=args.run_directory,
+            init_method=init_method
+        )
         print(json.dumps(result, indent=2))
+    elif args.command == 'launch':
+        result = launch_attempt(
+            args.plan,
+            args.attempt,
+            repository=Path.cwd(),
+            preflight=args.preflight,
+            start=args.start
+        )
+        print(json.dumps(result, indent=2))
+        if result['status'] not in ('complete', 'dry_run'):
+            raise SystemExit(1)
     elif args.command == 'rehearse':
         if not (args.output / 'rehearsal.json').is_file():
             prepare_rehearsal(args.output, repository=Path.cwd())
@@ -149,6 +198,19 @@ def main():
             args.inputs, args.output, calibration_tokens=args.calibration_tokens
         )
         print(json.dumps(dict(calibration_tokens=staged['calibration_actual_tokens'])))
+    elif args.command == 'stage-h100-inputs':
+        result = stage_h100_inputs(
+            args.inputs, args.tokenizer_assets, args.output, screening_inputs=args.screening_inputs
+        )
+        print(json.dumps(dict(bundle_sha256=result['sha256'], training_launched=False)))
+    elif args.command == 'verify-h100-inputs':
+        result = verify_h100_inputs(
+            args.bundle,
+            expected_sha256=args.sha256,
+            request_output=args.request_output,
+            screening_output=args.screening_output
+        )
+        print(json.dumps(dict(bundle_sha256=result['sha256'], training_launched=False)))
     elif args.command == 'prepare-campaign':
         protocol = freeze_campaign(
             args.output,
@@ -165,6 +227,20 @@ def main():
             selection=args.selection,
             screening_results=args.screening_results
         )
+    elif args.command == 'launch-campaign-cell':
+        result = launch_campaign_cell(
+            args.campaign,
+            args.cell,
+            args.results,
+            args.attempt,
+            args.scheduler_wall,
+            repository=Path.cwd(),
+            selection=args.selection,
+            start=args.start
+        )
+        print(json.dumps(result, indent=2))
+        if result['status'] not in ('complete', 'dry_run'):
+            raise SystemExit(1)
     elif args.command == 'select-campaign':
         selected = select_campaign(args.campaign, args.results, args.output, repository=Path.cwd())
         print(json.dumps(selected['selected']))
@@ -179,7 +255,13 @@ def main():
         )
         print(json.dumps(result['effects'], indent=2))
     else:
-        result = run_plan(args.plan, repository=Path.cwd(), run_directory=args.run_directory)
+        init_method = args.rendezvous_file.resolve().as_uri() if args.rendezvous_file else 'env://'
+        result = run_plan(
+            args.plan,
+            repository=Path.cwd(),
+            run_directory=args.run_directory,
+            init_method=init_method
+        )
         if result['rank'] == 0:
             print(
                 json.dumps(

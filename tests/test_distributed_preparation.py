@@ -12,10 +12,10 @@ import torch.distributed as dist
 
 from slowrun.data.io import sha256_file
 from slowrun.distributed.campaign import (
-    _require_h100, freeze_campaign, freeze_campaign_cell, report_campaign, select_campaign
+    freeze_campaign, freeze_campaign_cell, launch_campaign_cell, report_campaign, select_campaign
 )
 from slowrun.distributed.collectives import DistributedError
-from slowrun.distributed.plan import diagnostic_request, freeze_plan, write_json
+from slowrun.distributed.plan import diagnostic_request, freeze_plan, require_h100, write_json
 from slowrun.distributed.preflight import _reference_loss, freeze_preflight, run_preflight
 from slowrun.distributed.run import run_plan
 from slowrun.experiment import RuntimeSpec
@@ -72,10 +72,11 @@ def timed_worker(rank, folder):
     assert outcome['training_stop_reason'] == 'training_budget'
 
 
-def record_cell(root, name, cell, code, score, *, hardware=None):
+def record_cell(root, name, cell, code, score, *, hardware=None, supervised=False):
     """Make a deterministic result fixture bound to its exact cell request."""
     folder = root / name
-    run = folder / 'run'
+    attempt = folder / 'attempts/01' if supervised else folder
+    run = attempt / 'run'
     (run / 'checkpoint').mkdir(parents=True)
     plan = dict(
         code=code,
@@ -95,15 +96,28 @@ def record_cell(root, name, cell, code, score, *, hardware=None):
     )
     write_json(run / 'result.json', dict(status='complete', plan_sha256=digest, ranks=[rank, rank]))
     write_json(run / 'checkpoint/manifest.json', {})
+    (run / 'checkpoint/weights.pt').write_bytes(b'weights fixture')
     write_json(
         run / 'artifacts.json',
         dict(
             sha256={
                 rel: sha256_file(run / rel)
-                for rel in ('result.json', 'checkpoint/manifest.json')
+                for rel in ('result.json', 'checkpoint/manifest.json', 'checkpoint/weights.pt')
             }
         )
     )
+    if supervised:
+        write_json(
+            attempt / 'launcher.json',
+            dict(
+                status='complete',
+                plan_sha256=digest,
+                artifact_sha256={
+                    name: sha256_file(run / name)
+                    for name in ('result.json', 'artifacts.json')
+                }
+            )
+        )
 
 
 class H100PreparationTests(unittest.TestCase):
@@ -136,9 +150,9 @@ class H100PreparationTests(unittest.TestCase):
         torch.testing.assert_close(unreduced.grad, torch.full((3, ), 1 / 3))
 
     def test_hardware_campaign_requires_eight_h100_devices(self):
-        _require_h100({'devices': ['NVIDIA H100-SXM5-80GB'] * 8})
+        require_h100({'devices': ['NVIDIA H100-SXM5-80GB'] * 8})
         with self.assertRaisesRegex(ValueError, 'eight NVIDIA H100'):
-            _require_h100({'devices': ['NVIDIA H100 80GB HBM3'] * 7 + ['NVIDIA A100-SXM4-80GB']})
+            require_h100({'devices': ['NVIDIA H100 80GB HBM3'] * 7 + ['NVIDIA A100-SXM4-80GB']})
 
     @unittest.skipUnless(dist.is_gloo_available(), 'CPU/Gloo unavailable')
     def test_source_model_and_reference_optimizer_across_two_ranks(self):
@@ -243,7 +257,8 @@ class H100PreparationTests(unittest.TestCase):
                     screen_updates=4,
                     report_updates=6,
                     training_budget=dict(seconds=2, step_reserve_seconds=.25),
-                    protected_token_ids=[]
+                    protected_token_ids=[],
+                    authorized_campaign_seconds=250
                 ),
                 repository=ROOT
             )
@@ -252,10 +267,83 @@ class H100PreparationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'require the frozen selection'):
                 freeze_campaign_cell(path, key, root / 'blocked', repository=ROOT)
 
+            dispatch_root = root / 'dispatch'
+            cell_name = 'screen-12-base-ce'
+            freeze_campaign_cell(path, cell_name, dispatch_root / cell_name, repository=ROOT)
+            scheduler = root / 'scheduler.json'
+            accounting = dict(
+                campaign_sha256=content_hash(protocol),
+                attempt_wall_seconds={},
+                other_wall_seconds=10
+            )
+            scheduler.write_text(json.dumps(accounting), encoding='utf-8')
+
+            def dispatch(start=False):
+                return launch_campaign_cell(
+                    path, cell_name, dispatch_root, '03', scheduler, repository=ROOT, start=start
+                )
+
+            preview = dispatch()
+            self.assertEqual(preview['status'], 'dry_run')
+            self.assertFalse((dispatch_root / cell_name / 'attempts').exists())
+            lock = dispatch_root / '.launch-lock'
+            lock.mkdir()
+            with self.assertRaises(FileExistsError):
+                dispatch(start=True)
+            lock.rmdir()
+
+            attempts = dispatch_root / cell_name / 'attempts'
+            (attempts / '01').mkdir(parents=True)
+            write_json(
+                attempts / '01/launcher.json', dict(status='timed_out', process_wall_seconds=22)
+            )
+            (attempts / '02').mkdir()
+            with self.assertRaisesRegex(ValueError, 'Missing scheduler wall'):
+                dispatch()
+            for seconds, message in ((21, 'below recorded process wall'), (60, 'cannot cover')):
+                accounting['attempt_wall_seconds'] = {
+                    f'{cell_name}/01': seconds,
+                    f'{cell_name}/02': 5
+                }
+                scheduler.write_text(json.dumps(accounting), encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, message):
+                    dispatch()
+            accounting['attempt_wall_seconds'][f'{cell_name}/01'] = 23
+            scheduler.write_text(json.dumps(accounting), encoding='utf-8')
+            self.assertEqual(
+                dispatch()['campaign_budget']['scheduler_wall_seconds_before_launch'], 38
+            )
+            write_json(
+                attempts / '02/launcher.json',
+                dict(
+                    status='interrupted',
+                    process_wall_seconds=4,
+                    wall_seconds=4.5,
+                    campaign_budget=dict(
+                        campaign_sha256=accounting['campaign_sha256'],
+                        scheduler_wall_seconds_before_launch=35
+                    )
+                )
+            )
+            with self.assertRaisesRegex(ValueError, 'below already recorded campaign wall'):
+                dispatch()
+            accounting['other_wall_seconds'] = 12
+            scheduler.write_text(json.dumps(accounting), encoding='utf-8')
+            self.assertEqual(
+                dispatch()['campaign_budget']['scheduler_wall_seconds_before_launch'], 40
+            )
+
             for name, cell in protocol['cells'].items():
                 if cell['mode'] == 'screen':
                     score = 1.5 if cell['variant'] in ('iha', 'corrupt-ce-05') else 2.0
-                    record_cell(root / 'screen', name, cell, protocol['code'], score)
+                    record_cell(
+                        root / 'screen',
+                        name,
+                        cell,
+                        protocol['code'],
+                        score,
+                        supervised=name == cell_name
+                    )
                     hardware = {
                         'devices': ['CPU', 'CPU'],
                         'test_host': 'different'
@@ -277,6 +365,9 @@ class H100PreparationTests(unittest.TestCase):
                     selection=selection,
                     screening_results=root / 'screen'
                 )
+            weights = root / 'screen/screen-12-base-mtp/run/checkpoint/weights.pt'
+            original_weights = weights.read_bytes()
+            weights.write_bytes(b'changed checkpoint')
             plan = freeze_campaign_cell(
                 path,
                 key,
@@ -287,6 +378,31 @@ class H100PreparationTests(unittest.TestCase):
             )
             self.assertEqual(plan['expected_updates'], 6)
             self.assertEqual(plan['request']['evaluation_split'], 'report')
+            with self.assertRaisesRegex(
+                ValueError, 'artifact is missing or changed: checkpoint/weights.pt'
+            ):
+                report_campaign(
+                    path,
+                    selection,
+                    root / 'screen',
+                    root / 'report',
+                    root / 'summary.json',
+                    repository=ROOT
+                )
+            weights.write_bytes(original_weights)
+            manifest = weights.parent.parent / 'artifacts.json'
+            original_manifest = manifest.read_bytes()
+            manifest.write_bytes(original_manifest + b'\n')
+            with self.assertRaisesRegex(ValueError, 'Frozen selection differs'):
+                freeze_campaign_cell(
+                    path,
+                    key,
+                    root / 'changed-inventory',
+                    repository=ROOT,
+                    selection=selection,
+                    screening_results=root / 'screen'
+                )
+            manifest.write_bytes(original_manifest)
 
             for name, cell in protocol['cells'].items():
                 if cell['mode'] != 'screen' and cell['variant'] in (
@@ -297,6 +413,7 @@ class H100PreparationTests(unittest.TestCase):
             failed = root / 'report/updates-21-iha/attempts/01'
             failed.mkdir(parents=True)
             write_json(failed / 'rank0.json', dict(status='failed', wall_seconds=3))
+            (failed / 'rank1.json').write_text('{"status":', encoding='utf-8')
             result = report_campaign(
                 path,
                 selection,
@@ -310,6 +427,10 @@ class H100PreparationTests(unittest.TestCase):
             self.assertEqual(
                 result['cells']['updates-21-iha']['incomplete_attempts'][0]['rank_status'],
                 ['failed']
+            )
+            self.assertEqual(
+                result['cells']['updates-21-iha']['incomplete_attempts'][0]['partial_rank_records'],
+                ['rank1.json']
             )
             self.assertTrue(result['effects']['iha']['promotion_rule_met'])
             self.assertFalse(result['effects']['corruption']['promotion_rule_met'])

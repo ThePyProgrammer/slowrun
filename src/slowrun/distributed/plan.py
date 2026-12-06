@@ -53,6 +53,14 @@ def runtime_identity(device, world):
     return identity
 
 
+def require_h100(hardware):
+    devices = hardware['devices']
+    if len(devices) != 8 or any(
+        'H100' not in name.replace('-', ' ').upper().split() for name in devices
+    ):
+        raise ValueError('Target launches require eight NVIDIA H100 devices')
+
+
 def _validate_inputs(caches, request):
     provenance = request.get('dataset_provenance')
     tokenizer = request.get('tokenizer_provenance')

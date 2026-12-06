@@ -1,17 +1,21 @@
 """Freeze the Tiny campaign matrix and aggregate completed, matched runs."""
 
+from contextlib import nullcontext
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import asdict, replace
 import json
 import math
 from pathlib import Path
+import re
 from statistics import mean, stdev
 
 from slowrun import specs as S
 from slowrun.studies import code_identity, content_hash
 from slowrun.studies.protocol import training_from_dict, validate_study_splits
 from slowrun.training.config import CorruptionSpec
-from .plan import freeze_plan, runtime_identity, training_budget, write_json
+from .launch import launch_attempt
+from .plan import freeze_plan, require_h100, runtime_identity, training_budget, write_json
 from .run import verify_run_artifacts
 
 REPORT_SEEDS = 3
@@ -186,21 +190,13 @@ def _campaign(path, repository):
     return protocol
 
 
-def _require_h100(hardware):
-    devices = hardware['devices']
-    if len(devices) != 8 or any(
-        'H100' not in name.replace('-', ' ').upper().split() for name in devices
-    ):
-        raise ValueError('Target campaign cells require eight NVIDIA H100 devices')
-
-
 def _require_matched_hardware(records):
     hardware = [record['hardware'] for record in records.values()]
     if hardware and any(item != hardware[0] for item in hardware[1:]):
         raise ValueError('Campaign results use different frozen hardware fingerprints')
 
 
-def _read_result(root, name, cell, code):
+def _read_result(root, name, cell, code, *, verify_payloads=True):
     directory = Path(root) / name
     plan = _read(directory / 'plan.json')
     attempts = [directory / 'run', *sorted((directory / 'attempts').glob('*'))]
@@ -208,21 +204,42 @@ def _read_result(root, name, cell, code):
     for attempt in attempts:
         if not attempt.is_dir():
             continue
-        if (attempt / 'result.json').is_file() and (attempt / 'artifacts.json').is_file():
-            completed.append(attempt)
+        managed = (attempt / 'run').is_dir() or (attempt / 'worker0.log').is_file()
+        run = attempt / 'run' if managed else attempt
+        ledger_path = attempt / 'launcher.json'
+        ledger = _read(ledger_path) if managed and ledger_path.is_file() else None
+        if managed and (ledger is None or ledger['status'] != 'complete'):
+            finished = False
         else:
-            ranks = [_read(path) for path in sorted(attempt.glob('rank*.json'))]
+            finished = (run / 'result.json').is_file() and (run / 'artifacts.json').is_file()
+        if finished:
+            completed.append((run, ledger))
+        else:
+            ranks, partial = [], []
+            for path in sorted(run.glob('rank*.json')):
+                try:
+                    ranks.append(_read(path))
+                except json.JSONDecodeError:
+                    partial.append(path.name)
             incomplete.append(
                 dict(
                     path=attempt.relative_to(directory).as_posix(),
                     rank_wall_max_seconds=max((row['wall_seconds'] for row in ranks), default=None),
-                    rank_status=[row['status'] for row in ranks]
+                    rank_status=[row['status'] for row in ranks],
+                    partial_rank_records=partial
                 )
             )
     if len(completed) != 1:
         raise ValueError(f'Expected exactly one completed attempt for campaign cell: {name}')
-    run = completed[0]
-    manifest, _ = verify_run_artifacts(run)
+    run, ledger = completed[0]
+    manifest, manifest_sha = verify_run_artifacts(run, verify_payloads=verify_payloads)
+    if ledger is not None and (
+        ledger['plan_sha256'] != plan['plan_sha256'] or ledger['artifact_sha256'] != {
+            'result.json': manifest['result.json'],
+            'artifacts.json': manifest_sha
+        }
+    ):
+        raise ValueError(f'Campaign launcher evidence differs from the result: {name}')
     result = _read(run / 'result.json')
     if (
         content_hash(plan['plan']) != plan['plan_sha256']
@@ -232,7 +249,7 @@ def _read_result(root, name, cell, code):
         raise ValueError(f'Campaign result is incomplete or does not match its cell: {name}')
     hardware = plan['plan']['hardware']
     if cell['request']['runtime']['device'] == 'cuda':
-        _require_h100(hardware)
+        require_h100(hardware)
     ranks = result['ranks']
     expected = cell['request']['world_size']
     if len(ranks) != expected or any(row['status'] != 'complete' for row in ranks):
@@ -271,7 +288,8 @@ def _read_result(root, name, cell, code):
             ) for row in ranks
         ],
         plan_sha256=plan['plan_sha256'],
-        result_sha256=manifest['result.json']
+        result_sha256=manifest['result.json'],
+        artifact_manifest_sha256=manifest_sha
     )
 
 
@@ -283,10 +301,10 @@ def _delta(candidate, baseline):
     return cand['val_loss'] - control['val_loss']
 
 
-def _selection(protocol, results):
+def _selection(protocol, results, *, verify_payloads=True):
     cells = {name: cell for name, cell in protocol['cells'].items() if cell['mode'] == 'screen'}
     records = {
-        name: _read_result(results, name, cell, protocol['code'])
+        name: _read_result(results, name, cell, protocol['code'], verify_payloads=verify_payloads)
         for name, cell in cells.items()
     }
     _require_matched_hardware(records)
@@ -309,9 +327,9 @@ def select_campaign(path, results, output, *, repository):
     return selection
 
 
-def _checked_selection(protocol, path, results):
+def _checked_selection(protocol, path, results, *, verify_payloads=True):
     saved = _read_envelope(path)
-    if saved != _selection(protocol, results):
+    if saved != _selection(protocol, results, verify_payloads=verify_payloads):
         raise ValueError('Frozen selection differs from the recorded calibration results')
     return saved
 
@@ -329,24 +347,134 @@ def _report_cells(protocol, selection):
     }
 
 
-def freeze_campaign_cell(path, name, output, *, repository, selection=None, screening_results=None):
-    protocol = _campaign(path, repository)
+def _cell_for_stage(protocol, name, selection, screening_results):
     cell = protocol['cells'][name]
+    choice = None
     if cell['mode'] != 'screen':
         if selection is None or screening_results is None:
             raise ValueError(
                 'Report cells require the frozen selection and its calibration records'
             )
-        choice = _checked_selection(protocol, selection, screening_results)
+        # The saved selection binds verified results and artifact inventories. Recheck the small
+        # records here and rehash the checkpoint payloads when producing the final report.
+        choice = _checked_selection(protocol, selection, screening_results, verify_payloads=False)
         if name not in _report_cells(protocol, choice):
             raise ValueError('Report cell is outside the frozen selection')
+    return cell, choice
+
+
+def freeze_campaign_cell(path, name, output, *, repository, selection=None, screening_results=None):
+    protocol = _campaign(path, repository)
+    cell, choice = _cell_for_stage(protocol, name, selection, screening_results)
     request = cell['request']
     if request['runtime']['device'] == 'cuda':
         hardware = runtime_identity('cuda', request['world_size'])
-        _require_h100(hardware)
+        require_h100(hardware)
         if cell['mode'] != 'screen':
             _require_matched_hardware(dict(choice['screening'], target={'hardware': hardware}))
     return freeze_plan(output, request, repository=repository)
+
+
+def _scheduler_seconds(protocol, root, accounting):
+    if accounting['campaign_sha256'] != content_hash(protocol):
+        raise ValueError('Scheduler accounting belongs to a different campaign')
+    charged = accounting['attempt_wall_seconds']
+    overhead = accounting['other_wall_seconds']
+    if any(
+        type(value) not in (int, float) or not math.isfinite(value) or value < 0
+        for value in [overhead, *charged.values()]
+    ):
+        raise ValueError('Scheduler accounting requires nonnegative finite wall seconds')
+    seen = set()
+    charged_floor = 0
+    launcher_walls = []
+    for name in protocol['cells']:
+        folder = root / name
+        if (folder / 'run').exists():
+            raise ValueError(
+                'Supervised campaigns require all attempts in the shared results directory'
+            )
+        for attempt in (folder / 'attempts').glob('*'):
+            if not attempt.is_dir():
+                continue
+            key = f'{name}/{attempt.name}'
+            seen.add(key)
+            ledger = attempt / 'launcher.json'
+            if key not in charged:
+                raise ValueError(f'Missing scheduler wall for prior attempt: {key}')
+            if ledger.is_file():
+                receipt = _read(ledger)
+                process_wall = receipt.get('process_wall_seconds', 0)
+                if charged[key] < process_wall:
+                    raise ValueError(f'Scheduler wall is below recorded process wall: {key}')
+                launcher_walls.append(receipt.get('wall_seconds', process_wall))
+                prior_budget = receipt.get('campaign_budget')
+                if prior_budget is not None:
+                    if prior_budget['campaign_sha256'] != accounting['campaign_sha256']:
+                        raise ValueError(f'Launcher receipt belongs to a different campaign: {key}')
+                    charged_floor = max(
+                        charged_floor,
+                        math.fsum(
+                            [prior_budget['scheduler_wall_seconds_before_launch'], charged[key]]
+                        )
+                    )
+    if seen != charged.keys():
+        raise ValueError('Scheduler attempt identities differ from the shared campaign results')
+    used = math.fsum([overhead, *charged.values()])
+    if max(charged_floor, math.fsum(launcher_walls)) - used > 1e-9:
+        raise ValueError('Scheduler accounting is below already recorded campaign wall')
+    return used
+
+
+@contextmanager
+def _launch_lock(path):
+    path.mkdir()
+    try:
+        yield
+    finally:
+        path.rmdir()
+
+
+def launch_campaign_cell(
+    path, name, root, attempt, scheduler_wall, *, repository, selection=None, start=False
+):
+    """Check cumulative scheduler charges and reserve one frozen attempt before dispatch."""
+    if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', attempt) is None:
+        raise ValueError('Use a simple attempt identifier')
+    protocol = _campaign(path, repository)
+    root = Path(root).resolve()
+    cell, _ = _cell_for_stage(protocol, name, selection, root)
+    folder = root / name
+    plan_path = folder / 'plan.json'
+    envelope = _read(plan_path)
+    if envelope['plan']['request'] != cell['request'] or envelope['plan']['code'] != protocol['code'
+                                                                                              ]:
+        raise ValueError('Plan does not match the frozen campaign cell')
+    cap = protocol['authorized_campaign_seconds']
+    if type(cap) not in (int, float) or not math.isfinite(cap) or cap <= 0:
+        raise ValueError('Freeze an authorized campaign wall budget before dispatch')
+    with _launch_lock(root / '.launch-lock') if start else nullcontext():
+        accounting = _read(scheduler_wall)
+        used = _scheduler_seconds(protocol, root, accounting)
+        reservation = cell['request']['max_wall_seconds']
+        if used + reservation > cap:
+            raise ValueError('Remaining campaign wall budget cannot cover the next attempt ceiling')
+        for ledger in (folder / 'attempts').glob('*/launcher.json'):
+            if _read(ledger)['status'] == 'complete':
+                raise ValueError(f'Campaign cell already has a completed attempt: {name}')
+        result = launch_attempt(
+            plan_path,
+            folder / 'attempts' / attempt,
+            repository=repository,
+            start=start,
+            campaign_budget=dict(
+                campaign_sha256=accounting['campaign_sha256'],
+                scheduler_wall_sha256=content_hash(accounting),
+                scheduler_wall_seconds_before_launch=used,
+                authorized_campaign_seconds=cap
+            )
+        )
+    return result
 
 
 def report_campaign(path, selection, screening_results, results, output, *, repository):
